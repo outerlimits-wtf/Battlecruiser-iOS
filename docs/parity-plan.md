@@ -360,7 +360,7 @@ quick fixes first; any that need the server get a server ask and move after the 
   (02:00), wherever they're shown, not the server's 24h+ form.
 - [x] **U8 · Clearing a search refreshes the map.** Tapping X on the search drops the
   old result dots and shows the map's normal dots again.
-- [ ] **U9 · Irish pub is a type, not an amenity.** (Widened 2026-11-28.) Today the
+- [x] **U9 · Irish pub is a type, not an amenity.** (Widened 2026-11-28.) Today the
   server keeps `irish_pub` as a feature and also folds it into the type label
   ("Irish pub", kind `pub`). The user wants it a type only, and **no hiding rule in the
   app**. That is server work: S25 (a venue kind, the feature retired, its data moved).
@@ -619,6 +619,13 @@ the step lives in one place.
   turned it down (no hiding rule, make it a type), so it was dropped uncommitted.
   Asked as S25 (server-asks.md); the app needs nothing once it lands. Docs only.
   **Next: U10**, unless the user wants S25 done in pubdb first.
+- 2026-11-28 · U9 · S25 done in pubdb (`3efde71`) and deployed with the user's go-ahead,
+  after a backup (`deploy/backup.sh`): Irish pub is a venue kind, the feature is gone
+  from `/meta`, and 20 pubs moved over. Checked against production: `/meta`'s kinds
+  list `irish_pub`, the Mayfair Tavern reads "Irish pub" with only pool and darts
+  as features. No iOS code change: kinds and their chips come from `/meta`. The
+  iOS fixtures still hold the old feature (real responses from 1127; left as is).
+  The user's own levels.ts line went in as pubdb `b36f2ef`. **Next: U10.**
 
 ### Phase L: levels (Walk-in, Half Pint Hero, Pub Crawler, Punter, Regular, Lock-in)
 

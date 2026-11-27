@@ -353,7 +353,7 @@ label on decode (`OperatorLabel`, `FixRow.operatorKey`) until this lands.
 - The web's `OwnerPicker` reads `/brands` as a bare array (see Bugs below); fix it at
   the same time and rename it.
 
-### S25. Irish pub as a type, not a feature [U9, new]
+### S25. Irish pub as a type, not a feature [U9, deployed 2026-11-28]
 
 The user wants "Irish pub" to be what a pub **is**, not something it has. Today
 `irish_pub` is a `tri` feature (section `features`), and a yes also turns the pub's
@@ -365,6 +365,11 @@ needs no change once this lands.
 - Move each pub's `irish_pub = yes` over to that kind, then retire the feature (from
   `/meta`'s features and fields, `features[]`, `editable` and the feature filter).
 - Older clients keep working: they just stop seeing the feature.
+
+Done in pubdb `3efde71`, deployed 2026-11-28: `irish_pub` is a venue kind (group `pub`,
+☘️), the feature is retired, and the migration `irish_pub_feature_to_kind` turned the 20
+pubs whose latest answer was yes into `amenity = irish_pub` in place (author, account
+and time kept). The 29 "no" rows were left alone and are no longer read.
 
 ## For the web client
 
