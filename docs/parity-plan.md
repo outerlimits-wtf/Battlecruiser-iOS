@@ -354,7 +354,7 @@ quick fixes first; any that need the server get a server ask and move after the 
 - [x] **U5 · Score words.** Wherever a 1–10 review score is picked (and shown beside it
   while picking), it has its word: 1 actual shithole (and not in a good way), 2 awful,
   3 bad, 4 poor, 5 meh, 6 fair, 7 good, 8 great, 9 superb, 10 le epic. Read aloud too.
-- [ ] **U6 · Keyboard closes.** After searching, tapping a pub (in the list or on the
+- [x] **U6 · Keyboard closes.** After searching, tapping a pub (in the list or on the
   map) or anywhere outside the box closes the keyboard.
 - [ ] **U7 · Kicked out says 26:00.** Night times past midnight show as clock times
   (02:00), wherever they're shown, not the server's 24h+ form.
@@ -585,6 +585,11 @@ the step lives in one place.
   the picked score's word under the chips ("Pick a score" before) and VoiceOver reads
   "7 out of 10, Good". **Package tests pass** (new ScoreWordTests). Not checked by eye:
   the word line under the chips. **Next: U6.**
+- 2026-11-27 · U6 · The keyboard closes on any tap on the map (dot, pin or empty),
+  when the person starts moving the map, and on tapping a result row (`Keyboard.dismiss`
+  in DesignSystem; `window.endEditing` in the map coordinator). Scrolling the list
+  already closed it (X1). **Package tests pass.** Not checked by hand: search, then tap
+  a row, a dot, empty map. **Next: U7.**
 
 ### Phase L: levels (Walk-in, Half Pint Hero, Pub Crawler, Punter, Regular, Lock-in)
 

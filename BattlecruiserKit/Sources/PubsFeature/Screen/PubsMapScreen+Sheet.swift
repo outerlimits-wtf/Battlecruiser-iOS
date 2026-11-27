@@ -34,7 +34,10 @@ extension PubsMapScreen {
                     selectedID: selectedID,
                     visitedIDs: visitedIDs,
                     onGoToLondon: goToLondon,
-                    onSelect: onSelectPub,
+                    onSelect: { pub in
+                        Keyboard.dismiss()
+                        onSelectPub(pub)
+                    },
                     onSearchEverywhere: query.everywhere ? nil : { query.everywhere = true },
                     onIncludeBars: query.amenity == "pub" ? { query.amenity = nil } : nil,
                     onClearFilters: query.activeFilterCount > 0 ? { query = PubQuery() } : nil,
