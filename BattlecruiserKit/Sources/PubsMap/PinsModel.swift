@@ -21,6 +21,10 @@ public final class PinsModel {
     @ObservationIgnored private let source: any PinsSource
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var query: PubQuery
+    /// The query `pins` came from. The client's ETags are per URL, so going
+    /// back to an earlier query (clearing a search) would get a `304` for
+    /// pins the map no longer shows; then the model asks in full instead.
+    @ObservationIgnored private var pinsQuery: PubQuery?
     @ObservationIgnored private(set) var loadTask: Task<Void, Never>?
 
     public init(source: any PinsSource, query: PubQuery = PubQuery(), now: @escaping () -> Date = { Date() }) {
@@ -44,10 +48,11 @@ public final class PinsModel {
         loadTask = Task {
             isLoading = true
             do {
-                let answer = try await source.fetchPins(matching: query)
+                let answer = try await source.fetchPins(matching: query, ifChanged: pinsQuery == query)
                 try Task.checkCancellation()
                 if case .changed(let collection) = answer {
                     pins = collection.pins
+                    pinsQuery = query
                 }
                 confirmedAt = now()
                 lastError = nil

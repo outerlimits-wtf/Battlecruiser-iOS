@@ -358,7 +358,7 @@ quick fixes first; any that need the server get a server ask and move after the 
   map) or anywhere outside the box closes the keyboard.
 - [x] **U7 · Kicked out says 26:00.** Night times past midnight show as clock times
   (02:00), wherever they're shown, not the server's 24h+ form.
-- [ ] **U8 · Clearing a search refreshes the map.** Tapping X on the search drops the
+- [x] **U8 · Clearing a search refreshes the map.** Tapping X on the search drops the
   old result dots and shows the map's normal dots again.
 - [ ] **U9 · Irish pub not an amenity.** A feature that only repeats the pub's type
   (Irish pub) isn't listed among the amenities.
@@ -596,6 +596,13 @@ the step lives in one place.
   reads, and Fix-mode current values. Sorting and what's sent are untouched.
   **Package tests pass** (new ClockLabelTests; SpokenTests updated). Not checked by eye:
   a pub kicked out after midnight. **Next: U8.**
+- 2026-11-28 · U8 · Cause: the client keeps an ETag per URL, so clearing a search went
+  back to the unfiltered `/pins` URL, got a `304`, and the map kept the search's dots.
+  `PinsModel` now remembers which query its pins came from and asks in full
+  (`ifChanged: false`, new on `PinsSource`, `pins(matching:ifChanged:)` and
+  `sendConditional`) when that differs; the minute refresh stays conditional.
+  **App builds; package tests pass** (new PinsModelTests case). Not checked by hand:
+  search, tap X, the normal dots come back. **Next: U9.**
 
 ### Phase L: levels (Walk-in, Half Pint Hero, Pub Crawler, Punter, Regular, Lock-in)
 

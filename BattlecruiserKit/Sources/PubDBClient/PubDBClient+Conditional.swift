@@ -3,9 +3,9 @@ import Foundation
 /// Conditional GETs (`If-None-Match` → `304`), for `/pins` today and any other
 /// endpoint that starts sending an `ETag`.
 extension PubDBClient {
-    func sendConditional<Response: Decodable & Sendable>(_ endpoint: Endpoint) async throws -> Conditional<Response> {
+    func sendConditional<Response: Decodable & Sendable>(_ endpoint: Endpoint, ifChanged: Bool = true) async throws -> Conditional<Response> {
         let key = endpoint.etagKey
-        let known = await etags.tag(for: key)
+        let known = ifChanged ? await etags.tag(for: key) : nil
         let headers = known.map { ["If-None-Match": $0] } ?? [:]
 
         let (data, http) = try await exchange(endpoint, at: now(), headers: headers)
