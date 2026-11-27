@@ -365,7 +365,7 @@ quick fixes first; any that need the server get a server ask and move after the 
   ("Irish pub", kind `pub`). The user wants it a type only, and **no hiding rule in the
   app**. That is server work: S25 (a venue kind, the feature retired, its data moved).
   The app draws kinds from `/meta`, so it needs no change. Blocked on S25.
-- [ ] **U10 · Levels say whose.** The levels text says "your" on your own card and
+- [x] **U10 · Levels say whose.** The levels text says "your" on your own card and
   "their" on someone else's profile.
 - [ ] **U11 · XP on other profiles.** Someone else's profile shows their XP, as yours does.
 - [ ] **U12 · Images fill.** A photo narrower than the 1/3 minimum is stretched
@@ -626,6 +626,17 @@ the step lives in one place.
   as features. No iOS code change: kinds and their chips come from `/meta`. The
   iOS fixtures still hold the old feature (real responses from 1127; left as is).
   The user's own levels.ts line went in as pubdb `b36f2ef`. **Next: U10.**
+- 2026-11-28 · U10 · The "your" is in the server's level lines (Walk-in "Never seen you
+  before mate", Regular "Staff know your order"). Done in pubdb `b3f3659`: on someone
+  else's profile (`isSelf` false) `level.line` reads "them"/"their"; `/me` and `/meta`
+  keep "you"; spec updated; 767 server tests pass. **Committed in pubdb but not pushed
+  or deployed:** the deploy was refused by the permission check (the user's OK was
+  for S25 only), so it waits for the user. No iOS change needed.
+- 2026-11-28 · U11 · Not ticked: a question for the user. Production's
+  `GET /users/{name}` already carries `level.xp`/`xpLabel` for other people, and both
+  the iOS `ProfileScreen` (`LevelProgress`, top right) and the web profile draw it.
+  The leaderboard is where the app shows no XP (L3). Asked the user where it was
+  missing. **Next: U12** (U11 once answered).
 
 ### Phase L: levels (Walk-in, Half Pint Hero, Pub Crawler, Punter, Regular, Lock-in)
 
