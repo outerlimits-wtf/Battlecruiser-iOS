@@ -385,7 +385,7 @@ quick fixes first; any that need the server get a server ask and move after the 
 - [ ] **U20 · Times read as English.** "Garden closes at 2am", "Last orders at
   11:15pm", "Kicked out at 12:30am" rather than "02:00" in a labelled cell. Builds on
   U7's `ClockLabel`; everywhere a closing time is shown and read aloud.
-- [ ] **U21 · Leaderboard is XP-forward.** XP is the number each row leads with and
+- [x] **U21 · Leaderboard is XP-forward.** XP is the number each row leads with and
   what it ranks by (today it ranks on `total`, contributions plus reviews). Server:
   rank `/leaderboard` by `xp`; app: XP shown first, the counts after. Replaces L3.
 - [ ] **U17 · Edit reviews.** Your own review can be edited (score and text) from the
@@ -643,6 +643,17 @@ the step lives in one place.
 - 2026-11-28 · feedback · The user wants U10 done cleanly (lines written as templates,
   "Staff know {your} order", filled per person, not a list of overrides) and added
   U21 (leaderboard XP-forward). Docs only. **Next: U10 again, in pubdb.**
+- 2026-11-28 · U21 · Server (pubdb `a874a8a`): `/leaderboard` ranks on `xp`
+  (tie-break total, pubs, first seen), rows carry `xpLabel`, the web row leads with
+  it; spec updated; 769 server tests pass. App: `Leaderboard.Contributor.xpLabel`
+  (optional); `LeaderboardRow` leads with it, "N added" and reviews under; from a server
+  without it, the old total. **Package tests pass** (new LeaderboardXPTests). Replaces
+  L3. U10 redone cleanly in pubdb `07d0a3a` (lines are templates, `{you}`/`{your}`,
+  filled by `levelLine`; `/meta` via `publishedLevels`). An amend first landed on the
+  user's own roadmap commit made meanwhile; put back with a soft reset (bd3be6a
+  intact, nothing lost). **Neither is deployed:** push was refused by the permission
+  check; pubdb `main` is 4 commits ahead of origin (b3f3659, bd3be6a, 07d0a3a, a874a8a)
+  and waits for the user's go-ahead. **Next: U12.**
 
 ### Phase L: levels (Walk-in, Half Pint Hero, Pub Crawler, Punter, Regular, Lock-in)
 
