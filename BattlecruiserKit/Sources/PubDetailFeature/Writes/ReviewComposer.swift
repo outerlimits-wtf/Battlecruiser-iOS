@@ -29,11 +29,15 @@ struct ReviewComposer: View {
                             .frame(width: 32, height: 32)
                             .foregroundStyle(rating == score ? Palette.onBeer : Palette.ink)
                             .background(rating == score ? Palette.beer : Palette.surfaceSunken, in: Circle())
-                            .accessibilityLabel("\(score) out of \(limits?.maxRating ?? 10)")
+                            .accessibilityLabel(spokenScore(score, max: limits?.maxRating ?? 10))
                             .accessibilityAddTraits(rating == score ? .isSelected : [])
                     }
                 }
             }
+            Text(rating.flatMap(ScoreWord.word(for:)) ?? "Pick a score")
+                .font(Typography.secondary.weight(.semibold))
+                .foregroundStyle(rating == nil ? Palette.inkMuted : Palette.ink)
+                .accessibilityHidden(true)
             TextField("Great pint, shocking carpet…", text: $text, axis: .vertical)
                 .lineLimit(3...6)
                 .padding(Metrics.m)
@@ -52,6 +56,12 @@ struct ReviewComposer: View {
         .padding(Metrics.l)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius))
         .overlay(RoundedRectangle(cornerRadius: Metrics.cardRadius).stroke(Palette.surfaceSunken))
+    }
+
+    private func spokenScore(_ score: Int, max: Int) -> String {
+        let base = "\(score) out of \(max)"
+        guard let word = ScoreWord.word(for: score) else { return base }
+        return "\(base), \(word)"
     }
 
     private func post() {

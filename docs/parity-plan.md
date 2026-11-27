@@ -351,7 +351,7 @@ the things people do are done; technical steps wait until after it):
 **UX feedback, second batch (asked 2026-11-27, also before H11).** In this order,
 quick fixes first; any that need the server get a server ask and move after the UX build:
 
-- [ ] **U5 · Score words.** Wherever a 1–10 review score is picked (and shown beside it
+- [x] **U5 · Score words.** Wherever a 1–10 review score is picked (and shown beside it
   while picking), it has its word: 1 actual shithole (and not in a good way), 2 awful,
   3 bad, 4 poor, 5 meh, 6 fair, 7 good, 8 great, 9 superb, 10 le epic. Read aloud too.
 - [ ] **U6 · Keyboard closes.** After searching, tapping a pub (in the list or on the
@@ -580,6 +580,11 @@ the step lives in one place.
   committing there. **Next: H11.**
 - 2026-11-27 · feedback · Second batch of UX notes written up as U5–U18 (above,
   before H11). Docs only. **Next: U5.**
+- 2026-11-27 · U5 · `ScoreWord` (`PubDetailFeature/Writes`) gives each score its word
+  (1 "Actual shithole (and not in a good way)" … 10 "Le epic"); `ReviewComposer` shows
+  the picked score's word under the chips ("Pick a score" before) and VoiceOver reads
+  "7 out of 10, Good". **Package tests pass** (new ScoreWordTests). Not checked by eye:
+  the word line under the chips. **Next: U6.**
 
 ### Phase L: levels (Walk-in, Half Pint Hero, Pub Crawler, Punter, Regular, Lock-in)
 
