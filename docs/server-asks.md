@@ -353,6 +353,19 @@ label on decode (`OperatorLabel`, `FixRow.operatorKey`) until this lands.
 - The web's `OwnerPicker` reads `/brands` as a bare array (see Bugs below); fix it at
   the same time and rename it.
 
+### S25. Irish pub as a type, not a feature [U9, new]
+
+The user wants "Irish pub" to be what a pub **is**, not something it has. Today
+`irish_pub` is a `tri` feature (section `features`), and a yes also turns the pub's
+`amenity.label` into "Irish pub" while `amenity.kind` stays `pub`. So it shows twice,
+and as an amenity. No hiding rule in the app (the user said so, 2026-11-28): the app
+already draws venue kinds from `/meta` (Type chips, the Fix panel's Type editor), so it
+needs no change once this lands.
+- Add `irish_pub` as a venue kind (in `/meta`'s kinds, with its note), set through Type.
+- Move each pub's `irish_pub = yes` over to that kind, then retire the feature (from
+  `/meta`'s features and fields, `features[]`, `editable` and the feature filter).
+- Older clients keep working: they just stop seeing the feature.
+
 ## For the web client
 
 Changes the iOS app has made that the web should copy (not server work):

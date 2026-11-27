@@ -362,10 +362,9 @@ quick fixes first; any that need the server get a server ask and move after the 
   old result dots and shows the map's normal dots again.
 - [ ] **U9 · Irish pub is a type, not an amenity.** (Widened 2026-11-28.) Today the
   server keeps `irish_pub` as a feature and also folds it into the type label
-  ("Irish pub", kind `pub`). The user wants it a type only. App: never list it among
-  the features (cards, What's there). Server ask S25: make Irish pub a venue kind and
-  drop the feature (with its data moved), so Fix sets it through Type. Until then the
-  Fix panel keeps its Yes/No row, as the only way to set it.
+  ("Irish pub", kind `pub`). The user wants it a type only, and **no hiding rule in the
+  app**. That is server work: S25 (a venue kind, the feature retired, its data moved).
+  The app draws kinds from `/meta`, so it needs no change. Blocked on S25.
 - [ ] **U10 · Levels say whose.** The levels text says "your" on your own card and
   "their" on someone else's profile.
 - [ ] **U11 · XP on other profiles.** Someone else's profile shows their XP, as yours does.
@@ -616,6 +615,10 @@ the step lives in one place.
 - 2026-11-28 · feedback · The user widened U9 (Irish pub a type only; server ask S25 to
   follow in that step) and added U19 (latest-close filter) and U20 (times in English).
   Docs only. U9's code is in the tree, uncommitted. **Next: U9.**
+- 2026-11-28 · U9 · A first try hid a feature whose label matched the type; the user
+  turned it down (no hiding rule, make it a type), so it was dropped uncommitted.
+  Asked as S25 (server-asks.md); the app needs nothing once it lands. Docs only.
+  **Next: U10**, unless the user wants S25 done in pubdb first.
 
 ### Phase L: levels (Walk-in, Half Pint Hero, Pub Crawler, Punter, Regular, Lock-in)
 
