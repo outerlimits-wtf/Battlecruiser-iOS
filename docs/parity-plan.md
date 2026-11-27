@@ -385,6 +385,9 @@ quick fixes first; any that need the server get a server ask and move after the 
 - [ ] **U20 · Times read as English.** "Garden closes at 2am", "Last orders at
   11:15pm", "Kicked out at 12:30am" rather than "02:00" in a labelled cell. Builds on
   U7's `ClockLabel`; everywhere a closing time is shown and read aloud.
+- [ ] **U21 · Leaderboard is XP-forward.** XP is the number each row leads with and
+  what it ranks by (today it ranks on `total`, contributions plus reviews). Server:
+  rank `/leaderboard` by `xp`; app: XP shown first, the counts after. Replaces L3.
 - [ ] **U17 · Edit reviews.** Your own review can be edited (score and text) from the
   pub's Reviews. Needs an edit endpoint: check the spec; if missing, a server ask.
 - [ ] **U18 · Slow images.** Find why photos load slowly from far away (Vietnam): sizes
@@ -637,6 +640,9 @@ the step lives in one place.
   the iOS `ProfileScreen` (`LevelProgress`, top right) and the web profile draw it.
   The leaderboard is where the app shows no XP (L3). Asked the user where it was
   missing. **Next: U12** (U11 once answered).
+- 2026-11-28 · feedback · The user wants U10 done cleanly (lines written as templates,
+  "Staff know {your} order", filled per person, not a list of overrides) and added
+  U21 (leaderboard XP-forward). Docs only. **Next: U10 again, in pubdb.**
 
 ### Phase L: levels (Walk-in, Half Pint Hero, Pub Crawler, Punter, Regular, Lock-in)
 
