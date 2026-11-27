@@ -310,6 +310,16 @@ log line says a step was started but not committed, check `git status` first.
 
 **Working order** (pub editing first, as asked):
 
+**Docs housekeeping (asked 2026-11-28, before U12; cuts the tokens each session reads):**
+
+- [ ] **T1 · Handoff log in its own file.** This section moves to `docs/handoff.md`:
+  the rules, open steps and recent log lines. Finished log lines go to
+  `docs/handoff-archive.md`. The Phase H table stays here, with a link. CLAUDE.md
+  and the memory point at the new file. Done: a new session finds the next step by
+  reading `docs/handoff.md` alone, and nothing is lost.
+- [ ] **T2 · Trim CLAUDE.md.** The History paragraph and the repository layout move to
+  `docs/`, with a pointer. Done: CLAUDE.md is about 800 tokens shorter and no rule is lost.
+
 1. [x] **X1 · Sheet bug.** Searching with the sheet at peek raises the sheet to full,
    but its content stays hidden as if still at peek. The results must show at the new
    detent. (`DesignSystem/Sheet`, `PubsFeature/Search`.)
@@ -770,3 +780,5 @@ Taken on 2026-11-26.
 - **WorkOS setup** (redirect and client id) is outside this repo and gates Phase D.
 - **Production is a Pi.** Pins are about 155 KB gzipped per minute per phone, mostly
   answered 304. Fine at TestFlight scale.
+- 2026-11-28 · plan · T1 and T2 added (docs housekeeping, asked by the user to cut
+  tokens per session). Docs only. **Next: T1.**
