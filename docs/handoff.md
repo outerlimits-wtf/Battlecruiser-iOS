@@ -38,7 +38,7 @@ log line says a step was started but not committed, check `git status` first.
   `docs/handoff-archive.md`. The Phase H table stays here, with a link. CLAUDE.md
   and the memory point at the new file. Done: a new session finds the next step by
   reading `docs/handoff.md` alone, and nothing is lost.
-- [ ] **T2 · Trim CLAUDE.md.** The History paragraph and the repository layout move to
+- [x] **T2 · Trim CLAUDE.md.** The History paragraph and the repository layout move to
   `docs/`, with a pointer. Done: CLAUDE.md is about 800 tokens shorter and no rule is lost.
 
 **UX test build** (reordered 2026-11-27: the user wants a build out to UX testers once
@@ -145,3 +145,7 @@ older lines in the archive):
   `docs/handoff-archive.md`, checked line by line. parity-plan.md keeps the Phase H table
   and a pointer, 63 KB → 35 KB; a session now reads 9 KB to find its step. CLAUDE.md and
   the memory point here. Docs only, nothing to build. **Next: T2.**
+- 2026-11-28 · T2 · CLAUDE.md's repository layout and History paragraph moved word for
+  word to `docs/repo-layout.md`, with a short summary and pointer left behind;
+  10,606 → 7,722 characters, every rule kept. Docs only, nothing to build.
+  **Next: U12.**
