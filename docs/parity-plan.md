@@ -367,7 +367,7 @@ quick fixes first; any that need the server get a server ask and move after the 
   The app draws kinds from `/meta`, so it needs no change. Blocked on S25.
 - [x] **U10 · Levels say whose.** The levels text says "your" on your own card and
   "their" on someone else's profile.
-- [ ] **U11 · XP on other profiles.** Someone else's profile shows their XP, as yours does.
+- [x] **U11 · XP on other profiles.** (Covered by U21: the profile already showed it.) Someone else's profile shows their XP, as yours does.
 - [ ] **U12 · Images fill.** A photo narrower than the 1/3 minimum is stretched
   (aspect-fill, cropped) rather than shown with white space around it.
 - [ ] **U13 · Logo for the pint.** The 🍺 emoji is replaced by the app's logo almost
@@ -654,6 +654,11 @@ the step lives in one place.
   intact, nothing lost). **Neither is deployed:** push was refused by the permission
   check; pubdb `main` is 4 commits ahead of origin (b3f3659, bd3be6a, 07d0a3a, a874a8a)
   and waits for the user's go-ahead. **Next: U12.**
+- 2026-11-28 · deploy · With the user's go-ahead: backup, then pubdb `main` pushed
+  (b3f3659, bd3be6a, 07d0a3a, a874a8a), 769 tests passed on the Pi, deployed. Checked on
+  production: the leaderboard ranks on XP with `xpLabel` ("14,605 XP"); `/meta`'s
+  levels read "your"; @garden_otter's profile, seen signed out, reads "Staff know their
+  order". U10 and U21 are live; U11 is covered by U21. **Next: U12.**
 
 ### Phase L: levels (Walk-in, Half Pint Hero, Pub Crawler, Punter, Regular, Lock-in)
 
