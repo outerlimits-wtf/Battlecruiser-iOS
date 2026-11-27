@@ -1,0 +1,147 @@
+# Handoff log
+
+The Battlecruiser work queue: rules, open steps and the latest log lines. The plan
+behind it, and the Phase H table the step names come from (H0–H13), is in
+[parity-plan.md](parity-plan.md#phase-h-picking-up-the-server-asks). Finished steps and
+older log lines are in [handoff-archive.md](handoff-archive.md); move them there when this
+file grows (keep about five log lines). Split out of parity-plan.md on 2026-11-28 (T1).
+
+Decided with the user on 2026-11-27. **Any agent picking this up: read this file
+first, then do the next unticked step** (CLAUDE.md Workflow). Each step is one commit
+holding the code, its ticked box and a dated log line. The agent builds and tests each
+step before committing (from 2026-11-27); each log line says what passed and what still
+needs a person to check. If the last
+log line says a step was started but not committed, check `git status` first.
+
+**Roadmapped, not now:**
+- **H1 (block a user) is an App Store blocker**, parked with the others: see
+  [App Store blockers](parity-plan.md#app-store-blockers). The app isn't going to the App Store yet,
+  so it waits until those are tackled together.
+- **H13 (sources) is low priority.** After everything below.
+- **Replies to reviews.** Reply under a review, shown threaded on the pub's Reviews.
+  **Blocked by notifications:** a reply is only useful if the reviewer hears about it,
+  so it waits for notifications to work end to end (the reply kind in S15b's feed and
+  push, which needs the Push Notifications capability: see App Store blockers). Needs
+  a server ask for reply endpoints and a `replies` field on reviews. Added 2026-11-27.
+- **S21 (status states in `/meta`)** asked 2026-11-27. Until it's deployed, the Fix
+  panel's status editor uses a copy of the web's seven states (`StatusStates` in
+  `PubDetailFeature/Writes/Fix/Editors`). Once it lands: model `meta.statuses`, draw the
+  chips from it, keep the copy only as the fallback for an older server, and add
+  fixtures. Step 16 below.
+
+**Working order** (pub editing first, as asked):
+
+**Docs housekeeping (asked 2026-11-28, before U12; cuts the tokens each session reads):**
+
+- [x] **T1 · Handoff log in its own file.** This section moves to `docs/handoff.md`:
+  the rules, open steps and recent log lines. Finished log lines go to
+  `docs/handoff-archive.md`. The Phase H table stays here, with a link. CLAUDE.md
+  and the memory point at the new file. Done: a new session finds the next step by
+  reading `docs/handoff.md` alone, and nothing is lost.
+- [ ] **T2 · Trim CLAUDE.md.** The History paragraph and the repository layout move to
+  `docs/`, with a pointer. Done: CLAUDE.md is about 800 tokens shorter and no rule is lost.
+
+**UX test build** (reordered 2026-11-27: the user wants a build out to UX testers once
+the things people do are done; technical steps wait until after it):
+
+**UX feedback (asked 2026-11-27, done before H11):**
+
+- [ ] **U1 · Guinness price "when".** Adding a price has a When row, today by default;
+  tapping it picks an earlier date (never the future). **Blocked on S23** (the server
+  stamps every contribution with its own time and reads no date from the body), so it
+  moves to after the UX build: step 16b.
+
+**UX feedback, second batch (asked 2026-11-27, also before H11).** In this order,
+quick fixes first; any that need the server get a server ask and move after the UX build:
+
+- [ ] **U12 · Images fill.** A photo narrower than the 1/3 minimum is stretched
+  (aspect-fill, cropped) rather than shown with white space around it.
+- [ ] **U13 · Logo for the pint.** The 🍺 emoji is replaced by the app's logo almost
+  everywhere; levels keep their own emoji.
+- [ ] **U14 · Area search.** Searching a place (a town, an area) takes the map there;
+  a result row/button moves the map without filtering the dots to the search.
+- [ ] **U15 · Search by type.** Searching "taproom" finds taprooms, not only pubs with
+  "taproom" in the name (likely a server ask if search is server-side).
+- [ ] **U16 · Social feels alive.** The Social tab shows a preview of the latest
+  notifications (aggregated, most recent first), tapping through to the full list;
+  likewise short previews of its other listings instead of a list of links.
+- [ ] **U19 · Latest-close filter.** It doesn't really work (find out why: what it
+  sends, what comes back) and it moves to the front of the filter row, first of all
+  after 9pm. Done: picking "open till 1am" shows only pubs open that late.
+- [ ] **U20 · Times read as English.** "Garden closes at 2am", "Last orders at
+  11:15pm", "Kicked out at 12:30am" rather than "02:00" in a labelled cell. Builds on
+  U7's `ClockLabel`; everywhere a closing time is shown and read aloud.
+- [ ] **U17 · Edit reviews.** Your own review can be edited (score and text) from the
+  pub's Reviews. Needs an edit endpoint: check the spec; if missing, a server ask.
+- [ ] **U18 · Slow images.** Find why photos load slowly from far away (Vietnam): sizes
+  asked for, caching, the CDN. Fix what's on the app; ask the server for the rest.
+
+7. [ ] **H11** · history editing.
+8. [ ] **H12a** · the 🎲 random handle (S14) in the handle editor. The limits half of
+   H12 waits (step 14).
+9. [ ] **UX build** · stop here and tell the user it's ready to send. Archiving and
+   uploading need their signing, so that part is theirs.
+
+**After the UX build** (technical; the user sees little or no change):
+
+10. [ ] **H2** · the list from the server.
+11. [ ] **H3** · labels from the server, one area per step.
+12. [ ] **H4** · price graph.
+13. [ ] **H5** · filters from meta.
+14. [ ] **H12b** · limits from meta (report note, avatar size, handle rules, page
+    sizes; `Retry-After` on the photo 429).
+15. [ ] **H6** · conditional GETs.
+16. [ ] **S21** · status states from `/meta`, once deployed (see above).
+    **S22** likewise: once `garden_closes` is `kind: time`, drop `FixRow.weekHoursKey`
+    and give `time` the shared `TimeStepPicker`.
+    **S24** likewise: once `brand` is labelled "Operator" with kind `operator`, delete
+    `OperatorLabel` (PubDBModels) and `FixRow.operatorKey`, and pick `OperatorEditor`
+    by kind.
+    **16b. U1** once S23 is deployed: the When row on both price forms (Overview's
+    report and the Fix panel's `PriceEditor`), sending `observedOn`.
+17. [ ] **H13** · sources (low priority).
+
+**Time pickers (H9, H10):** closing times are picked in **5-minute steps**. Every
+time picker in the hours editor and the night forms uses the same shared control, so
+the step lives in one place.
+
+Done so far (details in the archive): X1, H0, H7, H8, H10, H9, U2, U3, U4, U5, U6, U7, U8, U9, U10, U11, U21.
+
+**Log** (newest last; one line per step: date, step, what changed, what wasn't verified;
+older lines in the archive):
+
+- 2026-11-28 · U10 · The "your" is in the server's level lines (Walk-in "Never seen you
+  before mate", Regular "Staff know your order"). Done in pubdb `b3f3659`: on someone
+  else's profile (`isSelf` false) `level.line` reads "them"/"their"; `/me` and `/meta`
+  keep "you"; spec updated; 767 server tests pass. **Committed in pubdb but not pushed
+  or deployed:** the deploy was refused by the permission check (the user's OK was
+  for S25 only), so it waits for the user. No iOS change needed.
+- 2026-11-28 · U11 · Not ticked: a question for the user. Production's
+  `GET /users/{name}` already carries `level.xp`/`xpLabel` for other people, and both
+  the iOS `ProfileScreen` (`LevelProgress`, top right) and the web profile draw it.
+  The leaderboard is where the app shows no XP (L3). Asked the user where it was
+  missing. **Next: U12** (U11 once answered).
+- 2026-11-28 · feedback · The user wants U10 done cleanly (lines written as templates,
+  "Staff know {your} order", filled per person, not a list of overrides) and added
+  U21 (leaderboard XP-forward). Docs only. **Next: U10 again, in pubdb.**
+- 2026-11-28 · U21 · Server (pubdb `a874a8a`): `/leaderboard` ranks on `xp`
+  (tie-break total, pubs, first seen), rows carry `xpLabel`, the web row leads with
+  it; spec updated; 769 server tests pass. App: `Leaderboard.Contributor.xpLabel`
+  (optional); `LeaderboardRow` leads with it, "N added" and reviews under; from a server
+  without it, the old total. **Package tests pass** (new LeaderboardXPTests). Replaces
+  L3. U10 redone cleanly in pubdb `07d0a3a` (lines are templates, `{you}`/`{your}`,
+  filled by `levelLine`; `/meta` via `publishedLevels`). An amend first landed on the
+  user's own roadmap commit made meanwhile; put back with a soft reset (bd3be6a
+  intact, nothing lost). **Neither is deployed:** push was refused by the permission
+  check; pubdb `main` is 4 commits ahead of origin (b3f3659, bd3be6a, 07d0a3a, a874a8a)
+  and waits for the user's go-ahead. **Next: U12.**
+- 2026-11-28 · deploy · With the user's go-ahead: backup, then pubdb `main` pushed
+  (b3f3659, bd3be6a, 07d0a3a, a874a8a), 769 tests passed on the Pi, deployed. Checked on
+  production: the leaderboard ranks on XP with `xpLabel` ("14,605 XP"); `/meta`'s
+  levels read "your"; @garden_otter's profile, seen signed out, reads "Staff know their
+  order". U10 and U21 are live; U11 is covered by U21. **Next: U12.**
+- 2026-11-28 · T1 · The handoff log is now `docs/handoff.md` (rules, open steps, last
+  five log lines); 17 finished steps and 31 older log lines moved word for word to
+  `docs/handoff-archive.md`, checked line by line. parity-plan.md keeps the Phase H table
+  and a pointer, 63 KB → 35 KB; a session now reads 9 KB to find its step. CLAUDE.md and
+  the memory point here. Docs only, nothing to build. **Next: T2.**

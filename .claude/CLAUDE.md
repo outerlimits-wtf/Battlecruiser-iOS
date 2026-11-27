@@ -13,10 +13,10 @@ Changed on 2026-11-27 at the user's request. The user drives sessions from a pho
 clears them often to save usage, so any agent must be able to pick up where the last
 one died.
 
-1. Work from the checklist in `docs/parity-plan.md`, "Phase H: order, roadmap and
-   progress (handoff log)". Do the next unticked step.
+1. Work from the checklist in `docs/handoff.md` (the handoff log). Do the next unticked
+   step. Read `docs/parity-plan.md` only when the step needs the plan behind it.
 2. Each step is **one commit** on the current feature branch (today
-   `feature/ux-feedback-1127`): the code, the ticked box and a dated line in that log, all in
+   `feature/ux-feedback-1127`): the code, the ticked box and a dated line in that log (move finished steps and old log lines to `docs/handoff-archive.md` as it grows), all in
    the same commit. The message explains the work. No `Co-Authored-By` trailer.
 3. Claude may run the git commands this needs: `git status`, `git diff`, `git log`,
    `git add`, `git commit`. **Not** without asking: push, branch, merge, rebase, reset,
