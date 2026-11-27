@@ -348,6 +348,39 @@ the things people do are done; technical steps wait until after it):
 - [x] **U4 · Sheet spacing.** The gap between the filters and the sheet matches the gap
   between the search box and the filters.
 
+**UX feedback, second batch (asked 2026-11-27, also before H11).** In this order,
+quick fixes first; any that need the server get a server ask and move after the UX build:
+
+- [ ] **U5 · Score words.** Wherever a 1–10 review score is picked (and shown beside it
+  while picking), it has its word: 1 actual shithole (and not in a good way), 2 awful,
+  3 bad, 4 poor, 5 meh, 6 fair, 7 good, 8 great, 9 superb, 10 le epic. Read aloud too.
+- [ ] **U6 · Keyboard closes.** After searching, tapping a pub (in the list or on the
+  map) or anywhere outside the box closes the keyboard.
+- [ ] **U7 · Kicked out says 26:00.** Night times past midnight show as clock times
+  (02:00), wherever they're shown, not the server's 24h+ form.
+- [ ] **U8 · Clearing a search refreshes the map.** Tapping X on the search drops the
+  old result dots and shows the map's normal dots again.
+- [ ] **U9 · Irish pub not an amenity.** A feature that only repeats the pub's type
+  (Irish pub) isn't listed among the amenities.
+- [ ] **U10 · Levels say whose.** The levels text says "your" on your own card and
+  "their" on someone else's profile.
+- [ ] **U11 · XP on other profiles.** Someone else's profile shows their XP, as yours does.
+- [ ] **U12 · Images fill.** A photo narrower than the 1/3 minimum is stretched
+  (aspect-fill, cropped) rather than shown with white space around it.
+- [ ] **U13 · Logo for the pint.** The 🍺 emoji is replaced by the app's logo almost
+  everywhere; levels keep their own emoji.
+- [ ] **U14 · Area search.** Searching a place (a town, an area) takes the map there;
+  a result row/button moves the map without filtering the dots to the search.
+- [ ] **U15 · Search by type.** Searching "taproom" finds taprooms, not only pubs with
+  "taproom" in the name (likely a server ask if search is server-side).
+- [ ] **U16 · Social feels alive.** The Social tab shows a preview of the latest
+  notifications (aggregated, most recent first), tapping through to the full list;
+  likewise short previews of its other listings instead of a list of links.
+- [ ] **U17 · Edit reviews.** Your own review can be edited (score and text) from the
+  pub's Reviews. Needs an edit endpoint: check the spec; if missing, a server ask.
+- [ ] **U18 · Slow images.** Find why photos load slowly from far away (Vietnam): sizes
+  asked for, caching, the CDN. Fix what's on the app; ask the server for the rest.
+
 7. [ ] **H11** · history editing.
 8. [ ] **H12a** · the 🎲 random handle (S14) in the handle editor. The limits half of
    H12 waits (step 14).
@@ -545,6 +578,8 @@ the step lives in one place.
 - 2026-11-27 · branch · With the user's go-ahead, the commits above moved off `develop`
   onto `feature/ux-feedback-1127`, which is pushed; `develop` is back at origin. Keep
   committing there. **Next: H11.**
+- 2026-11-27 · feedback · Second batch of UX notes written up as U5–U18 (above,
+  before H11). Docs only. **Next: U5.**
 
 ### Phase L: levels (Walk-in, Half Pint Hero, Pub Crawler, Punter, Regular, Lock-in)
 
