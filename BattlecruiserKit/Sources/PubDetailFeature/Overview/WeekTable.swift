@@ -3,8 +3,8 @@ import DesignSystem
 import PubDBModels
 
 /// "OPENING HOURS": what the door says, when the bell goes, when you're out,
-/// each night; tonight highlighted. Times past midnight read "24:40" on
-/// purpose and are shown as sent. VoiceOver hears each night as a sentence.
+/// each night; tonight highlighted. Times past midnight come as "24:40"
+/// and are shown as clock times (`ClockLabel`). VoiceOver hears each night as a sentence.
 struct WeekTable: View {
     let rows: [WeekRow]
 
@@ -49,9 +49,9 @@ struct WeekTable: View {
             ForEach(rows) { row in
                 GridRow {
                     Text(row.dayLabel).fontWeight(.semibold)
-                    Text(row.doorSays ?? "Not known")
-                    Text(row.bell?.label ?? "·")
-                    Text(row.out?.label ?? "·")
+                    Text(ClockLabel.wrapped(row.doorSays) ?? "Not known")
+                    Text(ClockLabel.wrapped(row.bell?.label) ?? "·")
+                    Text(ClockLabel.wrapped(row.out?.label) ?? "·")
                 }
                 .font(Typography.body.monospacedDigit())
                 .foregroundStyle(row.isTonight ? Palette.beer : Palette.ink)
@@ -66,9 +66,9 @@ struct WeekTable: View {
             ForEach(rows) { row in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.dayLongLabel).fontWeight(.bold)
-                    Text("Door says \(row.doorSays ?? "not known")")
-                    Text("Bell \(row.bell?.label ?? "not reported")")
-                    Text("Out \(row.out?.label ?? "not reported")")
+                    Text("Door says \(ClockLabel.wrapped(row.doorSays) ?? "not known")")
+                    Text("Bell \(ClockLabel.wrapped(row.bell?.label) ?? "not reported")")
+                    Text("Out \(ClockLabel.wrapped(row.out?.label) ?? "not reported")")
                 }
                 .font(Typography.body)
                 .foregroundStyle(row.isTonight ? Palette.beer : Palette.ink)

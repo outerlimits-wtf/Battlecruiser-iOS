@@ -13,10 +13,10 @@ struct TonightFacts: View {
             VStack(alignment: .leading, spacing: Metrics.s) {
                 SectionHeader("Tonight")
                 if let bell = tonight?.bell {
-                    fact("🔔", "Last orders", bell.label, reports: bell)
+                    fact("🔔", "Last orders", ClockLabel.wrapped(bell.label), reports: bell)
                 }
                 if let out = tonight?.out {
-                    fact("🚪", "Kicked out", out.label, reports: out)
+                    fact("🚪", "Kicked out", ClockLabel.wrapped(out.label), reports: out)
                 }
                 if let gardenCloses {
                     fact("🌳", "Garden shuts", gardenCloses, reports: nil)

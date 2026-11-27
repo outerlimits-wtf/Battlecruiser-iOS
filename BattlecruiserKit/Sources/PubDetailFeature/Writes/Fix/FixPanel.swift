@@ -104,12 +104,12 @@ struct CurrentValue: View {
     var body: some View {
         Group {
             if let display = current?.display {
-                Text(display).foregroundStyle(Palette.ink)
+                Text(ClockLabel.wrapped(display)).foregroundStyle(Palette.ink)
             } else {
                 Text("Not known yet").foregroundStyle(Palette.inkFaint)
             }
         }
         .font(Typography.body)
-        .accessibilityLabel("\(label): \(current?.display ?? "not known yet")")
+        .accessibilityLabel("\(label): \(ClockLabel.wrapped(current?.display) ?? "not known yet")")
     }
 }

@@ -356,7 +356,7 @@ quick fixes first; any that need the server get a server ask and move after the 
   3 bad, 4 poor, 5 meh, 6 fair, 7 good, 8 great, 9 superb, 10 le epic. Read aloud too.
 - [x] **U6 · Keyboard closes.** After searching, tapping a pub (in the list or on the
   map) or anywhere outside the box closes the keyboard.
-- [ ] **U7 · Kicked out says 26:00.** Night times past midnight show as clock times
+- [x] **U7 · Kicked out says 26:00.** Night times past midnight show as clock times
   (02:00), wherever they're shown, not the server's 24h+ form.
 - [ ] **U8 · Clearing a search refreshes the map.** Tapping X on the search drops the
   old result dots and shows the map's normal dots again.
@@ -590,6 +590,12 @@ the step lives in one place.
   in DesignSystem; `window.endEditing` in the map coordinator). Scrolling the list
   already closed it (X1). **Package tests pass.** Not checked by hand: search, then tap
   a row, a dot, empty map. **Next: U7.**
+- 2026-11-27 · U7 · The server writes times past midnight as "26:00" on purpose; the
+  app now shows them as clock times ("02:00") via `ClockLabel.wrapped`
+  (PubDetailFeature): tonight's facts, the week table (door, bell, out), what VoiceOver
+  reads, and Fix-mode current values. Sorting and what's sent are untouched.
+  **Package tests pass** (new ClockLabelTests; SpokenTests updated). Not checked by eye:
+  a pub kicked out after midnight. **Next: U8.**
 
 ### Phase L: levels (Walk-in, Half Pint Hero, Pub Crawler, Punter, Regular, Lock-in)
 
