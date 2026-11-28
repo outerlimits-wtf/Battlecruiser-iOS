@@ -53,6 +53,120 @@ Finished steps and older log lines from [handoff.md](handoff.md), word for word.
   what it ranks by (today it ranks on `total`, contributions plus reviews). Server:
   rank `/leaderboard` by `xp`; app: XP shown first, the counts after. Replaces L3.
 
+Moved from handoff.md on 2026-11-29 (T3):
+
+**Docs housekeeping (asked 2026-11-28, before U12; cuts the tokens each session reads):**
+
+- [x] **T1 · Handoff log in its own file.** This section moves to `docs/handoff.md`:
+  the rules, open steps and recent log lines. Finished log lines go to
+  `docs/handoff-archive.md`. The Phase H table stays here, with a link. CLAUDE.md
+  and the memory point at the new file. Done: a new session finds the next step by
+  reading `docs/handoff.md` alone, and nothing is lost.
+- [x] **T2 · Trim CLAUDE.md.** The History paragraph and the repository layout move to
+  `docs/`, with a pointer. Done: CLAUDE.md is about 800 tokens shorter and no rule is lost.
+**UX test build** (reordered 2026-11-27: the user wants a build out to UX testers once
+the things people do are done; technical steps wait until after it):
+
+**UX feedback (asked 2026-11-27, done before H11):**
+
+
+**UX feedback, second batch (asked 2026-11-27, also before H11).** In this order,
+quick fixes first; any that need the server get a server ask and move after the UX build:
+
+- [x] **U12 · Images fill.** A photo narrower than the 1/3 minimum is stretched
+  (aspect-fill, cropped) rather than shown with white space around it.
+- [x] **U13 · Logo for the pint.** The 🍺 emoji is replaced by the app's logo almost
+  everywhere; levels keep their own emoji.
+- [x] **U14 · Area search.** Searching a place (a town, an area) takes the map there;
+  a result row/button moves the map without filtering the dots to the search.
+- [x] **U15 · Search by type.** Searching "taproom" finds taprooms, not only pubs with
+  "taproom" in the name (likely a server ask if search is server-side).
+- [x] **U16 · Social feels alive.** The Social tab shows a preview of the latest
+  notifications (aggregated, most recent first), tapping through to the full list;
+  likewise short previews of its other listings instead of a list of links.
+  Split 2026-11-28 into: **U16a** notifications preview (the three newest, likes on
+  the same review grouped as "+2 more", "See all"), **U16b** latest updates preview
+  (three rows), **U16c** leaderboard top three; boards stay as rows. Done: each shows
+  in the Simulator, with a commit each.
+- [x] **U19 · Latest-close filter.** It doesn't really work (find out why: what it
+  sends, what comes back) and it moves to the front of the filter row, first of all
+  after 9pm. Done: picking "open till 1am" shows only pubs open that late.
+- [x] **U17 · Edit reviews.** Your own review can be edited (score and text) from the
+  pub's Reviews. Needs an edit endpoint: check the spec; if missing, a server ask.
+  No endpoint (checked 2026-11-28): server ask **S28** written. Then: **S28 build** in
+  pubdb (route, `edited_at` migration, `canEdit`, tests, spec; committed, deploy on the
+  user's OK), then **U17 app** (an Edit action on your own review opening the review
+  form filled in, sending `PATCH`).
+- [x] **U18 · Slow images.** Find why photos load slowly from far away (Vietnam): sizes
+  asked for, caching, the CDN. Fix what's on the app; ask the server for the rest.
+
+**UX feedback, third batch (asked 2026-11-28).** Planned only; grouped with the
+second batch and the technical steps they share code with. **Do in this order, ahead
+of U13–U17:**
+
+*A. The sheet (all in `DesignSystem/Sheet/BottomSheet.swift`; no debt in the way):*
+
+- [x] **U22 · Sheet animates up.** Going up from peek (to half or full) slides like
+  going down does. Find why it jumps first (likely the content's `opacity` flipping
+  0→1 at peek, or the scroll view switching on). Done: up and down both slide, in the
+  Simulator, at peek→half, half→full and peek→full.
+- [x] **U23 · A swipe is not a tap.** At half, swiping up on the list moves the sheet
+  and never opens the pub under the finger (today the content's drag runs `.all`
+  with scrolling off, so the row's Button still fires on touch-up). Done: a swipe
+  starting on a row only moves the sheet; a still tap still opens the pub.
+  *Lead from U22:* a `Button` holds a touch until the finger lifts and the sheet's
+  drag only gets the moves afterwards. A row's Button likely does the same, so try the
+  drag-first, tap-if-still gesture U22 gave the grabber.
+- [x] **U24 · Pub at peek keeps its content.** Minimised to peek, the pub panel still
+  shows its top (name, photo strip or first line) instead of an empty strip
+  (`.opacity(detent == .peek ...)` hides it today). Done: at peek you can tell which
+  pub it is; the list at peek keeps its header.
+- [x] **U25 · Room under the peek header.** A little more padding under the list's
+  header at peek (`ResultsHeader`, `peekHeight`). H2 rewrites that header later; the
+  padding carries over.
+
+- [x] **U29 · The pub at peek is a mini listing** (asked 2026-11-28 after U24: the
+  name-only bar is "ugly and bare"). At peek the pub shows a small thumbnail and a
+  compact version of its list row: name, type, price, review score and one or two other
+  facts, so a glance gives context. Done: the pub at peek reads like a small list row,
+  checked in the Simulator.
+
+*B. Photos (one server ask, then app):*
+
+- [x] **S26 ask · Photo sizes.** Ask pubdb for `width`/`height` on each photo (and
+  sized variants or a size param, for U18). Done: the ask is in server-asks.md.
+- [x] **U26 · No jump when photos load (CLS).** The space for a photo is set before it
+  loads: from `width`/`height` when the server sends them, else a fixed aspect. With
+  **U12** (fill) and **U18** (slow images) as one piece of work, same `PubPhoto`.
+
+*C. Types and filters (needs the server; pulls H5 forward, all one filter panel):*
+
+- [x] **U27 · Type filter works.** It's S18, never asked: the server ignores `kinds`.
+  Ask and build S18 in pubdb (with **U15**, search by type, which is the same ask),
+  then check the chips. Done: picking Taproom lists only taprooms.
+- [x] **U28 · Social clubs aren't pubs.** Done by the user in pubdb `38606c9`
+  (`social_club: "bar"`); the "Others" group is roadmapped (see top).
+- [x] **H5 pulled forward** with C (agreed 2026-11-28), plus **U19** (latest-close
+  filter): same panel and `PubQuery`, so done once rather than twice. Step 13 below
+  is now done here.
+
+- [x] **U20 → S27 ask · Times as English from the server** (agreed 2026-11-28). The
+  server sends the sentence ("Garden closes at 2am", "Last orders at 11:15pm") as a
+  label, S7-style, and the app draws it, rather than composing it and H3 deleting it.
+  Done: the ask is in server-asks.md; the app side goes with H3's hours area.
+
+7. [x] **H11** · history editing, in three commits (split 2026-11-28):
+   - [x] **H11a** · `TimelineStop` decodes S6's `contributionId`, `canRemove`,
+     `hideValue`, and says how a stop comes off (`removal`). Done: tests.
+   - [x] **H11b** · Fix mode gets a History section, like the web's: the line of names,
+     Remove on a stop that has a `removal` (delete, or post `previous_name_removed`
+     with `hideValue`), and an add form from meta's `previous_name` parts (name,
+     year, owner). Done: adding and removing a name work in the Simulator signed in
+     (or by a person, if the Simulator isn't signed in).
+   - [x] **H11c** · Edit on a stop you may remove: the form filled in; Save posts the
+     new `previous_name` and then deletes the old one, as the web's `editStop`.
+13. [x] **H5** · filters from meta. *(Moved into C above, 2026-11-28.)*
+
 ## Log (oldest first)
 
 - 2026-11-27 · plan · This section added; Leaderboard row layout fixed beforehand
@@ -260,3 +374,297 @@ Finished steps and older log lines from [handoff.md](handoff.md), word for word.
   as features. No iOS code change: kinds and their chips come from `/meta`. The
   iOS fixtures still hold the old feature (real responses from 1127; left as is).
   The user's own levels.ts line went in as pubdb `b36f2ef`. **Next: U10.**
+- 2026-11-28 · U10 · The "your" is in the server's level lines (Walk-in "Never seen you
+  before mate", Regular "Staff know your order"). Done in pubdb `b3f3659`: on someone
+  else's profile (`isSelf` false) `level.line` reads "them"/"their"; `/me` and `/meta`
+  keep "you"; spec updated; 767 server tests pass. **Committed in pubdb but not pushed
+  or deployed:** the deploy was refused by the permission check (the user's OK was
+  for S25 only), so it waits for the user. No iOS change needed.
+- 2026-11-28 · U11 · Not ticked: a question for the user. Production's
+  `GET /users/{name}` already carries `level.xp`/`xpLabel` for other people, and both
+  the iOS `ProfileScreen` (`LevelProgress`, top right) and the web profile draw it.
+  The leaderboard is where the app shows no XP (L3). Asked the user where it was
+  missing. **Next: U12** (U11 once answered).
+- 2026-11-28 · feedback · The user wants U10 done cleanly (lines written as templates,
+  "Staff know {your} order", filled per person, not a list of overrides) and added
+  U21 (leaderboard XP-forward). Docs only. **Next: U10 again, in pubdb.**
+- 2026-11-28 · U21 · Server (pubdb `a874a8a`): `/leaderboard` ranks on `xp`
+  (tie-break total, pubs, first seen), rows carry `xpLabel`, the web row leads with
+  it; spec updated; 769 server tests pass. App: `Leaderboard.Contributor.xpLabel`
+  (optional); `LeaderboardRow` leads with it, "N added" and reviews under; from a server
+  without it, the old total. **Package tests pass** (new LeaderboardXPTests). Replaces
+  L3. U10 redone cleanly in pubdb `07d0a3a` (lines are templates, `{you}`/`{your}`,
+  filled by `levelLine`; `/meta` via `publishedLevels`). An amend first landed on the
+  user's own roadmap commit made meanwhile; put back with a soft reset (bd3be6a
+  intact, nothing lost). **Neither is deployed:** push was refused by the permission
+  check; pubdb `main` is 4 commits ahead of origin (b3f3659, bd3be6a, 07d0a3a, a874a8a)
+  and waits for the user's go-ahead. **Next: U12.**
+- 2026-11-28 · deploy · With the user's go-ahead: backup, then pubdb `main` pushed
+  (b3f3659, bd3be6a, 07d0a3a, a874a8a), 769 tests passed on the Pi, deployed. Checked on
+  production: the leaderboard ranks on XP with `xpLabel` ("14,605 XP"); `/meta`'s
+  levels read "your"; @garden_otter's profile, seen signed out, reads "Staff know their
+  order". U10 and U21 are live; U11 is covered by U21. **Next: U12.**
+- 2026-11-28 · T1 · The handoff log is now `docs/handoff.md` (rules, open steps, last
+  five log lines); 17 finished steps and 31 older log lines moved word for word to
+  `docs/handoff-archive.md`, checked line by line. parity-plan.md keeps the Phase H table
+  and a pointer, 63 KB → 35 KB; a session now reads 9 KB to find its step. CLAUDE.md and
+  the memory point here. Docs only, nothing to build. **Next: T2.**
+- 2026-11-28 · T2 · CLAUDE.md's repository layout and History paragraph moved word for
+  word to `docs/repo-layout.md`, with a short summary and pointer left behind;
+  10,606 → 7,722 characters, every rule kept. Docs only, nothing to build.
+  **Next: U12.**
+- 2026-11-28 · plan · New UX notes logged as U22–U28 with S26, grouped: A (sheet:
+  U22–U25, free of debt), B (photos: S26 ask + U26 with U12/U18), C (types/filters:
+  S18 + U27/U15, U28, H5 pulled forward, U19). U20 proposed to move under H3. Docs
+  only, nothing to build. **Waiting on the user:** where social clubs go (U28), pulling
+  H5 forward, U20 as a server label. **Next: U22** (A needs no decision).
+- 2026-11-28 · plan · The user moved social clubs under bars themselves (pubdb
+  `38606c9`; deploy not checked), so U28 is ticked; an "Others" group (social clubs,
+  oddities…) is roadmapped. U20 becomes server ask S27. Docs only. **Still waiting on
+  the user:** pulling H5 forward (explained in the reply). **Next: U22.**
+- 2026-11-28 · plan · The user agreed to pull H5 forward into C. Docs only. No
+  decisions outstanding. **Next: U22.**
+- 2026-11-28 · tools · The user set up tools for agents: `xcode-select` now points at
+  Xcode (no `DEVELOPER_DIR` prefix), XcodeBuildMCP registered, AXe for touch.
+  CLAUDE.md's Command rules list them; `.claude/settings.json` allows the read-only
+  commands (ffprobe, simctl list/bootstatus, plutil -lint, sips -g, axe describe-ui).
+  **Checked at the time:** xcode-select works; `axe` was not on the PATH or in
+  Homebrew, and XcodeBuildMCP failed to connect (`claude mcp list`). Told the user.
+  U22 not started (no code changed). **Next: U22.**
+- 2026-11-28 · tools · The user fixed AXe (v2.2.0, checked with `axe list-simulators`);
+  XcodeBuildMCP still fails to connect. A temporary "Pick up here" box at the top of
+  this file tells the next agent to check the tools, do U22 with AXe, and delete the
+  box. Docs only. **Next: U22.**
+- 2026-11-28 · U22 · Cause: the grabber was a `Button`, which holds a touch until the
+  finger lifts, so a drag starting on it (the natural way up from peek) reached the
+  sheet's `DragGesture` only on release: the sheet sat still, then jumped the whole way.
+  Drags elsewhere on the header tracked fine. Found with AXe and `os_log` timestamps:
+  all `onChanged` calls landed within 5 ms of lifting. Fix in `BottomSheet`: the
+  grabber is a plain view with `dragGesture.exclusively(before: TapGesture)`, so drag
+  first and a still tap cycles. VoiceOver keeps the button trait, its label and an
+  accessibility action. Also covers the pub panel's grabber over the photo.
+  **Built and checked in the Simulator** (AXe, recorded and tracked frame by frame):
+  slow grabber drags peek→half, half→full and peek→full follow the finger from the
+  first ~13 pt and then settle smoothly. Down still slides, taps still cycle, the pub
+  panel's grabber taps and drags. **Package tests pass.** Tools: AXe works;
+  XcodeBuildMCP still fails to connect. Deleted the "Pick up here" box. **Needs a
+  person:** how it feels on a device, and VoiceOver on the grabber. **Next: U23.**
+- 2026-11-28 · U23 · The content's sheet drag (below full) is now a
+  `highPriorityGesture`, so it's decided before the rows' Buttons: a swipe on a row
+  moves the sheet and a still tap fails the drag and opens the pub. At full the mask
+  is `.subviews` as before, so scrolling and taps are unchanged. **Built and checked in
+  the Simulator with AXe:** at half, a 250 pt swipe on a row goes to full and follows
+  the finger frame by frame; a short flick and a 140 pt slow swipe open nothing (before,
+  the pub opened); a still tap opens the pub; at full the list scrolls and a tap opens
+  a pub. **Package tests pass.** **Needs a person:** the feel on a device, and the pub
+  panel's own buttons at half (same rule). **Next: U24.**
+- 2026-11-28 · U24 · At peek the pub panel is no longer hidden. `BottomSheet` sets a new
+  `sheetIsCollapsed` environment value (DesignSystem, `SheetCollapsed.swift`) while
+  it rests at peek. The panel then lays a `PeekBar` over its photos (the pub's name,
+  styled like the list's header) and the sheet's grabber switches to its plain
+  colour. The close button stays, so the pub can be shut from peek. The list at peek
+  still hides its rows behind its header. **Built and checked in the Simulator:**
+  screenshots of the panel at peek (the name shows), at half (unchanged, photo and
+  name) and of the list at peek (unchanged). **Package tests pass.** **Needs a
+  person:** the look, and VoiceOver on the bar at peek. **Next: U25.**
+- 2026-11-28 · U25 · `SheetDetent.peekHeight` 78 → 96: the grabber (36) plus the list's
+  two-line header (about 46) needed 82, so the header sat on the tab bar. The map's
+  controls and credit follow it (they pad by `peekHeight`). The pub's `PeekBar` now
+  sits on the list header's line (top-aligned under the grabber). **Built and
+  checked in the Simulator:** screenshots of the list and a pub at peek, with room
+  under both. **Package tests pass.** **Needs a person:** whether 96 feels right on a
+  device. SheetDetentTests now test against `peekHeight` rather than a hard-coded
+  78. A (the sheet) is done. **Next: S26 ask.**
+
+- 2026-11-28 · plan · The user liked U24's idea but not its look, so U29 is added (the
+  pub at peek as a mini listing with a thumbnail, type, price and score), ahead of B.
+  Docs only. **Next: U29.**
+- 2026-11-28 · U29 · `PubCard` (DesignSystem) has an `isCompact` style: a 52 pt photo,
+  one line each for the name (with operator), the summary (score · type · area ·
+  Guinness price, in the smaller font) and the open line. No quote, features, padding
+  or divider. The panel's `PeekBar` shows it at peek, so it reads like a small list
+  row. From a map pin before the summary arrives, it shows the name alone. The list's
+  own rows are unchanged (the style defaults off). **Built and checked in the
+  Simulator:** screenshots at peek of The Moon Under Water (no score or price) and
+  Kings Arms ("8.0 ★ (1) · Pub · Kennington · £5.80", faded as closed, like its list
+  row). **Package tests pass.** **Needs a person:** the look on a device. **Next: S26
+  ask.**
+- 2026-11-28 · S26 ask · Written in server-asks.md: `width`/`height` on every photo
+  (for U26), and `thumbUrl` as a real, small thumbnail we serve, not a hot-link or a
+  Wikimedia redirect (for U18). Evidence: some "thumbnails" are 200–300 KB at
+  1200 px, measured 2026-11-28. Docs only. **Not built in pubdb yet:** that's a
+  server change, which needs the user's go-ahead to deploy. **Next: U26** (app side:
+  reserve the space from a fixed aspect now, from `width`/`height` once S26 lands),
+  with U12 (fill).
+- 2026-11-28 · U26 + U12 · The panel's photo strip fixes each photo's space before it
+  loads: `GalleryStrip.slotWidth` takes the photo's shape at the strip's height (from
+  S26's `width`/`height`, decoded now as `Photo.width`/`height`/`aspectRatio`, else
+  4:3), clamped between a third of the strip and all of it. The photo fills that space,
+  cropped (`PubPhoto`'s `.natural` size is gone), so a tall photo no longer sits on
+  backdrop and nothing jumps when it arrives. **Built and checked in the Simulator:**
+  screenshots 0.25 s and 3 s after opening a pub show the same 256 pt slot, grey then
+  the photo. **Tests:** new PhotoSizeDecodingTests and GallerySlotTests; package tests
+  pass. **Needs a person:** the crop of real tall and panoramic photos, and the look.
+  U18's app half (caching) is next; its server half is S26. **Next: U18.**
+- 2026-11-28 · U18 · Why photos are slow far away: (1) many `thumbUrl`s are full-size
+  originals hot-linked from pub sites (200–300 KB, 1200 px, measured) or Wikimedia
+  redirects, so the server half is S26 (real thumbnails we serve, and sizes); (2) the
+  app ran on the default `URLCache` (about 512 KB memory, 10 MB disk), so photos were
+  downloaded again on scrolling back or reopening a pub. App fix: `PhotoCache`
+  (DesignSystem) installs a 64 MB / 400 MB shared cache, called at launch through
+  `Launch.prepare()` (Root), since the app target imports only Root. **Built and
+  checked in the Simulator:** after a short scroll the app's cache holds 47 photos
+  (6.9 MB). New PhotoCacheTests; package tests pass. No privacy manifest change
+  (`URLCache` isn't a required-reason API). **Needs a person:** the speed from far
+  away, which mostly waits on S26 being built. **Next: U27** (C: types and filters,
+  which needs pubdb work and the user's go-ahead to deploy).
+- 2026-11-28 · U27/S18 · **Started, not finished (the laptop was dying).** pubdb has
+  **uncommitted, untested** changes on `main`. A copy is in `docs/wip-s18-pubdb.patch`
+  (apply with `git apply` in ~/github/pubdb if the working tree was lost). What's in it:
+  `kinds=` on `/pubs` and `/pins` (`PubFilters.kinds`, `parseKinds`, reported in
+  `appliedFilters`, unknown names in `ignored`; it overrides `amenity`), and a `q` that
+  names a type matching it (`kindsNamedBy` in `lib/types.ts`: label or key, singular or
+  plural, but not `pub` or `bar`). `listPubs` then drops the SQL text match and
+  filters in code (`flattenForSearch`). **Still to do:** `bun test` and typecheck;
+  tests for `kindsNamedBy`, the kinds filter, kind search and `describeFilters`
+  (filters.test.ts, index.test.ts: set a kind with `addContribution(id, "amenity",
+  "taproom", …)`); spec rows for `kinds` and `q` in `spec/pubdb-api-v1.md` (the
+  `/pubs` param table); mark S18 done in server-asks.md; commit in pubdb; deploy only
+  with the user's go-ahead; then check the app's Type chips (U27) and search (U15).
+  Also noticed: uploaded photos already carry `width`/`height` (`presentPhoto`), so
+  S26's sizes are partly there. **Next: finish S18.**
+- 2026-11-28 · S18 · Finished in pubdb `75ebce7` from the saved diff (the working tree
+  had survived, identical to it). Fixed missing imports (`kindOf`, `kindsNamedBy`), added
+  tests (new `kinds.test.ts`; kinds parsing and `ignored` in filters.test.ts; the kinds
+  filter and kind search in db/index.test.ts) and spec rows for `kinds` and `q`.
+  Typecheck clean apart from the old `website.ts:139` error; **775 server tests pass.**
+  The app's `PubQuery` already sends `kinds` without `amenity`, as the server wants.
+  `docs/wip-s18-pubdb.patch` deleted. **Not pushed or deployed:** that needs the user's
+  go-ahead. **Next: deploy S18 (user's OK), then U27/U15** (check the Type chips and a
+  "taproom" search in the Simulator against production).
+- 2026-11-28 · deploy + U27 + U15 · With the user's go-ahead: backup
+  (`pubdb-2026-11-28-2031.sqlite.gz`, checked; the script's pruning step fails on macOS
+  bash, `mapfile`, harmless), pubdb `main` pushed (`75ebce7`), 775 tests passed on the
+  Pi, deployed. Production: `kinds=taproom` gives 23 taprooms on `/pubs` and `/pins`;
+  unknown kinds and `amenity` come back in `ignored`; `q=taprooms` gives the same 23,
+  `q=taproom` those plus 8 bars with it in the name. **Built and checked in the
+  Simulator:** the Type panel's Taproom chip lists only taprooms; searching "taprooms"
+  lists the 23 across everywhere. No iOS code change. **Noticed, for H5:** the list
+  header still says "pubs" for taprooms, and an empty result offers "Include bars" even
+  when a type is picked. **Next: H5 with U19** (the filter panel).
+- 2026-11-28 · plan · New feedback logged as U30 (edit panel in the web's order, no
+  reviews preview under it). Docs only. **U19 so far:** production's `closesAfter=01:00`
+  does filter (711 pubs, all open past 1am on *some* day; 71 are closed tonight, a few
+  shut at 22:00–00:00 tonight), so it counts any day of the week, not tonight. The
+  row's "Latest close" pill is only a sort (`sortBy=latest_close`), not a filter; the
+  real filter hides in the Hours panel as "Still open at". **Next: H5 with U19.**
+- 2026-11-28 · U19 · Why it didn't work: the row's "Latest close" pill only sorted
+  (`sortBy=latest_close`), and the real filter ("Still open at", `closesAfter`) sat in
+  the Hours panel and, sent without a day, matched pubs open that late on *any* day.
+  Now an **"Open late ▾"** pill (`LateFilterPanel`): 11pm, midnight, 1am, 2am, 3am, Any,
+  and a "Latest closing first" toggle (the old sort). It reads "Open till 1am" when set.
+  `PubQuery.items(at:)` sends `openOnDay` = tonight in London (before 6am counts as the
+  night before) unless a day is picked under Hours. The pill is second in the row, first
+  of all from 9pm to 6am (device clock); set pills still move to the front. Hours lost
+  its time field. **Built and checked in the Simulator:** at 21:47 the pill leads the
+  row; picking 1am lists 57 pubs in central London, each closing 01:00 or later. New
+  tests (tonight's day, labels, evening order); package tests pass. **Needs a person:**
+  the feel, and whether "evening" should follow London's clock rather than the phone's.
+  **Next: H5** (rating and Guinness steps from meta, the `ignored` note).
+- 2026-11-28 · H5 (1 of 2) · Rating and Guinness chips come from `meta.filters`
+  (`FilterChoices`, PubDBModels; optional), with `FilterOptions.fallback` (1+ to 9+,
+  £5.00 to £7.00) for an older server or before `/meta` loads. Production sends 6+ to
+  9+, but the app offered 1+ on purpose (your feedback, 2026-11-27), so pubdb
+  `683f831` publishes 1+ to 9+ (the web's chips follow); 775 server tests pass.
+  **Not pushed or deployed** (needs your go-ahead); until then the app shows 6+ to 9+.
+  `limits.guinnessFilter` isn't modelled: the app only sends chip values, never a typed
+  price. **Built and checked in the Simulator:** both panels draw from production's
+  `/meta`. New tests (meta-1127 decoding, fallback, a price off the chips); package
+  tests pass. **Next: H5 (2 of 2):** `ignored` on `/pubs`, a note when non-empty, plus
+  the header noun for kinds and "Include bars" with a type picked (noticed in U27).
+- 2026-11-28 · H5 (2 of 2) · `PubList.ignored` is decoded (`IgnoredParam`, lossy), kept
+  as `PubsModel.ignoredFilters`, and the list shows a note above its rows naming them
+  when the server skipped any. The header's noun follows the query as the server's
+  `headerLabel` does (pubs, bars, or places for no group or a type), and "Include bars"
+  is gone with a type picked. New fixture `pubs-list-ignored-1128` (real, in
+  test-fixtures.md). **Built and checked in the Simulator:** Taproom picked reads
+  "1 place" with Clear and Search everywhere only. The note isn't seen in practice
+  (production applies what the app sends); tests cover it. Package tests pass.
+  **Needs a person:** the note's wording. H5 and C are done. **Waiting on you:** pubdb
+  `683f831` (rating chips 1+ to 9+) to push and deploy. **Next: U30** (edit panel).
+- 2026-11-28 · U30 · **Built, waiting on a deploy.** The web's Fix mode leads with Name,
+  Type, Still there? and Owner (`FixControls`), then the tab's details; iOS draws
+  `/meta`'s order, which put Type and Still there? last under "Listing". Fixed at the
+  source, pubdb `0d1c7a2`: `amenity` and `status` move to `details`, ordered name,
+  amenity, status, brand, then the rest (spec updated; new test; 775 server tests pass).
+  The iOS app needs no change for the order. App: the review quote is hidden while
+  fixing (`PubDetailPanel`). **Built; package tests pass.** **Not checked:** the
+  Simulator isn't signed in, so Fix mode couldn't be opened. **Waiting on you:** push
+  and deploy pubdb (`683f831` rating chips, `0d1c7a2` field order), then a look at Fix
+  mode signed in. Not ticked until then. **Next: U20 → S27 ask.**
+- 2026-11-28 · S27 ask · Written in server-asks.md: 12-hour English in every clock
+  label (`1am`, `11:15pm`, `midnight`), whole sentences where a time stands alone
+  ("Closes at 1am", "Last orders at 11:15pm", "Garden closes at 9:30pm", with a
+  `label` added where only a value exists), machine values unchanged. Docs only.
+  **Not built in pubdb.** The app side goes with H3. **Next: H11** (history editing).
+- 2026-11-28 · U13 · The pint (🍺) is drawn as the map pins' pint logo
+  (`pint-logo.png`): `EmojiGlyph` (DesignSystem; scales with Dynamic Type) for
+  placeholders (photoless pubs), empty states and menu rows; `Emoji.label` for chips
+  (kind and type filters, the Fix panel's type and status chips); `SymbolGlyph` draws
+  bundled artwork for the server's `amenity.pub` symbol (`BrandImage.artwork`). Levels
+  keep their emoji (LevelsPage, LevelBadge untouched); other emoji are unchanged.
+  **Built and checked in the Simulator:** the Pubs panel shows the logo on "Proper
+  pubs" and "Pub". New PintLogoTests; package tests pass. **Needs a person:** the
+  inline logo is a fixed 16 pt (it doesn't grow with text size), and how it looks
+  beside the emoji. (The S27 line's "Next: H11" was wrong: U14, U16, U17 come first.)
+  **Next: U14** (area search).
+- 2026-11-28 · U14 · Typing a search also asks Apple's place search
+  (`PlaceSearch`, PubsMap, on `MKLocalSearchCompleter`, first-party): up to three
+  "Go there" rows above the pubs (`PlaceRows`). Places are kept only when the subtitle
+  ends in a UK nation, since `regionPriority = .required` still offered Camden, NSW.
+  Tapping one resolves it, moves the map (sized to the place, between 1.5 and 20 km),
+  clears the search so every dot shows, and drops the sheet to half. The search box's
+  text now lives in the screen (`SearchBar(text:)`), so it can be cleared. **Built and
+  checked in the Simulator:** "Camden" offers Camden and Camden Town (London, England)
+  above the 20 pubs; tapping Camden Town shows Camden with every pin, and the list
+  ("114 pubs, in the area you are looking at") follows the map. New PlaceSearchTests;
+  package tests pass. No privacy manifest change: the text goes to Apple's MapKit
+  service, not to us. **Needs a person:** the feel, and places outside London.
+  **Next: U16** (Social feels alive).
+- 2026-11-28 · U16a · Signed in, the Social tab opens with a Notifications card
+  (`NotificationsPreview`, on a new `SocialSection` card with "See all"): the three
+  newest, folded by `NotificationDigest` (likes on one review, or posts on one pub by
+  people you follow, become the newest with "· and 2 more"; follows never fold). Seeing
+  it doesn't mark them read; the full inbox still does. `NotificationLink` is shared
+  with the inbox. New **SocialTests** target (Package.swift) with NotificationDigestTests;
+  package tests pass. **Built; checked in the Simulator signed out only** (the card
+  needs an account, so it doesn't show; the rest of the tab is unchanged). **Needs a
+  person:** the card signed in. **Next: U16b.**
+- 2026-11-28 · U16b · A "Latest updates" card: everyone's three newest (`FeedRow`), "See
+  all" to the full page (still with Everyone/Following). `RemotePreview` and
+  `PreviewNote` load a card's rows; pulling the tab refreshes them and the inbox.
+  **Built and checked in the Simulator:** the card shows three real updates (The Bull,
+  Railway Tavern). Package tests pass. **Noticed (server):** an old `irish_pub`
+  contribution shows its key as the label ("IRISH_PUB no") since S25 retired the
+  feature; the feed should label retired keys. **Next: U16c.**
+- 2026-11-28 · U16c · A "Leaderboard" card: the top three rows (`LeaderboardLink`, now
+  shared with the full page), "See all". Boards stay as rows. **Built and checked in
+  the Simulator:** @goatloaf, @abbyhorsegirl and @garden_otter with XP and levels.
+  Package tests pass. U16 is done. **Needs a person:** the whole tab signed in (the
+  notifications card), and whether the boards want previews too. **Next: U17** (edit
+  reviews).
+- 2026-11-28 · S28 ask · Reviews can't be edited (only `POST` and `DELETE`). Written
+  in server-asks.md: `PATCH …/reviews/{reviewId}` for your own review (rating and/or
+  body), answering `entry` and `pub` like `POST`; keeps id, date, likes; `editedAt` /
+  `editedLabel`, `canEdit` on reviews; XP follows the words. Docs only. **Next: S28
+  build** in pubdb.
+- 2026-11-28 · S28 build · pubdb `5f76ddc`: `PATCH /pubs/{id}/reviews/{reviewId}` for the
+  review's author only (`403` for others, admins included; `400` for an empty change),
+  answering `entry` and `pub`; `reviews.edited_at` (additive column), reviews carry
+  `canEdit`, `editedAt`, `editedLabel`. XP is counted live from the reviews table, so it
+  follows edits. Spec updated; new ownership tests; **778 server tests pass**, typecheck
+  clean apart from the old `website.ts:139`. Prettier also reflowed
+  `editable.test.ts` from `0d1c7a2` (formatting only). The web's Edit link isn't built.
+  **Not pushed or deployed:** pubdb `main` is 3 commits ahead (`683f831`, `0d1c7a2`,
+  `5f76ddc`), waiting for your go-ahead. **Next: U17 app** (built against the spec;
+  checking it live needs the deploy and a signed-in session).
