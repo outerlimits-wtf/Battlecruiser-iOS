@@ -414,6 +414,27 @@ app would be undone by H3 (labels from the server), so the server should say it.
 - VoiceOver: the app already rephrases "01:00" for speech (`Spoken`); with these
   labels it reads them as sent.
 
+### S28. Editing your own review [U17, new]
+
+The user wants a review's score and words editable by whoever wrote it, from the pub's
+Reviews. Today a review can only be posted or deleted, and deleting loses its likes,
+its place in the feed and its date.
+- `PATCH /api/v1/pubs/{id}/reviews/{reviewId}`, signed in, **your own review only**
+  (`403` otherwise, admins included: they remove, they don't reword). Body
+  `{ "rating"?: minRating–maxRating, "body"?: string|null }`, validated as on `POST`;
+  at least one of them (`400` with `field` otherwise). `404` for no such review on
+  this pub.
+- `200` with `entry` (the review as in `PubDetail.reviews`) and `pub` (the updated
+  `PubDetail`), as `POST` answers, so a client swaps both in.
+- The review keeps its `id`, `createdAt`, likes and notifications. A new nullable
+  `editedAt` (and `editedLabel`, "edited 2h ago") on every review shape, null until
+  edited; a migration adds `reviews.edited_at`.
+- Each review in `PubDetail.reviews` gains `canEdit` (yours, signed in), beside
+  `canRemove`, so clients don't compare handles.
+- XP follows what the review is now: adding words earns the words XP, emptying the
+  body takes it back (as a deletion would).
+- Web: an Edit link beside Delete on your own review, opening the review form filled in.
+
 ## For the web client
 
 Changes the iOS app has made that the web should copy (not server work):

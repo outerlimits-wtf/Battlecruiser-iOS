@@ -81,6 +81,10 @@ quick fixes first; any that need the server get a server ask and move after the 
   U7's `ClockLabel`; everywhere a closing time is shown and read aloud.
 - [ ] **U17 · Edit reviews.** Your own review can be edited (score and text) from the
   pub's Reviews. Needs an edit endpoint: check the spec; if missing, a server ask.
+  No endpoint (checked 2026-11-28): server ask **S28** written. Then: **S28 build** in
+  pubdb (route, `edited_at` migration, `canEdit`, tests, spec; committed, deploy on the
+  user's OK), then **U17 app** (an Edit action on your own review opening the review
+  form filled in, sending `PATCH`).
 - [x] **U18 · Slow images.** Find why photos load slowly from far away (Vietnam): sizes
   asked for, caching, the CDN. Fix what's on the app; ask the server for the rest.
 
@@ -459,3 +463,8 @@ older lines in the archive):
   Package tests pass. U16 is done. **Needs a person:** the whole tab signed in (the
   notifications card), and whether the boards want previews too. **Next: U17** (edit
   reviews).
+- 2026-11-28 · S28 ask · Reviews can't be edited (only `POST` and `DELETE`). Written
+  in server-asks.md: `PATCH …/reviews/{reviewId}` for your own review (rating and/or
+  body), answering `entry` and `pub` like `POST`; keeps id, date, likes; `editedAt` /
+  `editedLabel`, `canEdit` on reviews; XP follows the words. Docs only. **Next: S28
+  build** in pubdb.
