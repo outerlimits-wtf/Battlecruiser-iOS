@@ -328,3 +328,12 @@ older lines in the archive):
   with the user's go-ahead; then check the app's Type chips (U27) and search (U15).
   Also noticed: uploaded photos already carry `width`/`height` (`presentPhoto`), so
   S26's sizes are partly there. **Next: finish S18.**
+- 2026-11-28 · S18 · Finished in pubdb `75ebce7` from the saved diff (the working tree
+  had survived, identical to it). Fixed missing imports (`kindOf`, `kindsNamedBy`), added
+  tests (new `kinds.test.ts`; kinds parsing and `ignored` in filters.test.ts; the kinds
+  filter and kind search in db/index.test.ts) and spec rows for `kinds` and `q`.
+  Typecheck clean apart from the old `website.ts:139` error; **775 server tests pass.**
+  The app's `PubQuery` already sends `kinds` without `amenity`, as the server wants.
+  `docs/wip-s18-pubdb.patch` deleted. **Not pushed or deployed:** that needs the user's
+  go-ahead. **Next: deploy S18 (user's OK), then U27/U15** (check the Type chips and a
+  "taproom" search in the Simulator against production).
