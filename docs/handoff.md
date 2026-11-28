@@ -130,6 +130,13 @@ of U13–U17:**
   filter): same panel and `PubQuery`, so done once rather than twice. Step 13 below
   is now done here.
 
+- [ ] **U30 · The edit panel, like the web's** (asked 2026-11-28: "kinda sucks"). The
+  Fix panel's rows come in the same order as the web's edit panel (meta's `section` and
+  `order`, as the web draws them; compare with pubdb's edit component), and the pub's
+  reviews preview is hidden while the panel is open. Done: side by side with the web,
+  the sections and rows match, and no reviews show under the panel, checked in the
+  Simulator.
+
 - [ ] **U20 → S27 ask · Times as English from the server** (agreed 2026-11-28). The
   server sends the sentence ("Garden closes at 2am", "Last orders at 11:15pm") as a
   label, S7-style, and the app draws it, rather than composing it and H3 deleting it.
@@ -347,3 +354,9 @@ older lines in the archive):
   lists the 23 across everywhere. No iOS code change. **Noticed, for H5:** the list
   header still says "pubs" for taprooms, and an empty result offers "Include bars" even
   when a type is picked. **Next: H5 with U19** (the filter panel).
+- 2026-11-28 · plan · New feedback logged as U30 (edit panel in the web's order, no
+  reviews preview under it). Docs only. **U19 so far:** production's `closesAfter=01:00`
+  does filter (711 pubs, all open past 1am on *some* day; 71 are closed tonight, a few
+  shut at 22:00–00:00 tonight), so it counts any day of the week, not tonight. The
+  row's "Latest close" pill is only a sort (`sortBy=latest_close`), not a filter; the
+  real filter hides in the Hours panel as "Still open at". **Next: H5 with U19.**
