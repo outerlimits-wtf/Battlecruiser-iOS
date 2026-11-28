@@ -77,7 +77,7 @@ quick fixes first; any that need the server get a server ask and move after the 
   U7's `ClockLabel`; everywhere a closing time is shown and read aloud.
 - [ ] **U17 · Edit reviews.** Your own review can be edited (score and text) from the
   pub's Reviews. Needs an edit endpoint: check the spec; if missing, a server ask.
-- [ ] **U18 · Slow images.** Find why photos load slowly from far away (Vietnam): sizes
+- [x] **U18 · Slow images.** Find why photos load slowly from far away (Vietnam): sizes
   asked for, caching, the CDN. Fix what's on the app; ask the server for the rest.
 
 **UX feedback, third batch (asked 2026-11-28).** Planned only; grouped with the
@@ -301,3 +301,15 @@ older lines in the archive):
   the photo. **Tests:** new PhotoSizeDecodingTests and GallerySlotTests; package tests
   pass. **Needs a person:** the crop of real tall and panoramic photos, and the look.
   U18's app half (caching) is next; its server half is S26. **Next: U18.**
+- 2026-11-28 · U18 · Why photos are slow far away: (1) many `thumbUrl`s are full-size
+  originals hot-linked from pub sites (200–300 KB, 1200 px, measured) or Wikimedia
+  redirects, so the server half is S26 (real thumbnails we serve, and sizes); (2) the
+  app ran on the default `URLCache` (about 512 KB memory, 10 MB disk), so photos were
+  downloaded again on scrolling back or reopening a pub. App fix: `PhotoCache`
+  (DesignSystem) installs a 64 MB / 400 MB shared cache, called at launch through
+  `Launch.prepare()` (Root), since the app target imports only Root. **Built and
+  checked in the Simulator:** after a short scroll the app's cache holds 47 photos
+  (6.9 MB). New PhotoCacheTests; package tests pass. No privacy manifest change
+  (`URLCache` isn't a required-reason API). **Needs a person:** the speed from far
+  away, which mostly waits on S26 being built. **Next: U27** (C: types and filters,
+  which needs pubdb work and the user's go-ahead to deploy).
