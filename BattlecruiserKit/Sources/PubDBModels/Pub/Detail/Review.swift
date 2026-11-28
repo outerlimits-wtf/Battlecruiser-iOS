@@ -16,6 +16,13 @@ public struct Review: Decodable, Hashable, Sendable, Identifiable {
     public let avatarUrl: String?
     /// Whether the signed-in person may delete it.
     public let canRemove: Bool?
+    /// Whether the signed-in person may change it: their own review (S28).
+    /// Nil from a server older than S28.
+    public let canEdit: Bool?
+    /// When it was last changed, nil until it is (S28).
+    public let editedAt: String?
+    /// Ready to show, e.g. "edited 2h ago"; nil until it is edited.
+    public let editedLabel: String?
     /// How many accounts like it, and whether the signed-in person does.
     public let likes: Int?
     public let likedByMe: Bool?

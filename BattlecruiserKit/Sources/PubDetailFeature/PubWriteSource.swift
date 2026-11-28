@@ -5,6 +5,7 @@ import PubDBModels
 /// The writes the panel makes. `PubDBClient` in the app.
 public protocol PubWriteSource: Sendable {
     func postReview(_ pubID: String, rating: Int, body: String?, near location: Coordinate?) async throws -> WriteResult
+    func changeReview(_ id: Int, on pubID: String, rating: Int, body: String?, near location: Coordinate?) async throws -> WriteResult
     func deleteReview(_ id: Int, from pubID: String) async throws -> WriteResult
     func sendReport(type: String, id: String, reason: String) async throws -> WriteResult
     func like(_ reviewID: Int, on pubID: String, _ on: Bool) async throws -> LikeChange
@@ -18,6 +19,10 @@ public protocol PubWriteSource: Sendable {
 extension PubDBClient: PubWriteSource {
     public nonisolated func postReview(_ pubID: String, rating: Int, body: String?, near location: Coordinate?) async throws -> WriteResult {
         try await review(pubID, rating: rating, body: body, near: location)
+    }
+
+    public nonisolated func changeReview(_ id: Int, on pubID: String, rating: Int, body: String?, near location: Coordinate?) async throws -> WriteResult {
+        try await editReview(id, on: pubID, rating: rating, body: body, near: location)
     }
 
     public nonisolated func deleteReview(_ id: Int, from pubID: String) async throws -> WriteResult {

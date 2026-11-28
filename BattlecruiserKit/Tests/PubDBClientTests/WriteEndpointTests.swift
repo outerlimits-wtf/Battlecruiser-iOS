@@ -25,6 +25,18 @@ struct WriteEndpointTests {
         #expect(sent["body"] as? String == "Proper")
     }
 
+    @Test func editingAReviewPatchesTheRowWithBothKeys() throws {
+        let endpoint = Endpoint.editReview(74, on: "node/1", rating: 6, body: nil)
+        let request = try #require(endpoint.request(baseURL: base, now: .now))
+        #expect(request.httpMethod == "PATCH")
+        #expect(request.url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.percentEncodedPath } == "/api/v1/pubs/node%2F1/reviews/74")
+        let sent = try body(endpoint)
+        #expect(sent["rating"] as? Int == 6)
+        // Cleared words go as null, not left out (which would keep them).
+        #expect(sent.keys.contains("body"))
+        #expect(sent["body"] is NSNull)
+    }
+
     @Test func removingIsADeleteOnTheRow() throws {
         let request = try #require(Endpoint.removeReview(74, from: "node/1").request(baseURL: base, now: .now))
         #expect(request.httpMethod == "DELETE")
@@ -45,6 +57,7 @@ struct WriteEndpointTests {
         for endpoint in [
             Endpoint.contribute(to: "node/1", field: "guinness_price", value: "620", near: here),
             Endpoint.review("node/1", rating: 8, body: nil, near: here),
+            Endpoint.editReview(74, on: "node/1", rating: 8, body: nil, near: here),
         ] {
             let request = try #require(endpoint.request(baseURL: base, now: .now))
             let items = try #require(request.url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.queryItems })

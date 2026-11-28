@@ -79,7 +79,7 @@ quick fixes first; any that need the server get a server ask and move after the 
 - [ ] **U20 · Times read as English.** "Garden closes at 2am", "Last orders at
   11:15pm", "Kicked out at 12:30am" rather than "02:00" in a labelled cell. Builds on
   U7's `ClockLabel`; everywhere a closing time is shown and read aloud.
-- [ ] **U17 · Edit reviews.** Your own review can be edited (score and text) from the
+- [x] **U17 · Edit reviews.** Your own review can be edited (score and text) from the
   pub's Reviews. Needs an edit endpoint: check the spec; if missing, a server ask.
   No endpoint (checked 2026-11-28): server ask **S28** written. Then: **S28 build** in
   pubdb (route, `edited_at` migration, `canEdit`, tests, spec; committed, deploy on the
@@ -478,3 +478,16 @@ older lines in the archive):
   **Not pushed or deployed:** pubdb `main` is 3 commits ahead (`683f831`, `0d1c7a2`,
   `5f76ddc`), waiting for your go-ahead. **Next: U17 app** (built against the spec;
   checking it live needs the deploy and a signed-in session).
+- 2026-11-28 · U17 app · Your own review (`canEdit`) has an Edit button under it (and
+  "Edit my review" in its menu and VoiceOver actions) that swaps the row for
+  `ReviewComposer` filled in, with Save and Cancel; Save sends `PATCH …/reviews/{id}`
+  (`Endpoint.editReview`, `PubDBClient.editReview`, `PubWriteSource.changeReview`) with
+  both keys, `body: null` clearing the words, plus `at` and the location like a new
+  review. The answer's `pub` is swapped in as for a post. Rows read "11 Sept 2026 ·
+  edited 2h ago" once changed. `Review` gains `canEdit`, `editedAt`, `editedLabel`
+  (optional, so older servers still decode). New endpoint and decoding tests (from the
+  spec; no live fixture yet); package tests pass, app builds. **Not checked in the
+  Simulator:** production doesn't have S28 until pubdb is deployed, and it needs a
+  signed-in session. **Needs a person:** after the deploy, edit a review signed in, and
+  refresh the fixtures to carry the new fields. **Next: U30** (the edit panel like the
+  web's).

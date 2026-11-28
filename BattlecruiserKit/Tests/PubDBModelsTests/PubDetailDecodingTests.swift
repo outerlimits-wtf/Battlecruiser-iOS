@@ -94,6 +94,24 @@ struct PubDetailDecodingTests {
         let review = try JSONDecoder().decode(Review.self, from: json)
 
         #expect(review.text == nil)
+        // Fixtures from before S28 carry no edit fields.
+        #expect(review.canEdit == nil)
+        #expect(review.editedLabel == nil)
+    }
+
+    /// S28, written from the spec until a live fixture exists.
+    @Test func anEditedReviewSaysSo() throws {
+        let json = Data("""
+        { "id": 1, "rating": 7, "body": "Better now", "createdAt": "2026-09-11T20:50:07.583Z",
+          "createdAtLabel": "11 Sept 2026",
+          "attribution": { "kind": "user", "label": "@someone", "sourceKey": null },
+          "canRemove": true, "canEdit": true,
+          "editedAt": "2026-11-28T15:00:00.000Z", "editedLabel": "edited 2h ago" }
+        """.utf8)
+        let review = try JSONDecoder().decode(Review.self, from: json)
+
+        #expect(review.canEdit == true)
+        #expect(review.editedLabel == "edited 2h ago")
     }
 
     @Test func timelineStartsOnTheCurrentName() throws {
