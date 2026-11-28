@@ -446,3 +446,10 @@ older lines in the archive):
   package tests pass. **Built; checked in the Simulator signed out only** (the card
   needs an account, so it doesn't show; the rest of the tab is unchanged). **Needs a
   person:** the card signed in. **Next: U16b.**
+- 2026-11-28 · U16b · A "Latest updates" card: everyone's three newest (`FeedRow`), "See
+  all" to the full page (still with Everyone/Following). `RemotePreview` and
+  `PreviewNote` load a card's rows; pulling the tab refreshes them and the inbox.
+  **Built and checked in the Simulator:** the card shows three real updates (The Bull,
+  Railway Tavern). Package tests pass. **Noticed (server):** an old `irish_pub`
+  contribution shows its key as the label ("IRISH_PUB no") since S25 retired the
+  feature; the feed should label retired keys. **Next: U16c.**

@@ -15,6 +15,8 @@ public struct SocialScreen: View {
     private let profileDestination: (ProfileLink) -> AnyView
     /// Signed in: the inbox.
     private let notifications: NotificationsModel?
+    /// Everyone's latest updates, for the preview.
+    @State private var latest: RemoteValue<Feed>
 
     public init(
         source: any CommunitySource,
@@ -32,6 +34,7 @@ public struct SocialScreen: View {
         self.onOpenPub = onOpenPub
         self.profileDestination = profileDestination
         self.notifications = notifications
+        _latest = State(initialValue: RemoteValue { try await source.fetchFeed(following: false) })
     }
 
     public var body: some View {
@@ -41,10 +44,20 @@ public struct SocialScreen: View {
                     if let notifications {
                         NotificationsPreview(model: notifications, onOpenPub: onOpenPub)
                     }
-                    NavigationLink {
+                    SocialSection(title: "Latest updates") {
                         LatestPage(source: source, isSignedIn: isSignedIn, onOpenPub: onOpenPub)
-                    } label: {
-                        MenuRow(emoji: "🕑", title: "Latest updates", blurb: "What people have been adding")
+                    } content: {
+                        RemotePreview(remote: latest, failure: "Couldn't load the latest updates.") { feed in
+                            if feed.updates.isEmpty {
+                                PreviewNote(text: "Nothing added yet. The first pint reported or review written lands here.")
+                            } else {
+                                ForEach(feed.updates.prefix(3)) { entry in
+                                    FeedRow(entry: entry) {
+                                        onOpenPub(PubLink(id: entry.pub.id, name: entry.pub.name))
+                                    }
+                                }
+                            }
+                        }
                     }
                     NavigationLink {
                         LeaderboardPage(source: source)
@@ -66,6 +79,10 @@ public struct SocialScreen: View {
                 .padding(Metrics.l)
             }
             .background(Palette.canvas)
+            .refreshable {
+                await latest.load()
+                await notifications?.load()
+            }
             .navigationTitle("Social")
             .navigationDestination(for: ProfileLink.self, destination: profileDestination)
         }
