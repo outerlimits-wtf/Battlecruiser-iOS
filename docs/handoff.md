@@ -90,7 +90,7 @@ of U13–U17:**
   going down does. Find why it jumps first (likely the content's `opacity` flipping
   0→1 at peek, or the scroll view switching on). Done: up and down both slide, in the
   Simulator, at peek→half, half→full and peek→full.
-- [ ] **U23 · A swipe is not a tap.** At half, swiping up on the list moves the sheet
+- [x] **U23 · A swipe is not a tap.** At half, swiping up on the list moves the sheet
   and never opens the pub under the finger (today the content's drag runs `.all`
   with scrolling off, so the row's Button still fires on touch-up). Done: a swipe
   starting on a row only moves the sheet; a still tap still opens the pub.
@@ -238,3 +238,12 @@ older lines in the archive):
   panel's grabber taps and drags. **Package tests pass.** Tools: AXe works;
   XcodeBuildMCP still fails to connect. Deleted the "Pick up here" box. **Needs a
   person:** how it feels on a device, and VoiceOver on the grabber. **Next: U23.**
+- 2026-11-28 · U23 · The content's sheet drag (below full) is now a
+  `highPriorityGesture`, so it's decided before the rows' Buttons: a swipe on a row
+  moves the sheet and a still tap fails the drag and opens the pub. At full the mask
+  is `.subviews` as before, so scrolling and taps are unchanged. **Built and checked in
+  the Simulator with AXe:** at half, a 250 pt swipe on a row goes to full and follows
+  the finger frame by frame; a short flick and a 140 pt slow swipe open nothing (before,
+  the pub opened); a still tap opens the pub; at full the list scrolls and a tap opens
+  a pub. **Package tests pass.** **Needs a person:** the feel on a device, and the pub
+  panel's own buttons at half (same rule). **Next: U24.**

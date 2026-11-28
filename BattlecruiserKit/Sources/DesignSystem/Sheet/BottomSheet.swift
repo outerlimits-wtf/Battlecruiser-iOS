@@ -142,7 +142,11 @@ public struct BottomSheet<Header: View, Content: View>: View {
             // The keyboard covers the sheet's lower rows; scrolling puts it away.
             .scrollDismissesKeyboard(.immediately)
             .environment(scroll)
-            .gesture(dragGesture(layout), including: detent == .full ? .subviews : .all)
+            // High priority below full: the sheet's drag is decided before the
+            // rows' buttons, so a swipe moves the sheet and never opens the
+            // row under the finger; a still tap fails the drag and reaches
+            // the button as before.
+            .highPriorityGesture(dragGesture(layout), including: detent == .full ? .subviews : .all)
             .simultaneousGesture(pullGesture(layout), including: detent == .full ? .all : .subviews)
     }
 
