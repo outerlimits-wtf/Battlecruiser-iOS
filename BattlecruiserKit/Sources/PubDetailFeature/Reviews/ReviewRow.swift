@@ -32,7 +32,7 @@ struct ReviewRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: Metrics.s) {
                 author
-                Text("\(review.rating)/10")
+                Text(review.ratingLabel ?? "\(review.rating)/10")
                     .font(Typography.body.weight(.semibold))
                     .foregroundStyle(Palette.beer)
                 Text(dateLine)

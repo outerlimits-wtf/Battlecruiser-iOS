@@ -5,6 +5,8 @@ public struct Review: Decodable, Hashable, Sendable, Identifiable {
     public let id: Int
     /// 1–10. Reviews from before August 2026, rated out of 5, were deleted.
     public let rating: Int
+    /// "8/10", on the scale in `/meta` (S7). Nil from an older server.
+    public let ratingLabel: String?
     /// What they wrote; nil or empty when they only gave a score.
     public let body: String?
     public let createdAt: String

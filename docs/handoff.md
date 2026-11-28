@@ -89,7 +89,7 @@ log line says a step was started but not committed, check `git status` first.
     - [x] **H3a** · `ratingLabel` and `addressLine` on every pub (cards, panel header).
     - [x] **H3b** · About: `osmFacts`, `contributorLabel`, `checkedAtLabel`,
       `lastScrapedAtLabel` (the footer and "everything else").
-    - [ ] **H3c** · dates on reviews, contributions and the timeline (`createdAtLabel`,
+    - [x] **H3c** · dates on reviews, contributions and the timeline (`createdAtLabel`,
       `fieldLabel`, `spanLabel`/`fromLabel`/`untilLabel`).
     - [ ] **H3d** · profile and coverage: `joinedAtLabel`, `percentLabel`.
     - [ ] **H3e** · hours: `hours.sourceLabel`; with **S27 + U20** (times as English).
@@ -237,3 +237,9 @@ older lines in the archive):
   2026", "Crowd-sourced by 0 people" (The Sherlock Holmes). **Server note:** with
   nobody behind a pub, `contributorLabel` should be null rather than "by 0 people";
   for a server step. **Needs a person:** the small shift as the bar pins. **Next: H3c.**
+- 2026-11-29 · H3c · Reviews and contributions already drew the server's
+  `createdAtLabel`/`editedLabel`/`fieldLabel`. Now `Review.ratingLabel` ("8/10") is
+  drawn on review rows, and `TimelineStop.spanLabel` heads each stop ("since 1997 The
+  Bedford (now)", "1988–1997 The Old Larrik"); the old from–until join stays for an
+  older server. New timeline tests; package tests pass; app builds. **Needs a
+  person:** a pub with a history, to see "since"/"until" read well. **Next: H3d.**
