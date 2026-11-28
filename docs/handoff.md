@@ -468,3 +468,13 @@ older lines in the archive):
   body), answering `entry` and `pub` like `POST`; keeps id, date, likes; `editedAt` /
   `editedLabel`, `canEdit` on reviews; XP follows the words. Docs only. **Next: S28
   build** in pubdb.
+- 2026-11-28 · S28 build · pubdb `5f76ddc`: `PATCH /pubs/{id}/reviews/{reviewId}` for the
+  review's author only (`403` for others, admins included; `400` for an empty change),
+  answering `entry` and `pub`; `reviews.edited_at` (additive column), reviews carry
+  `canEdit`, `editedAt`, `editedLabel`. XP is counted live from the reviews table, so it
+  follows edits. Spec updated; new ownership tests; **778 server tests pass**, typecheck
+  clean apart from the old `website.ts:139`. Prettier also reflowed
+  `editable.test.ts` from `0d1c7a2` (formatting only). The web's Edit link isn't built.
+  **Not pushed or deployed:** pubdb `main` is 3 commits ahead (`683f831`, `0d1c7a2`,
+  `5f76ddc`), waiting for your go-ahead. **Next: U17 app** (built against the spec;
+  checking it live needs the deploy and a signed-in session).
