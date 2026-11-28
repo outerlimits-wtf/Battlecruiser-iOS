@@ -45,10 +45,10 @@ enum FilterLabels {
         query.minRating.map { "\($0)+ ★" } ?? "Rating"
     }
 
-    static func guinness(_ query: PubQuery) -> String {
-        guard let pence = query.maxGuinnessPence, let label = FilterOptions.guinnessLabel(for: pence) else {
-            return "Guinness"
-        }
+    static func guinness(_ query: PubQuery, steps: [FilterChoices.GuinnessStep] = FilterOptions.fallback.guinnessSteps) -> String {
+        guard let pence = query.maxGuinnessPence else { return "Guinness" }
+        let label = steps.first { $0.pence == pence }?.label
+            ?? String(format: "£%d.%02d", pence / 100, pence % 100)
         return "Under \(label)"
     }
 

@@ -60,7 +60,7 @@ struct FilterRow: View {
         case .hours: FilterLabels.hours(query, weekdays: meta?.weekdays ?? [])
         case .features: FilterLabels.features(query, all: meta?.features ?? [])
         case .rating: FilterLabels.rating(query)
-        case .guinness: FilterLabels.guinness(query)
+        case .guinness: FilterLabels.guinness(query, steps: FilterOptions.choices(from: meta).guinnessSteps)
         }
     }
 

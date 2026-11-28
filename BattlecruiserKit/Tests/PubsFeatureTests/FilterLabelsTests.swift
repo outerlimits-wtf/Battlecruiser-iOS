@@ -76,7 +76,15 @@ struct FilterLabelsTests {
         query.maxGuinnessPence = 600
         #expect(FilterLabels.rating(query) == "7+ ★")
         #expect(FilterLabels.guinness(query) == "Under £6.00")
+        query.maxGuinnessPence = 575
+        #expect(FilterLabels.guinness(query) == "Under £5.75")
         #expect(FilterLabels.isActive(.guinness, in: query))
         #expect(!FilterLabels.isActive(.kind, in: query))
+    }
+
+    @Test func withoutMetaTheChipsFallBackToTheBuiltInSteps() {
+        let choices = FilterOptions.choices(from: nil)
+        #expect(choices.ratingSteps.map(\.value) == Array(1...9))
+        #expect(choices.guinnessSteps.first == .init(pence: 500, label: "£5.00"))
     }
 }

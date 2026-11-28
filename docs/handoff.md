@@ -373,3 +373,14 @@ older lines in the archive):
   tests (tonight's day, labels, evening order); package tests pass. **Needs a person:**
   the feel, and whether "evening" should follow London's clock rather than the phone's.
   **Next: H5** (rating and Guinness steps from meta, the `ignored` note).
+- 2026-11-28 · H5 (1 of 2) · Rating and Guinness chips come from `meta.filters`
+  (`FilterChoices`, PubDBModels; optional), with `FilterOptions.fallback` (1+ to 9+,
+  £5.00 to £7.00) for an older server or before `/meta` loads. Production sends 6+ to
+  9+, but the app offered 1+ on purpose (your feedback, 2026-11-27), so pubdb
+  `683f831` publishes 1+ to 9+ (the web's chips follow); 775 server tests pass.
+  **Not pushed or deployed** (needs your go-ahead); until then the app shows 6+ to 9+.
+  `limits.guinnessFilter` isn't modelled: the app only sends chip values, never a typed
+  price. **Built and checked in the Simulator:** both panels draw from production's
+  `/meta`. New tests (meta-1127 decoding, fallback, a price off the chips); package
+  tests pass. **Next: H5 (2 of 2):** `ignored` on `/pubs`, a note when non-empty, plus
+  the header noun for kinds and "Include bars" with a type picked (noticed in U27).
