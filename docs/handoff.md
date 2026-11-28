@@ -35,6 +35,18 @@ log line says a step was started but not committed, check `git status` first.
 
 **Working order** (pub editing first, as asked):
 
+**Asked 2026-11-29, in this order:**
+
+- [ ] **T3 · Archive the handoff.** Finished steps and all but the last few log lines
+  move word for word to `handoff-archive.md`. Done: this file holds the rules, open
+  steps and about five log lines.
+- [ ] **B1 · Profile opens under the leaderboard.** Opening a profile from the
+  leaderboard (and similar lists) shows the profile, then the leaderboard is pushed on
+  top of it, so Back is needed to see the profile. Done: one tap shows the profile,
+  checked in the Simulator from the Social tab's leaderboard card and the full page.
+- U30 (below): deploy pubdb (the user's go-ahead, 2026-11-29: "do u30"), then check.
+- H12a (below).
+
 **Docs housekeeping (asked 2026-11-28, before U12; cuts the tokens each session reads):**
 
 - [x] **T1 · Handoff log in its own file.** This section moves to `docs/handoff.md`:
@@ -521,3 +533,6 @@ older lines in the archive):
   the web's `editStop`. New HistoryEditTests; package tests pass; app builds. **Not
   checked in the Simulator** (not signed in). **Needs a person:** edit a former name
   signed in. H11 is done. **Next: H12a** (the 🎲 random handle).
+- 2026-11-29 · plan · New asks logged: T3 (archive this file), B1 (a profile opened from
+  the leaderboard gets the leaderboard pushed over it), then U30 (deploy pubdb, the
+  user's go-ahead) and H12a. Docs only. **Next: T3.**
