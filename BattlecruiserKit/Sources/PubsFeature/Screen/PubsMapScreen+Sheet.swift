@@ -34,6 +34,8 @@ extension PubsMapScreen {
                     pubs: pubs,
                     selectedID: selectedID,
                     visitedIDs: visitedIDs,
+                    places: query.search.trimmingCharacters(in: .whitespaces).isEmpty ? [] : places.suggestions,
+                    onGoToPlace: goToPlace,
                     onGoToLondon: goToLondon,
                     onSelect: { pub in
                         Keyboard.dismiss()

@@ -32,6 +32,10 @@ public struct PubsMapScreen<Panel: View>: View {
     /// The search and filters, shared by the list and the pins.
     @State var query = PubQuery()
     @State var openPanel: FilterPanel?
+    /// What's in the search box, as typed (the query gets it debounced).
+    @State var searchText = ""
+    /// Places matching the search, to move the map to (U14).
+    @State var places = PlaceSearch()
     @State var cameraRequest: MapCameraRequest?
     /// Whether the person has moved the map themselves this launch.
     @State var userHasMovedMap = false
@@ -95,7 +99,8 @@ public struct PubsMapScreen<Panel: View>: View {
         .overlay(alignment: .top) {
             VStack(spacing: Metrics.s) {
                 VStack(spacing: Metrics.s) {
-                    SearchBar { text in
+                    SearchBar(text: $searchText) { text in
+                        places.update(text)
                         guard text != query.search else { return }
                         query.search = text
                         // Clearing the box leaves whatever is open alone.

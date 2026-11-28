@@ -2,6 +2,7 @@ import SwiftUI
 import DesignSystem
 import PubDBClient
 import PubDBModels
+import PubsMap
 
 /// The pubs in the map's area, as the web's results list: cards, with
 /// skeletons, an error or an empty state in their place when there are none.
@@ -9,6 +10,9 @@ struct ResultsList: View {
     let pubs: PubsModel
     let selectedID: String?
     let visitedIDs: Set<String>
+    /// Places matching the search (U14), shown above the pubs.
+    let places: [PlaceSearch.Suggestion]
+    let onGoToPlace: (PlaceSearch.Suggestion) -> Void
     let onGoToLondon: () -> Void
     let onSelect: (PubSummary) -> Void
     /// Nil when already searching everywhere.
@@ -27,6 +31,10 @@ struct ResultsList: View {
                 if let notice = pubs.notice, !pubs.pubs.isEmpty {
                     NoticeBanner(notice: notice, onGoToLondon: onGoToLondon, onRetry: pubs.refresh)
                         .padding(Metrics.m)
+                }
+                if !places.isEmpty {
+                    PlaceRows(suggestions: places, onGo: onGoToPlace)
+                        .padding(.bottom, Metrics.s)
                 }
                 if !pubs.ignoredFilters.isEmpty {
                     IgnoredFiltersNote(params: pubs.ignoredFilters)

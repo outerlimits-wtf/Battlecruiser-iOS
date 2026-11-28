@@ -62,7 +62,7 @@ quick fixes first; any that need the server get a server ask and move after the 
   (aspect-fill, cropped) rather than shown with white space around it.
 - [x] **U13 · Logo for the pint.** The 🍺 emoji is replaced by the app's logo almost
   everywhere; levels keep their own emoji.
-- [ ] **U14 · Area search.** Searching a place (a town, an area) takes the map there;
+- [x] **U14 · Area search.** Searching a place (a town, an area) takes the map there;
   a result row/button moves the map without filtering the dots to the search.
 - [x] **U15 · Search by type.** Searching "taproom" finds taprooms, not only pubs with
   "taproom" in the name (likely a server ask if search is server-side).
@@ -420,3 +420,16 @@ older lines in the archive):
   inline logo is a fixed 16 pt (it doesn't grow with text size), and how it looks
   beside the emoji. (The S27 line's "Next: H11" was wrong: U14, U16, U17 come first.)
   **Next: U14** (area search).
+- 2026-11-28 · U14 · Typing a search also asks Apple's place search
+  (`PlaceSearch`, PubsMap, on `MKLocalSearchCompleter`, first-party): up to three
+  "Go there" rows above the pubs (`PlaceRows`). Places are kept only when the subtitle
+  ends in a UK nation, since `regionPriority = .required` still offered Camden, NSW.
+  Tapping one resolves it, moves the map (sized to the place, between 1.5 and 20 km),
+  clears the search so every dot shows, and drops the sheet to half. The search box's
+  text now lives in the screen (`SearchBar(text:)`), so it can be cleared. **Built and
+  checked in the Simulator:** "Camden" offers Camden and Camden Town (London, England)
+  above the 20 pubs; tapping Camden Town shows Camden with every pin, and the list
+  ("114 pubs, in the area you are looking at") follows the map. New PlaceSearchTests;
+  package tests pass. No privacy manifest change: the text goes to Apple's MapKit
+  service, not to us. **Needs a person:** the feel, and places outside London.
+  **Next: U16** (Social feels alive).
