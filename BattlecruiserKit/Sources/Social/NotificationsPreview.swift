@@ -10,9 +10,7 @@ struct NotificationsPreview: View {
     let onOpenPub: (PubLink) -> Void
 
     var body: some View {
-        SocialSection(title: model.unread > 0 ? "Notifications (\(model.unread))" : "Notifications") {
-            NotificationsPage(model: model, onOpenPub: onOpenPub)
-        } content: {
+        SocialSection(title: model.unread > 0 ? "Notifications (\(model.unread))" : "Notifications", route: .notifications) {
             if let inbox = model.inbox.value {
                 let entries = NotificationDigest.entries(inbox.notifications)
                 if entries.isEmpty {

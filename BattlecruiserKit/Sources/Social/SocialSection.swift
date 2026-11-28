@@ -2,14 +2,15 @@ import SwiftUI
 import DesignSystem
 
 /// One preview on the Social tab: a heading with "See all", a few rows, on a card.
-struct SocialSection<Content: View, Destination: View>: View {
+struct SocialSection<Content: View>: View {
     let title: String
-    @ViewBuilder let destination: () -> Destination
+    /// What "See all" opens.
+    let route: SocialRoute
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            NavigationLink(destination: destination) {
+            NavigationLink(value: route) {
                 HStack {
                     Text(title)
                         .font(Typography.rowTitle)

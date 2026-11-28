@@ -47,9 +47,7 @@ public struct SocialScreen: View {
                     if let notifications {
                         NotificationsPreview(model: notifications, onOpenPub: onOpenPub)
                     }
-                    SocialSection(title: "Latest updates") {
-                        LatestPage(source: source, isSignedIn: isSignedIn, onOpenPub: onOpenPub)
-                    } content: {
+                    SocialSection(title: "Latest updates", route: .latest) {
                         RemotePreview(remote: latest, failure: "Couldn't load the latest updates.") { feed in
                             if feed.updates.isEmpty {
                                 PreviewNote(text: "Nothing added yet. The first pint reported or review written lands here.")
@@ -62,9 +60,7 @@ public struct SocialScreen: View {
                             }
                         }
                     }
-                    SocialSection(title: "Leaderboard") {
-                        LeaderboardPage(source: source)
-                    } content: {
+                    SocialSection(title: "Leaderboard", route: .leaderboard) {
                         RemotePreview(remote: leaders, failure: "Couldn't load the leaderboard.") { board in
                             if board.contributors.isEmpty {
                                 PreviewNote(text: "Empty. One pint reported and you're top of the table.")
@@ -76,9 +72,7 @@ public struct SocialScreen: View {
                     if !boards.isEmpty {
                         SectionHeader("Boards").padding(.top, Metrics.m)
                         ForEach(boards) { board in
-                            NavigationLink {
-                                BoardPage(source: source, info: board, location: location, onOpenPub: onOpenPub)
-                            } label: {
+                            NavigationLink(value: SocialRoute.board(board)) {
                                 MenuRow(emoji: board.emoji, title: board.title, blurb: board.blurb)
                             }
                         }
@@ -95,6 +89,23 @@ public struct SocialScreen: View {
             }
             .navigationTitle("Social")
             .navigationDestination(for: ProfileLink.self, destination: profileDestination)
+            .navigationDestination(for: SocialRoute.self, destination: page)
+        }
+    }
+
+    @ViewBuilder
+    private func page(_ route: SocialRoute) -> some View {
+        switch route {
+        case .notifications:
+            if let notifications {
+                NotificationsPage(model: notifications, onOpenPub: onOpenPub)
+            }
+        case .latest:
+            LatestPage(source: source, isSignedIn: isSignedIn, onOpenPub: onOpenPub)
+        case .leaderboard:
+            LeaderboardPage(source: source)
+        case .board(let board):
+            BoardPage(source: source, info: board, location: location, onOpenPub: onOpenPub)
         }
     }
 }

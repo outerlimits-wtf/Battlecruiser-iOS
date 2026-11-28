@@ -40,7 +40,7 @@ log line says a step was started but not committed, check `git status` first.
 - [x] **T3 · Archive the handoff.** Finished steps and all but the last few log lines
   move word for word to `handoff-archive.md`. Done: this file holds the rules, open
   steps and about five log lines.
-- [ ] **B1 · Profile opens under the leaderboard.** Opening a profile from the
+- [x] **B1 · Profile opens under the leaderboard.** Opening a profile from the
   leaderboard (and similar lists) shows the profile, then the leaderboard is pushed on
   top of it, so Back is needed to see the profile. Done: one tap shows the profile,
   checked in the Simulator from the Social tab's leaderboard card and the full page.
@@ -137,3 +137,12 @@ older lines in the archive):
   S27 ask, H11) and 37 log lines up to U17 app's start moved word for word to the archive;
   this file is 38 KB → 9 KB and keeps the rules, open steps and the last six log lines.
   Docs only, nothing to build. **Next: B1.**
+- 2026-11-29 · B1 · Cause: the Social tab's stack mixed `NavigationLink(destination:)`
+  ("See all", the boards) with value links (`ProfileLink`); opening a profile from a
+  page pushed by a destination link made SwiftUI push that page again over the profile.
+  Now every push there is a value: `SocialRoute` (notifications, latest, leaderboard,
+  board) with one `navigationDestination` in `SocialScreen`. **Built and checked in the
+  Simulator with AXe:** before, Leaderboard → @garden_otter showed the Leaderboard on
+  top (Back read "@garden_otter"); after, the profile shows and stays, Back returns to
+  the Leaderboard, and Latest updates → a name opens the profile too. Package tests
+  pass. **Needs a person:** the notifications page signed in. **Next: U30** (deploy).
