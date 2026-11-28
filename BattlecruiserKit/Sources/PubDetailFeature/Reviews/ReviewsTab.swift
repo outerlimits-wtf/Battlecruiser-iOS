@@ -5,8 +5,8 @@ import PubDBClient
 import PubDBModels
 
 /// The Reviews tab: what drinkers said, newest first, the first three then
-/// the rest on request; signed in, a review of your own, Delete on yours and
-/// Report on everyone else's.
+/// the rest on request; signed in, a review of your own, Edit and Delete on
+/// yours and Report on everyone else's.
 struct ReviewsTab: View {
     let pubID: String
     let reviews: [Review]
@@ -20,6 +20,8 @@ struct ReviewsTab: View {
 
     @State private var isExpanded = false
     @State private var reporting: ReportTarget?
+    /// Your review open in the composer, in place of its row.
+    @State private var editingID: Int?
 
     /// The scroll id for a review.
     static func anchor(_ id: Int) -> String { "review-\(id)" }
@@ -37,7 +39,21 @@ struct ReviewsTab: View {
                     .foregroundStyle(Palette.inkMuted)
             }
             ForEach(isExpanded ? reviews : Array(reviews.prefix(Self.collapsedCount))) { review in
-                ReviewRow(review: review, pubID: pubID, context: context)
+                Group {
+                    if review.id == editingID {
+                        ReviewComposer(
+                            pubID: pubID, context: context, editing: review,
+                            onPosted: { result in
+                                editingID = nil
+                                onChanged(result)
+                            },
+                            onCancel: { editingID = nil }
+                        )
+                    } else {
+                        ReviewRow(review: review, pubID: pubID, context: context,
+                                  onEdit: review.canEdit == true ? { editingID = review.id } : nil)
+                    }
+                }
                     .padding(Metrics.s)
                     .overlay(
                         RoundedRectangle(cornerRadius: Metrics.cardRadius)
@@ -62,6 +78,9 @@ struct ReviewsTab: View {
 
     @ViewBuilder
     private func menu(for review: Review) -> some View {
+        if review.canEdit == true, review.id != editingID {
+            Button("Edit my review", systemImage: "pencil") { editingID = review.id }
+        }
         if review.canRemove == true {
             Button("Delete my review", systemImage: "trash", role: .destructive) {
                 Task {

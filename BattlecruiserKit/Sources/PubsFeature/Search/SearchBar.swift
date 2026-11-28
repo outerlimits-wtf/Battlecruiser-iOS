@@ -2,10 +2,11 @@ import SwiftUI
 import DesignSystem
 
 /// The web's search pill over the map. Hands the text on 250 ms after typing
-/// stops, so a word is one fetch, not one per letter.
+/// stops, so a word is one fetch, not one per letter. The screen holds the
+/// text, so going to a place can clear it.
 struct SearchBar: View {
+    @Binding var text: String
     let onSearch: (String) -> Void
-    @State private var text = ""
     @FocusState private var isFocused: Bool
 
     static let debounce: Duration = .milliseconds(250)
@@ -15,7 +16,7 @@ struct SearchBar: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(Palette.inkMuted)
                 .accessibilityHidden(true)
-            TextField("Search pubs, streets, breweries", text: $text)
+            TextField("Search pubs, places, breweries", text: $text)
                 .font(.body)
                 .foregroundStyle(Palette.ink)
                 .focused($isFocused)

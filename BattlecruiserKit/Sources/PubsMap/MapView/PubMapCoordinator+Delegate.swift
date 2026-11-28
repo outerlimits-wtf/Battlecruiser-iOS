@@ -24,6 +24,7 @@ extension PubMapCoordinator {
         guard let annotation = annotation as? PinAnnotation else { return }
         // Selection is the app's, not MapKit's: no callout, just open the pub.
         mapView.deselectAnnotation(annotation, animated: false)
+        mapView.window?.endEditing(true)
         onSelect(annotation.pin)
     }
 
@@ -33,6 +34,7 @@ extension PubMapCoordinator {
         let gestures = mapView.subviews.first?.gestureRecognizers ?? []
         if gestures.contains(where: { $0.state == .began || $0.state == .changed || $0.state == .ended }) {
             isUserMove = true
+            mapView.window?.endEditing(true)
         }
     }
 

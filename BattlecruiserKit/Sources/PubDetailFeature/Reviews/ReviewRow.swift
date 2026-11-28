@@ -8,11 +8,22 @@ struct ReviewRow: View {
     let review: Review
     let pubID: String
     let context: PanelContext
+    /// Opens your own review in the composer; nil on anyone else's.
+    var onEdit: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             words
-            LikeButton(review: review, pubID: pubID, context: context)
+            HStack(spacing: Metrics.m) {
+                LikeButton(review: review, pubID: pubID, context: context)
+                if let onEdit {
+                    Button("Edit", systemImage: "pencil", action: onEdit)
+                        .font(Typography.secondary.weight(.semibold))
+                        .foregroundStyle(Palette.inkMuted)
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Edit my review")
+                }
+            }
         }
     }
 
@@ -24,7 +35,7 @@ struct ReviewRow: View {
                 Text("\(review.rating)/10")
                     .font(Typography.body.weight(.semibold))
                     .foregroundStyle(Palette.beer)
-                Text(review.createdAtLabel)
+                Text(dateLine)
                     .font(Typography.secondary)
                     .foregroundStyle(Palette.inkFaint)
             }
@@ -40,6 +51,9 @@ struct ReviewRow: View {
         .accessibilityActions {
             if let open = openProfile {
                 Button("Show \(review.attribution.label)'s profile", action: open)
+            }
+            if let onEdit {
+                Button("Edit my review", action: onEdit)
             }
         }
     }
@@ -62,6 +76,11 @@ struct ReviewRow: View {
         }
     }
 
+    /// "11 Sept 2026 · edited 2h ago" once changed.
+    private var dateLine: String {
+        review.editedLabel.map { "\(review.createdAtLabel) · \($0)" } ?? review.createdAtLabel
+    }
+
     private var openProfile: (() -> Void)? {
         guard let link = ProfileLink(review.attribution), let open = context.onOpenProfile else { return nil }
         return { open(link) }
@@ -69,7 +88,7 @@ struct ReviewRow: View {
 
     /// "Rated 5 out of 10 by @goatloaf, 11 Sept 2026. How u kicking me in at 10"
     private var spokenLabel: String {
-        let heading = "Rated \(review.rating) out of 10 by \(review.attribution.label), \(review.createdAtLabel)."
+        let heading = "Rated \(review.rating) out of 10 by \(review.attribution.label), \(dateLine.replacingOccurrences(of: " · ", with: ", "))."
         return review.text.map { "\(heading) \($0)" } ?? heading
     }
 }

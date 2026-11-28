@@ -53,7 +53,8 @@ own `name` and `emoji`, never from a table in the app.
 
 **Still open:** S11 (no Apple team id yet), S17 and S18 (not asked for in that run),
 the new S19 and S20 (levels in more places, below), S21 (the status states in
-`/meta`) and S22 (a `time` kind), both asked 2026-11-27.
+`/meta`), S22 (a `time` kind), S23 (a date on a reported price) and S24 (the
+operator field), all asked 2026-11-27.
 Retractions are the only stub left in the spec. S17 and S18 have no stub there yet.
 
 **Not checked yet:** the web client's use of S10, S12 and S16 (levels, the `pub` a
@@ -275,7 +276,9 @@ Badly rated pubs are worth a look, but `/pubs` and `/pins` only take `minRating`
 The app's rating chips now run 1+ to 9+; it adds a "Rated at most" row once
 `maxRating` is accepted.
 
-### S18. Filter and search by venue kind [B8, new]
+### S18. Filter and search by venue kind [B8, deployed 2026-11-28]
+
+**Deployed** 2026-11-28 (pubdb `75ebce7`, spec updated); checked on production.
 
 `amenity` only takes the two groups, `pub` and `bar`, so there's no asking for
 taprooms or oddities, and search only looks at name, address, postcode and city,
@@ -325,6 +328,112 @@ the week editor by key until this lands.
 - Give `garden_closes` (and any future single time) `kind: time`: one `HH:MM`, 24-hour.
   Older clients fall back to a text editor (the spec's rule), which still works.
 - Add `time` to the spec's list of kinds.
+
+### S23. When a price was paid [U1, new]
+
+Someone often reports a Guinness price later than they paid it. The app wants a When
+row, today by default, that can be set to an earlier day. Today the server reads no
+`at` from a contribution body and stamps the row with server time, so a past date
+can't be sent.
+- Accept an optional `observedOn` (`YYYY-MM-DD`, the device's local date) on
+  `POST /pubs/{id}/contributions` for `guinness_price`, and say in meta which fields
+  take it (`contributableFields[].datable: true`). Refuse a future date or one older
+  than a limit published in meta (`400`, `field: "observedOn"`).
+- `priceHistory` and the latest price use that date rather than when the row was
+  written; the timeline and `checkedAtLabel` say the paid date.
+- Absent means today, so older clients are unchanged.
+
+### S24. The operator field [U3, new]
+
+The user wants a pub's company called its **operator**, picked from the known ones.
+`brand` is `kind: text` labelled "Owner", so iOS picks its editor by key and swaps the
+label on decode (`OperatorLabel`, `FixRow.operatorKey`) until this lands.
+- Label `brand` "Operator", and `previous_name`'s `owner` part too (keep the keys).
+- Give it its own kind, `operator`: a free name, with suggestions from `GET /brands`
+  (`{ name, count }`, most pubs first). Say in the spec that a name not in the list is
+  accepted, trimmed. Older clients fall back to a text editor.
+- The web's `OwnerPicker` reads `/brands` as a bare array (see Bugs below); fix it at
+  the same time and rename it.
+
+### S25. Irish pub as a type, not a feature [U9, deployed 2026-11-28]
+
+The user wants "Irish pub" to be what a pub **is**, not something it has. Today
+`irish_pub` is a `tri` feature (section `features`), and a yes also turns the pub's
+`amenity.label` into "Irish pub" while `amenity.kind` stays `pub`. So it shows twice,
+and as an amenity. No hiding rule in the app (the user said so, 2026-11-28): the app
+already draws venue kinds from `/meta` (Type chips, the Fix panel's Type editor), so it
+needs no change once this lands.
+- Add `irish_pub` as a venue kind (in `/meta`'s kinds, with its note), set through Type.
+- Move each pub's `irish_pub = yes` over to that kind, then retire the feature (from
+  `/meta`'s features and fields, `features[]`, `editable` and the feature filter).
+- Older clients keep working: they just stop seeing the feature.
+
+Done in pubdb `3efde71`, deployed 2026-11-28: `irish_pub` is a venue kind (group `pub`,
+☘️), the feature is retired, and the migration `irish_pub_feature_to_kind` turned the 20
+pubs whose latest answer was yes into `amenity = irish_pub` in place (author, account
+and time kept). The 29 "no" rows were left alone and are no longer read.
+
+### S26. Photo sizes, and real thumbnails [U26, U18, new]
+
+Two app problems need the server. **Layout jumps** (U26): the app can't reserve a
+photo's space before it loads, because a photo carries no size. **Slow photos far
+away** (U18, reported from Vietnam): `thumbUrl` is often not a thumbnail. In the test
+fixtures 90 of about 150 thumbnails are Wikimedia `Special:FilePath …?width=330`
+(a redirect first, then the image), and the rest are hot-linked from pub sites, CDNs
+and Google as-is. Checked 2026-11-28: a Blogger "thumbnail" is 204 KB at 1200×630
+(1.7 s), a Webflow one 307 KB. Only `pubdb-photos.outerlimits.wtf` (uploads) is ours.
+- Add `width` and `height` (pixels of `url`) to each photo in `photos[]` and the
+  summary's `photo`. Measure them when a photo is added or scraped, and backfill the
+  rest. Absent when unknown; the app then falls back to a fixed aspect.
+- Make `thumbUrl` a real thumbnail we serve: a resized copy (about 400 px on the long
+  side, WebP) cached on `pubdb-photos` (or behind the same CDN), made when the photo is
+  added, with a lazy fallback for old rows. No redirects, and nothing hot-linked for
+  thumbnails.
+- Optionally, a sized variant for the gallery (about 1200 px), or a `?w=` param on our
+  own URLs, so the panel doesn't load originals.
+- Older clients are unchanged: the fields are new and `thumbUrl` keeps its meaning.
+
+### S27. Times as English [U20, new]
+
+The user wants closing times to read as people say them: "Garden closes at 2am",
+"Last orders at 11:15pm", "Kicked out at 12:30am", "Closes at 1am", rather than
+"01:00" in a labelled cell. The server already writes these lines (S7), in 24-hour
+form: `open.label` "Closes 01:00", `open.closesAtLabel` "01:00", `weekTable[].doorSays`
+"12:00–24:00", and the `tonight` and `garden_closes` values. Composing English in the
+app would be undone by H3 (labels from the server), so the server should say it.
+- Every clock time in a label reads 12-hour, lower case, minutes only when not on the
+  hour, midnight as "midnight": `11pm`, `11:15pm`, `midnight`, `12:30am`, `1am`.
+  Ranges as `noon–midnight` / `11am–1am` in `doorSays`.
+- Whole sentences where a time stands alone: `open.label` "Closes at 1am" (and
+  "Opens at noon"); `tonight` lines "Last orders at 11:15pm", "Kicked out at 12:30am";
+  a `garden_closes` line "Garden closes at 9:30pm". Where a field has only a value
+  today, add a `label` beside it (the `value` stays as is, for editors).
+- `closesAtLabel` alone stays a bare time (`1am`) for tight places like a list row.
+- Machine values (`closesAt` minutes, `sessions[].open`/`close`, `opening_hours`
+  strings, `editable[].value`) don't change. `editable[].display` may use the new form.
+- VoiceOver: the app already rephrases "01:00" for speech (`Spoken`); with these
+  labels it reads them as sent.
+
+### S28. Editing your own review [U17, new]
+
+The user wants a review's score and words editable by whoever wrote it, from the pub's
+Reviews. Today a review can only be posted or deleted, and deleting loses its likes,
+its place in the feed and its date.
+- `PATCH /api/v1/pubs/{id}/reviews/{reviewId}`, signed in, **your own review only**
+  (`403` otherwise, admins included: they remove, they don't reword). Body
+  `{ "rating"?: minRating–maxRating, "body"?: string|null }`, validated as on `POST`;
+  at least one of them (`400` with `field` otherwise). `404` for no such review on
+  this pub.
+- `200` with `entry` (the review as in `PubDetail.reviews`) and `pub` (the updated
+  `PubDetail`), as `POST` answers, so a client swaps both in.
+- The review keeps its `id`, `createdAt`, likes and notifications. A new nullable
+  `editedAt` (and `editedLabel`, "edited 2h ago") on every review shape, null until
+  edited; a migration adds `reviews.edited_at`.
+- Each review in `PubDetail.reviews` gains `canEdit` (yours, signed in), beside
+  `canRemove`, so clients don't compare handles.
+- XP follows what the review is now: adding words earns the words XP, emptying the
+  body takes it back (as a deletion would).
+- Web: an Edit link beside Delete on your own review, opening the review form filled in.
 
 ## For the web client
 

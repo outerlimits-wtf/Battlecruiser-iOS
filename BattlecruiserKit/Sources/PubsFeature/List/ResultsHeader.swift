@@ -1,10 +1,13 @@
 import SwiftUI
 import DesignSystem
+import PubDBClient
 
 /// The top of the sheet when it holds the list, visible even at peek:
 /// "35 pubs · ● 12 open", then what the list is of.
 struct ResultsHeader: View {
     let count: Int
+    /// What the list is of, singular and plural: pubs, bars or places.
+    var noun: (one: String, many: String) = ("pub", "pubs")
     let openCount: Int
     let isLoading: Bool
     let knowsLocation: Bool
@@ -32,7 +35,7 @@ struct ResultsHeader: View {
                 if isLoading && count == 0 {
                     Text("Searching…")
                 } else {
-                    Text("\(count) \(count == 1 ? "pub" : "pubs")")
+                    Text("\(count) \(count == 1 ? noun.one : noun.many)")
                     if openCount > 0 {
                         Text(" · ")
                         Text("● \(openCount) open").foregroundStyle(Palette.good)
@@ -47,6 +50,17 @@ struct ResultsHeader: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+    }
+
+    /// As the server's `headerLabel` names it: the `amenity` group, else
+    /// "places" (no group, or kinds, which cross the groups).
+    static func noun(for query: PubQuery) -> (one: String, many: String) {
+        guard query.kinds.isEmpty else { return ("place", "places") }
+        switch query.amenity {
+        case "pub": return ("pub", "pubs")
+        case "bar": return ("bar", "bars")
+        default: return ("place", "places")
+        }
     }
 
     private var scope: String {

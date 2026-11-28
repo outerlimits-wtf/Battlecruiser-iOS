@@ -1,17 +1,19 @@
 import Foundation
+import PubDBModels
 
-/// The choices the rating and Guinness filters offer, as the web hard-codes
-/// them in `Filters.tsx`. To come from `/meta` once the server sends them
-/// (server ask S8); then this table goes.
+/// The choices the rating and Guinness filters offer: `/meta`'s `filters`,
+/// else this copy of them, for a server too old to send them or before
+/// `/meta` has loaded.
 enum FilterOptions {
-    /// Low ones too: the worst-rated pubs are half the fun.
-    static let ratingSteps = Array(1...9)
-
-    static let guinnessSteps: [(pence: Int, label: String)] = [
-        (500, "£5.00"), (550, "£5.50"), (600, "£6.00"), (650, "£6.50"), (700, "£7.00"),
-    ]
-
-    static func guinnessLabel(for pence: Int) -> String? {
-        guinnessSteps.first { $0.pence == pence }?.label
+    static func choices(from meta: Meta?) -> FilterChoices {
+        meta?.filters ?? fallback
     }
+
+    /// Low ones too: the worst-rated pubs are half the fun.
+    static let fallback = FilterChoices(
+        ratingSteps: (1...9).map { .init(value: $0, label: "\($0)+") },
+        guinnessSteps: [500, 550, 600, 650, 700].map {
+            .init(pence: $0, label: String(format: "£%d.%02d", $0 / 100, $0 % 100))
+        }
+    )
 }

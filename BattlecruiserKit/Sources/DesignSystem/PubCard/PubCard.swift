@@ -7,20 +7,27 @@ public struct PubCard: View {
     private let pub: PubSummary
     private let isSelected: Bool
     private let isVisited: Bool
+    private let isCompact: Bool
 
     /// - Parameter isVisited: On the person's Been here list: a tick by the name.
-    public init(_ pub: PubSummary, isSelected: Bool = false, isVisited: Bool = false) {
+    /// - Parameter isCompact: The small version, for a glance (the pub at the
+    ///   sheet's peek): a smaller photo and one line each for the name, the
+    ///   summary and whether it's open; no quote, features, padding or divider.
+    public init(_ pub: PubSummary, isSelected: Bool = false, isVisited: Bool = false, isCompact: Bool = false) {
         self.pub = pub
         self.isSelected = isSelected
         self.isVisited = isVisited
+        self.isCompact = isCompact
     }
+
+    private var photoSize: CGFloat { isCompact ? 52 : 72 }
 
     public var body: some View {
         HStack(alignment: .top, spacing: Metrics.m) {
             PubPhoto(pub.photo, name: pub.name, emoji: pub.amenity.symbol.emoji, size: .thumbnail)
-                .frame(width: 72, height: 72)
+                .frame(width: photoSize, height: photoSize)
                 .clipShape(RoundedRectangle(cornerRadius: Metrics.thumbRadius))
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: isCompact ? 1 : 3) {
                 HStack(spacing: 4) {
                     nameLine
                         .lineLimit(1)
@@ -32,17 +39,17 @@ public struct PubCard: View {
                     }
                 }
                 summaryLine
-                    .font(Typography.body)
+                    .font(isCompact ? Typography.secondary : Typography.body)
                     .foregroundStyle(Palette.inkMuted)
-                    .lineLimit(2)
+                    .lineLimit(isCompact ? 1 : 2)
                 openLine
-                if let quote = pub.quote {
+                if !isCompact, let quote = pub.quote {
                     Text("“\(quote.text)”")
                         .font(Typography.secondary.italic())
                         .foregroundStyle(Palette.inkMuted)
                         .lineLimit(1)
                 }
-                if let features = PubCardLines.features(pub) {
+                if !isCompact, let features = PubCardLines.features(pub) {
                     Text(features)
                         .font(Typography.secondary)
                         .foregroundStyle(Palette.inkFaint)
@@ -51,11 +58,13 @@ public struct PubCard: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(Metrics.m)
+        .padding(isCompact ? 0 : Metrics.m)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(isSelected ? Palette.beerSoft : .clear)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(Palette.surfaceSunken).frame(height: 1)
+            if !isCompact {
+                Rectangle().fill(Palette.surfaceSunken).frame(height: 1)
+            }
         }
         .opacity(PubCardLines.isShut(pub) ? 0.6 : 1)
         .saturation(PubCardLines.isShut(pub) ? 0 : 1)

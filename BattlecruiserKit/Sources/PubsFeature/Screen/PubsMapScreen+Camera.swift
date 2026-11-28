@@ -1,6 +1,7 @@
 import SwiftUI
 import PubDBClient
 import PubsMap
+import DesignSystem
 
 /// Where the map goes when the screen moves it.
 enum MapPlaces {
@@ -23,6 +24,20 @@ extension PubsMapScreen {
         }
         hasCenteredOnUser = true
         cameraRequest = .show(latitude: coordinate.latitude, longitude: coordinate.longitude, metres: MapPlaces.openingSpanMetres)
+    }
+
+    /// A place picked from the search: the map goes there, the search is
+    /// cleared so every pub's dot shows, and the list follows the map.
+    func goToPlace(_ place: PlaceSearch.Suggestion) {
+        Task {
+            guard let request = await places.camera(for: place) else { return }
+            Keyboard.dismiss()
+            searchText = ""
+            query.search = ""
+            places.update("")
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { detent = .half }
+            cameraRequest = request
+        }
     }
 
     /// Back to where the data is, on the map.

@@ -13,6 +13,9 @@ public struct Leaderboard: Decodable, Hashable, Sendable {
         public let total: Int
         public let pubs: Int
         public let agoLabel: String
+        /// "14,605 XP": what the board ranks on (U21), and what the row leads
+        /// with. Nil from a server before that; the row shows `total` then.
+        public let xpLabel: String?
         /// Their level (S16); nil until the server sends it.
         public let level: Level?
 

@@ -20,6 +20,8 @@ public final class PubsModel {
     public internal(set) var fetchedAt: Date? = nil
     /// True while `pubs` came from the disk cache rather than this session's fetch.
     public internal(set) var isShowingCached = false
+    /// The filters the server said it didn't apply to the list on show (S8).
+    public internal(set) var ignoredFilters: [String] = []
 
     /// How many of `pubs` can serve you right now.
     public var openCount: Int {
@@ -82,6 +84,7 @@ public final class PubsModel {
             return
         }
         pubs = PubOrdering.forDisplay(cached.value.pubs, keepingServerOrder: query.latestClose)
+        ignoredFilters = cached.value.ignored.map(\.param)
         fetchedAt = cached.fetchedAt
         isShowingCached = true
     }

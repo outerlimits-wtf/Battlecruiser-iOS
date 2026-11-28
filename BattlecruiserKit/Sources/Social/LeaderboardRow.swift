@@ -3,7 +3,8 @@ import DesignSystem
 import PubDBModels
 
 /// Rank, picture, then the name on its own line with pubs and when last under it,
-/// and the level below that. The total sits on the right with what makes it up.
+/// and the level below that. XP, what the board ranks on, sits on the right with
+/// what was added under it (the total instead, from a server without XP labels).
 /// The name never shares its line with anything, so long handles don't wrap a
 /// letter at a time. At accessibility sizes the numbers move under the name.
 struct LeaderboardRow: View {
@@ -51,12 +52,17 @@ struct LeaderboardRow: View {
 
     private func numbers(alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 2) {
-            Text("\(contributor.total)")
+            Text(contributor.xpLabel ?? "\(contributor.total)")
                 .font(Typography.rowTitle)
                 .monospacedDigit()
                 .foregroundStyle(Palette.ink)
             Group {
-                if contributor.reviews > 0 {
+                if contributor.xpLabel != nil {
+                    Text("\(contributor.contributions) added")
+                    if contributor.reviews > 0 {
+                        Text("\(contributor.reviews) \(contributor.reviews == 1 ? "review" : "reviews")")
+                    }
+                } else if contributor.reviews > 0 {
                     Text("\(contributor.contributions) added")
                     Text("\(contributor.reviews) \(contributor.reviews == 1 ? "review" : "reviews")")
                 } else {

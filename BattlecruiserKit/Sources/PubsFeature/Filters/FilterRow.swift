@@ -50,18 +50,17 @@ struct FilterRow: View {
             panelPill(panel, title(of: panel))
         case .includeClosed:
             toggle(isOn: $query.includeClosed) { Text("Closed pubs") }
-        case .latestClose:
-            toggle(isOn: $query.latestClose) { Text("Latest close") }
         }
     }
 
     private func title(of panel: FilterPanel) -> String {
         switch panel {
+        case .late: FilterLabels.late(query)
         case .kind: FilterLabels.kind(query, all: meta?.venueKinds ?? [])
         case .hours: FilterLabels.hours(query, weekdays: meta?.weekdays ?? [])
         case .features: FilterLabels.features(query, all: meta?.features ?? [])
         case .rating: FilterLabels.rating(query)
-        case .guinness: FilterLabels.guinness(query)
+        case .guinness: FilterLabels.guinness(query, steps: FilterOptions.choices(from: meta).guinnessSteps)
         }
     }
 
@@ -87,16 +86,24 @@ enum FilterPill: Hashable, Identifiable {
     case openNow
     case panel(FilterPanel)
     case includeClosed
-    case latestClose
 
     var id: Self { self }
 
-    /// The web's order, with whatever is set moved to the front (in that
-    /// same order among themselves).
-    static func ordered(for query: PubQuery) -> [FilterPill] {
-        let all: [FilterPill] = [.openNow] + FilterPanel.allCases.map { .panel($0) } + [.includeClosed, .latestClose]
+    /// The web's order, with "Open late" second, or first of all in the
+    /// evening, and whatever is set moved to the front (in that same order
+    /// among themselves).
+    static func ordered(for query: PubQuery, at now: Date = Date()) -> [FilterPill] {
+        let others = FilterPanel.allCases.filter { $0 != .late }.map { FilterPill.panel($0) }
+        let start: [FilterPill] = isEvening(now) ? [.panel(.late), .openNow] : [.openNow, .panel(.late)]
+        let all = start + others + [.includeClosed]
         let set = all.filter { $0.isActive(in: query) }
         return set + all.filter { !$0.isActive(in: query) }
+    }
+
+    /// From 9pm until the small hours end at 6am, on the device's clock.
+    static func isEvening(_ now: Date) -> Bool {
+        let hour = Calendar.current.component(.hour, from: now)
+        return hour >= 21 || hour < 6
     }
 
     func isActive(in query: PubQuery) -> Bool {
@@ -104,7 +111,6 @@ enum FilterPill: Hashable, Identifiable {
         case .openNow: query.openNow
         case .panel(let panel): FilterLabels.isActive(panel, in: query)
         case .includeClosed: query.includeClosed
-        case .latestClose: query.latestClose
         }
     }
 }

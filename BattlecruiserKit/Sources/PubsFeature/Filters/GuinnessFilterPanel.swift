@@ -1,15 +1,17 @@
 import SwiftUI
 import DesignSystem
 import PubDBClient
+import PubDBModels
 
 /// "MOST YOU WILL PAY FOR A GUINNESS".
 struct GuinnessFilterPanel: View {
     @Binding var query: PubQuery
+    let steps: [FilterChoices.GuinnessStep]
 
     var body: some View {
         SectionHeader("Most you will pay for a Guinness")
         ChipFlow {
-            ForEach(FilterOptions.guinnessSteps, id: \.pence) { step in
+            ForEach(steps, id: \.pence) { step in
                 Button(step.label) { query.maxGuinnessPence = step.pence }
                     .buttonStyle(ChipStyle(isSelected: query.maxGuinnessPence == step.pence))
             }

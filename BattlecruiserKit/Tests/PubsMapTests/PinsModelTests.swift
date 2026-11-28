@@ -70,6 +70,29 @@ struct PinsModelTests {
 
         #expect(source.amenities == ["bar"])
     }
+
+    /// Clearing a search goes back to a URL whose ETag is still known; the
+    /// map holds the search's pins, so it must not accept a 304 for it.
+    @Test func goingBackToAnEarlierQueryAsksInFull() async {
+        let all = PinCollection(pins: [Self.pin])
+        let searched = PinCollection(pins: [])
+        let source = FakePinsSource([.changed(all), .changed(searched), .changed(all), .unchanged])
+        let model = PinsModel(source: source)
+
+        model.refresh()
+        await model.loadTask?.value
+        var search = PubQuery()
+        search.search = "taproom"
+        model.queryChanged(search)
+        await model.loadTask?.value
+        model.queryChanged(PubQuery())
+        await model.loadTask?.value
+        model.refresh()
+        await model.loadTask?.value
+
+        #expect(source.ifChanged == [false, false, false, true])
+        #expect(model.pins == [Self.pin])
+    }
 }
 
 private final class FakePinsSource: PinsSource, @unchecked Sendable {
@@ -77,6 +100,7 @@ private final class FakePinsSource: PinsSource, @unchecked Sendable {
     private var answers: [Conditional<PinCollection>]
     private let failure: (any Error)?
     private var recorded: [String] = []
+    private var conditional: [Bool] = []
 
     init(_ answers: [Conditional<PinCollection>], thenFail failure: (any Error)? = nil) {
         self.answers = answers
@@ -85,10 +109,12 @@ private final class FakePinsSource: PinsSource, @unchecked Sendable {
 
     var calls: Int { lock.withLock { recorded.count } }
     var amenities: [String] { lock.withLock { recorded } }
+    var ifChanged: [Bool] { lock.withLock { conditional } }
 
-    func fetchPins(matching query: PubQuery) async throws -> Conditional<PinCollection> {
+    func fetchPins(matching query: PubQuery, ifChanged: Bool) async throws -> Conditional<PinCollection> {
         let next: Conditional<PinCollection>? = lock.withLock {
             recorded.append(query.amenity ?? "both")
+            conditional.append(ifChanged)
             return answers.isEmpty ? nil : answers.removeFirst()
         }
         if let next { return next }

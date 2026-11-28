@@ -11,9 +11,9 @@ public nonisolated enum Spoken {
     /// "Thursday, tonight: open 16:00 to 23:00, last orders 22:45, out not reported".
     public static func weekRow(_ row: WeekRow) -> String {
         let day = row.isTonight ? "\(row.dayLongLabel), tonight" : row.dayLongLabel
-        let open = row.doorSays.map { "open " + range($0) } ?? "hours unknown"
-        let bell = "last orders " + (row.bell?.label ?? "not reported")
-        let out = "out " + (row.out?.label ?? "not reported")
+        let open = row.doorSays.map { "open " + range(ClockLabel.wrapped($0)) } ?? "hours unknown"
+        let bell = "last orders " + (ClockLabel.wrapped(row.bell?.label) ?? "not reported")
+        let out = "out " + (ClockLabel.wrapped(row.out?.label) ?? "not reported")
         return "\(day): \(open), \(bell), \(out)"
     }
 

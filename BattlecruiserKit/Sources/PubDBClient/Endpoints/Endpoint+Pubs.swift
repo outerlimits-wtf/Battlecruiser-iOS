@@ -15,7 +15,7 @@ extension Endpoint {
         let areaItems = query.usesArea ? area.map { [URLQueryItem(name: "bbox", value: $0.queryValue)] } ?? [] : []
         return Endpoint(
             path: ["pubs"],
-            query: areaItems + query.items + [URLQueryItem(name: "limit", value: String(limit))] + QueryItems.location(location),
+            query: areaItems + query.items() + [URLQueryItem(name: "limit", value: String(limit))] + QueryItems.location(location),
             cacheKey: lastPubsCacheKey
         )
     }

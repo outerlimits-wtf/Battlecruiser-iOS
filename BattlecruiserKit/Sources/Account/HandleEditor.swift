@@ -27,11 +27,22 @@ struct HandleEditor: View {
                     .onChange(of: handle) { _, value in
                         if value.count > Self.maxLength { handle = String(value.prefix(Self.maxLength)) }
                     }
+                Button {
+                    Task {
+                        if let rolled = await session.randomHandle() { handle = rolled }
+                    }
+                } label: {
+                    Text("🎲").font(.title3)
+                }
+                .buttonStyle(.plain)
+                .disabled(session.isWorking)
+                .accessibilityLabel("Random handle")
+                .accessibilityHint("Fills in a free, pub-shaped handle. Save to keep it.")
             }
             .font(.body)
             .padding(Metrics.m)
             .background(Palette.surfaceSunken, in: RoundedRectangle(cornerRadius: Metrics.inputRadius))
-            Text("Lowercase, numbers and underscores. It goes on everything you add.")
+            Text("Lowercase, numbers and underscores. It goes on everything you add. Stuck? Roll the 🎲.")
                 .font(Typography.secondary)
                 .foregroundStyle(Palette.inkMuted)
             if let message = session.message {
