@@ -78,7 +78,7 @@ log line says a step was started but not committed, check `git status` first.
   into `develop`, as #18 did. Don't push the feature branch while #19 is open.
   Done: the run is waiting for approval and the user is told.
 
-- [ ] **B2 · The grabber covers the About tab.** Found 2026-11-29 in the Simulator: with
+- [x] **B2 · The grabber covers the About tab.** Found 2026-11-29 in the Simulator: with
   the pub panel at full, the sheet's grabber (`overlaysGrabber`) sits over the "About"
   tab label, so tapping About cycles the sheet instead. Done: About opens with one tap
   at every detent, and the grabber still drags.
@@ -229,3 +229,11 @@ older lines in the archive):
   tests pass; app builds. **Not seen in the Simulator:** at full the grabber covers the
   About tab (logged as **B2**) and AXe's swipes moved the sheet, not the content.
   **Needs a person:** the About footer on a pub. **Next: B2**, then H3c.
+- 2026-11-29 · B2 · `PanelTabBar` notices when it is pinned to the top of the sheet
+  (`onGeometryChange` in `.scrollView` space) and then leaves 28 pt above its tabs for
+  the grabber. **Built and checked in the Simulator with AXe:** at full, scrolled, the
+  grabber is 170–206 and the tabs start at 207; one tap on About's middle opens it.
+  That also showed H3b working: "Everything else we know (23)", "Last scraped 26 Aug
+  2026", "Crowd-sourced by 0 people" (The Sherlock Holmes). **Server note:** with
+  nobody behind a pub, `contributorLabel` should be null rather than "by 0 people";
+  for a server step. **Needs a person:** the small shift as the bar pins. **Next: H3c.**

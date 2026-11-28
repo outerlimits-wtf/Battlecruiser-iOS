@@ -14,6 +14,13 @@ enum PanelTab: String, CaseIterable, Identifiable {
 struct PanelTabBar: View {
     @Binding var selection: PanelTab
     let reviewCount: Int
+    /// Pinned at the top of the sheet, under the sheet's grabber: the bar then
+    /// leaves the grabber room above its tabs, so a tap on "About" (under the
+    /// grabber's middle) reaches the tab, not the grabber.
+    @State private var isPinned = false
+
+    /// The grabber's height (`BottomSheet`), less a little it may overlap.
+    static let grabberRoom: CGFloat = 28
 
     var body: some View {
         HStack(spacing: Metrics.xl) {
@@ -38,6 +45,8 @@ struct PanelTabBar: View {
             Spacer()
         }
         .padding(.horizontal, Metrics.l)
+        .padding(.top, isPinned ? Self.grabberRoom : 0)
+        .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY <= 0.5 } action: { isPinned = $0 }
         .background(Palette.surface)
         .overlay(alignment: .bottom) {
             Rectangle().fill(Palette.surfaceSunken).frame(height: 1)
