@@ -69,6 +69,10 @@ quick fixes first; any that need the server get a server ask and move after the 
 - [ ] **U16 · Social feels alive.** The Social tab shows a preview of the latest
   notifications (aggregated, most recent first), tapping through to the full list;
   likewise short previews of its other listings instead of a list of links.
+  Split 2026-11-28 into: **U16a** notifications preview (the three newest, likes on
+  the same review grouped as "+2 more", "See all"), **U16b** latest updates preview
+  (three rows), **U16c** leaderboard top three; boards stay as rows. Done: each shows
+  in the Simulator, with a commit each.
 - [x] **U19 · Latest-close filter.** It doesn't really work (find out why: what it
   sends, what comes back) and it moves to the front of the filter row, first of all
   after 9pm. Done: picking "open till 1am" shows only pubs open that late.
@@ -433,3 +437,12 @@ older lines in the archive):
   package tests pass. No privacy manifest change: the text goes to Apple's MapKit
   service, not to us. **Needs a person:** the feel, and places outside London.
   **Next: U16** (Social feels alive).
+- 2026-11-28 · U16a · Signed in, the Social tab opens with a Notifications card
+  (`NotificationsPreview`, on a new `SocialSection` card with "See all"): the three
+  newest, folded by `NotificationDigest` (likes on one review, or posts on one pub by
+  people you follow, become the newest with "· and 2 more"; follows never fold). Seeing
+  it doesn't mark them read; the full inbox still does. `NotificationLink` is shared
+  with the inbox. New **SocialTests** target (Package.swift) with NotificationDigestTests;
+  package tests pass. **Built; checked in the Simulator signed out only** (the card
+  needs an account, so it doesn't show; the rest of the tab is unchanged). **Needs a
+  person:** the card signed in. **Next: U16b.**

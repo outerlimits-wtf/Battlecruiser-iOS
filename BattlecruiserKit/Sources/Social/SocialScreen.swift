@@ -39,15 +39,7 @@ public struct SocialScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Metrics.m) {
                     if let notifications {
-                        NavigationLink {
-                            NotificationsPage(model: notifications, onOpenPub: onOpenPub)
-                        } label: {
-                            MenuRow(
-                                emoji: "🔔",
-                                title: notifications.unread > 0 ? "Notifications (\(notifications.unread))" : "Notifications",
-                                blurb: "Likes, follows, and the people you follow"
-                            )
-                        }
+                        NotificationsPreview(model: notifications, onOpenPub: onOpenPub)
                     }
                     NavigationLink {
                         LatestPage(source: source, isSignedIn: isSignedIn, onOpenPub: onOpenPub)
