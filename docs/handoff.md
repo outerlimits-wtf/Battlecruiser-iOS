@@ -91,7 +91,7 @@ log line says a step was started but not committed, check `git status` first.
       `lastScrapedAtLabel` (the footer and "everything else").
     - [x] **H3c** · dates on reviews, contributions and the timeline (`createdAtLabel`,
       `fieldLabel`, `spanLabel`/`fromLabel`/`untilLabel`).
-    - [ ] **H3d** · profile and coverage: `joinedAtLabel`, `percentLabel`.
+    - [x] **H3d** · profile and coverage: `joinedAtLabel`, `percentLabel`.
     - [ ] **H3e** · hours: `hours.sourceLabel`; with **S27 + U20** (times as English).
 12. [ ] **H4** · price graph from `priceHistory` (`band`, `window`, `ticks`,
     `summaryLabel`, `change`).
@@ -243,3 +243,7 @@ older lines in the archive):
   Bedford (now)", "1988–1997 The Old Larrik"); the old from–until join stays for an
   older server. New timeline tests; package tests pass; app builds. **Needs a
   person:** a pub with a history, to see "since"/"until" read well. **Next: H3d.**
+- 2026-11-29 · H3d · `Coverage` (and its areas) decode `percentLabel`, drawn on the
+  coverage card ("29 / 5,946 · 0.49%"); profile review rows draw `ratingLabel`.
+  `joinedAtLabel` isn't drawn: the web doesn't show it either. New fixture test;
+  package tests pass; app builds. Looks as before. **Next: H3e** (hours, with S27).

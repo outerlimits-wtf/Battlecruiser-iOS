@@ -33,6 +33,14 @@ struct ServerAsksFixtureTests {
         #expect(try Fixture.decode(PubDetail.self, from: "pub-detail-sparse-british-legion-1127").osmFacts == [])
     }
 
+    @Test func profilesCarryPercentAndScoreLabels() throws {
+        let profile = try Fixture.decode(Profile.self, from: "profile-1127")
+        let coverage = try #require(profile.coverage)
+        #expect(coverage.percentLabel?.hasSuffix("%") == true)
+        #expect(coverage.areas.first?.percentLabel?.hasSuffix("%") == true)
+        #expect(profile.reviews.first?.ratingLabel?.hasSuffix("/10") == true)
+    }
+
     @Test func newListDecodes() throws {
         let list = try Fixture.decode(PubList.self, from: "pubs-list-thu-2230-1127")
         #expect(!list.pubs.isEmpty)
