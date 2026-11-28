@@ -29,10 +29,29 @@ struct FilterLabelsTests {
 
     @Test func pillsThatAreSetMoveToTheFront() {
         var query = PubQuery()
-        #expect(FilterPill.ordered(for: query).first == .openNow)
+        let afternoon = Calendar.current.date(bySettingHour: 15, minute: 0, second: 0, of: Date())!
+        #expect(Array(FilterPill.ordered(for: query, at: afternoon).prefix(2)) == [.openNow, .panel(.late)])
         query.latestClose = true
         query.minRating = 7
-        #expect(Array(FilterPill.ordered(for: query).prefix(2)) == [.panel(.rating), .latestClose])
+        #expect(Array(FilterPill.ordered(for: query, at: afternoon).prefix(2)) == [.panel(.late), .panel(.rating)])
+    }
+
+    @Test func openLateComesFirstInTheEvening() {
+        let evening = Calendar.current.date(bySettingHour: 21, minute: 30, second: 0, of: Date())!
+        let smallHours = Calendar.current.date(bySettingHour: 1, minute: 0, second: 0, of: Date())!
+        #expect(FilterPill.ordered(for: PubQuery(), at: evening).first == .panel(.late))
+        #expect(FilterPill.ordered(for: PubQuery(), at: smallHours).first == .panel(.late))
+    }
+
+    @Test func openLateSaysTheTimeAsPeopleDo() {
+        var query = PubQuery()
+        #expect(FilterLabels.late(query) == "Open late")
+        query.closesAfter = "01:00"
+        #expect(FilterLabels.late(query) == "Open till 1am")
+        #expect(FilterLabels.isActive(.late, in: query))
+        #expect(LateSteps.label(for: "00:00") == "midnight")
+        #expect(LateSteps.label(for: "23:00") == "11pm")
+        #expect(LateSteps.label(for: "00:30") == "12:30am")
     }
 
     @Test func hoursPicksTheMostSpecificSetting() {
@@ -41,7 +60,7 @@ struct FilterLabelsTests {
         query.hasHours = true
         #expect(FilterLabels.hours(query, weekdays: []) == "Has hours")
         query.closesAfter = "23:00"
-        #expect(FilterLabels.hours(query, weekdays: []) == "Open past 23:00")
+        #expect(FilterLabels.hours(query, weekdays: []) == "Has hours")
     }
 
     @Test func featuresCountsOrNamesTheOne() {

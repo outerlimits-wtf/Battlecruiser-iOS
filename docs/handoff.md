@@ -69,7 +69,7 @@ quick fixes first; any that need the server get a server ask and move after the 
 - [ ] **U16 · Social feels alive.** The Social tab shows a preview of the latest
   notifications (aggregated, most recent first), tapping through to the full list;
   likewise short previews of its other listings instead of a list of links.
-- [ ] **U19 · Latest-close filter.** It doesn't really work (find out why: what it
+- [x] **U19 · Latest-close filter.** It doesn't really work (find out why: what it
   sends, what comes back) and it moves to the front of the filter row, first of all
   after 9pm. Done: picking "open till 1am" shows only pubs open that late.
 - [ ] **U20 · Times read as English.** "Garden closes at 2am", "Last orders at
@@ -360,3 +360,16 @@ older lines in the archive):
   shut at 22:00–00:00 tonight), so it counts any day of the week, not tonight. The
   row's "Latest close" pill is only a sort (`sortBy=latest_close`), not a filter; the
   real filter hides in the Hours panel as "Still open at". **Next: H5 with U19.**
+- 2026-11-28 · U19 · Why it didn't work: the row's "Latest close" pill only sorted
+  (`sortBy=latest_close`), and the real filter ("Still open at", `closesAfter`) sat in
+  the Hours panel and, sent without a day, matched pubs open that late on *any* day.
+  Now an **"Open late ▾"** pill (`LateFilterPanel`): 11pm, midnight, 1am, 2am, 3am, Any,
+  and a "Latest closing first" toggle (the old sort). It reads "Open till 1am" when set.
+  `PubQuery.items(at:)` sends `openOnDay` = tonight in London (before 6am counts as the
+  night before) unless a day is picked under Hours. The pill is second in the row, first
+  of all from 9pm to 6am (device clock); set pills still move to the front. Hours lost
+  its time field. **Built and checked in the Simulator:** at 21:47 the pill leads the
+  row; picking 1am lists 57 pubs in central London, each closing 01:00 or later. New
+  tests (tonight's day, labels, evening order); package tests pass. **Needs a person:**
+  the feel, and whether "evening" should follow London's clock rather than the phone's.
+  **Next: H5** (rating and Guinness steps from meta, the `ignored` note).
