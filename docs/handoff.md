@@ -78,7 +78,7 @@ log line says a step was started but not committed, check `git status` first.
   into `develop`, as #18 did. Don't push the feature branch while #19 is open.
   Done: the run is waiting for approval and the user is told.
 
-10. [ ] **H2** · the list from the server: `headerLabel`, `scopeLabel`, `counts`,
+10. [x] **H2** · the list from the server: `headerLabel`, `scopeLabel`, `counts`,
     `truncated`; delete `PubOrdering` and `openCount` (check S1 is live first).
 11. [ ] **H3** · labels from the server (S7), one area per step; split into H3a… when
     started. The hours area takes **U20** with **S27** (below).
@@ -189,3 +189,12 @@ older lines in the archive):
   release once it lands (R1), then all the technical steps but sources, sources last.
   Logged as R1, H2, H3, H4, H12b, H6 and the server asks S21, S22, S24, S23+U1,
   S27+U20. Docs only. **Next: R1** (waiting on #19's CI), then H2.
+- 2026-11-29 · H2 · The list is drawn as the server sends it (S1, live): `PubList.summary`
+  decodes `headerLabel`, `scopeLabel`, `counts`, `truncated`; `ResultsHeader` draws the
+  two lines, the open part split off only to colour it green with a dot. `PubOrdering`
+  (and its tests) and `openCount` are gone; the plain count and the old scope line stay
+  only for a list from an older server or an old disk copy. **Built and checked in the
+  Simulator:** central London reads "200 of 439 pubs · ● 377 open" / "In the area you
+  are looking at" (before: "200 pubs · 200 open", counting only what came back). New
+  decoding and split tests; package tests pass. **Needs a person:** nothing new to
+  look at beyond the header. **Next: H3** (split into areas).

@@ -18,8 +18,8 @@ extension PubsMapScreen {
             if panel == nil {
                 ResultsHeader(
                     count: pubs.pubs.count,
+                    summary: pubs.summary,
                     noun: ResultsHeader.noun(for: query),
-                    openCount: pubs.openCount,
                     isLoading: pubs.isLoading,
                     knowsLocation: userCoordinate != nil,
                     isEverywhere: !query.usesArea,

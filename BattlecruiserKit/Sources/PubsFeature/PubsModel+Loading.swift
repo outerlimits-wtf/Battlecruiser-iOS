@@ -35,7 +35,8 @@ extension PubsModel {
                 let list = try await source.fetchPubs(matching: query, in: fetchArea, near: location)
                 // A newer request may have started while this one was in flight.
                 try Task.checkCancellation()
-                pubs = PubOrdering.forDisplay(list.pubs, keepingServerOrder: query.latestClose)
+                pubs = list.pubs
+                summary = list.summary
                 ignoredFilters = list.ignored.map(\.param)
                 fetchedAt = now()
                 isShowingCached = false

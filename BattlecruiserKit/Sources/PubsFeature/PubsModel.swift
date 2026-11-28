@@ -7,11 +7,12 @@ import PubDBModels
 ///
 /// The map reports each area it settles on with `areaChanged(to:)`. The model
 /// waits briefly (so a pan is one fetch, not twenty), cancels anything older,
-/// skips areas it already covers, and publishes the result in display order.
+/// skips areas it already covers, and publishes the result in the server's order.
 /// A failed fetch keeps the pubs already on screen.
 @Observable
 public final class PubsModel {
-    /// In display order: open, unknown, closed, each nearest first.
+    /// In the server's order (open, unknown, closed, each nearest first, or the
+    /// sort asked for): drawn as it arrives.
     public internal(set) var pubs: [PubSummary] = []
     public internal(set) var isLoading = false
     /// The last fetch's failure, cleared by the next success. `pubs` is kept.
@@ -23,10 +24,8 @@ public final class PubsModel {
     /// The filters the server said it didn't apply to the list on show (S8).
     public internal(set) var ignoredFilters: [String] = []
 
-    /// How many of `pubs` can serve you right now.
-    public var openCount: Int {
-        pubs.filter { PubOrdering.rank($0) == 0 }.count
-    }
+    /// The server's header lines for `pubs` (S1), nil from an older server.
+    public internal(set) var summary: PubList.Summary? = nil
 
     /// What, if anything, the screen should tell the user about these pubs.
     public var notice: PubsNotice? {
@@ -83,7 +82,8 @@ public final class PubsModel {
         guard fetchedAt == nil else {
             return
         }
-        pubs = PubOrdering.forDisplay(cached.value.pubs, keepingServerOrder: query.latestClose)
+        pubs = cached.value.pubs
+        summary = cached.value.summary
         ignoredFilters = cached.value.ignored.map(\.param)
         fetchedAt = cached.fetchedAt
         isShowingCached = true

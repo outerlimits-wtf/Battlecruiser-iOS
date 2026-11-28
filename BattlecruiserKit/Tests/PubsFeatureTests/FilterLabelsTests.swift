@@ -99,4 +99,13 @@ struct FilterLabelsTests {
         query.kinds = ["taproom"]
         #expect(ResultsHeader.noun(for: query).many == "places")
     }
+
+    @Test func theHeadersOpenPartIsSplitOffForItsColour() {
+        let open = PubList.Summary(headerLabel: "500 of 912 pubs · 300 open", scopeLabel: nil,
+                                   counts: .init(returned: 500, matched: 912, open: 300), truncated: true)
+        #expect(ResultsHeader.split(open) == ("500 of 912 pubs", "300 open"))
+        let none = PubList.Summary(headerLabel: "3 pubs", scopeLabel: nil,
+                                   counts: .init(returned: 3, matched: 3, open: 0), truncated: false)
+        #expect(ResultsHeader.split(none) == ("3 pubs", nil))
+    }
 }
