@@ -76,6 +76,51 @@ quick fixes first; any that need the server get a server ask and move after the 
 - [ ] **U18 · Slow images.** Find why photos load slowly from far away (Vietnam): sizes
   asked for, caching, the CDN. Fix what's on the app; ask the server for the rest.
 
+**UX feedback, third batch (asked 2026-11-28).** Planned only; grouped with the
+second batch and the technical steps they share code with. **Do in this order, ahead
+of U13–U17:**
+
+*A. The sheet (all in `DesignSystem/Sheet/BottomSheet.swift`; no debt in the way):*
+
+- [ ] **U22 · Sheet animates up.** Going up from peek (to half or full) slides like
+  going down does. Find why it jumps first (likely the content's `opacity` flipping
+  0→1 at peek, or the scroll view switching on). Done: up and down both slide, in the
+  Simulator, at peek→half, half→full and peek→full.
+- [ ] **U23 · A swipe is not a tap.** At half, swiping up on the list moves the sheet
+  and never opens the pub under the finger (today the content's drag runs `.all`
+  with scrolling off, so the row's Button still fires on touch-up). Done: a swipe
+  starting on a row only moves the sheet; a still tap still opens the pub.
+- [ ] **U24 · Pub at peek keeps its content.** Minimised to peek, the pub panel still
+  shows its top (name, photo strip or first line) instead of an empty strip
+  (`.opacity(detent == .peek ...)` hides it today). Done: at peek you can tell which
+  pub it is; the list at peek keeps its header.
+- [ ] **U25 · Room under the peek header.** A little more padding under the list's
+  header at peek (`ResultsHeader`, `peekHeight`). H2 rewrites that header later; the
+  padding carries over.
+
+*B. Photos (one server ask, then app):*
+
+- [ ] **S26 ask · Photo sizes.** Ask pubdb for `width`/`height` on each photo (and
+  sized variants or a size param, for U18). Done: the ask is in server-asks.md.
+- [ ] **U26 · No jump when photos load (CLS).** The space for a photo is set before it
+  loads: from `width`/`height` when the server sends them, else a fixed aspect. With
+  **U12** (fill) and **U18** (slow images) as one piece of work, same `PubPhoto`.
+
+*C. Types and filters (needs the server; pulls H5 forward, all one filter panel):*
+
+- [ ] **U27 · Type filter works.** It's S18, never asked: the server ignores `kinds`.
+  Ask and build S18 in pubdb (with **U15**, search by type, which is the same ask),
+  then check the chips. Done: picking Taproom lists only taprooms.
+- [ ] **U28 · Social clubs aren't pubs.** pubdb `src/lib/types.ts` maps
+  `social_club: "pub"`. **Needs the user:** move them to `bar`, a group of their
+  own, or out of the default list. Server change, with S18.
+- [ ] **H5 pulled forward** with C, plus **U19** (latest-close filter): same panel and
+  `PubQuery`, so done once rather than twice.
+
+*U20 (times as English) moves to H3's hours area:* the server should send the sentence
+("Garden closes at 2am") as a label (S7-style) rather than the app composing it, which
+H3 would then delete. **Needs the user** to agree.
+
 7. [ ] **H11** · history editing.
 8. [ ] **H12a** · the 🎲 random handle (S14) in the handle editor. The limits half of
    H12 waits (step 14).
@@ -149,3 +194,8 @@ older lines in the archive):
   word to `docs/repo-layout.md`, with a short summary and pointer left behind;
   10,606 → 7,722 characters, every rule kept. Docs only, nothing to build.
   **Next: U12.**
+- 2026-11-28 · plan · New UX notes logged as U22–U28 with S26, grouped: A (sheet:
+  U22–U25, free of debt), B (photos: S26 ask + U26 with U12/U18), C (types/filters:
+  S18 + U27/U15, U28, H5 pulled forward, U19). U20 proposed to move under H3. Docs
+  only, nothing to build. **Waiting on the user:** where social clubs go (U28), pulling
+  H5 forward, U20 as a server label. **Next: U22** (A needs no decision).
