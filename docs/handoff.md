@@ -57,7 +57,7 @@ log line says a step was started but not committed, check `git status` first.
   11:15pm", "Kicked out at 12:30am" rather than "02:00" in a labelled cell. Builds on
   U7's `ClockLabel`; everywhere a closing time is shown and read aloud.
 
-- [ ] **U30 · The edit panel, like the web's** (asked 2026-11-28: "kinda sucks"). The
+- [x] **U30 · The edit panel, like the web's** (asked 2026-11-28: "kinda sucks"). The
   Fix panel's rows come in the same order as the web's edit panel (meta's `section` and
   `order`, as the web draws them; compare with pubdb's edit component), and the pub's
   reviews preview is hidden while the panel is open. Done: side by side with the web,
@@ -146,3 +146,12 @@ older lines in the archive):
   top (Back read "@garden_otter"); after, the profile shows and stays, Back returns to
   the Leaderboard, and Latest updates → a name opens the profile too. Package tests
   pass. **Needs a person:** the notifications page signed in. **Next: U30** (deploy).
+- 2026-11-29 · U30 · With the user's go-ahead ("do u30"): backup
+  (`pubdb-2026-11-29-0350.sqlite.gz`, 5946 pubs, 96 reviews; the old `mapfile` pruning
+  error again, harmless), the Pi pulled `5f76ddc`, 778 tests passed there, deployed.
+  Production's `/meta` now has `details` in the web's order (name, amenity, status,
+  brand, then hours, website…) and rating steps 1+ to 9+. That also puts S28 (edit a
+  review, U17) live. No iOS change in this step (the app was built in `a8612c4`).
+  **Not checked in the Simulator:** it isn't signed in, so Fix mode can't open.
+  **Needs a person, signed in:** Fix mode side by side with the web; no review quote
+  under it; edit a review (U17); refresh the fixtures with S28's fields. **Next: H12a.**
