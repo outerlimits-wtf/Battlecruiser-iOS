@@ -13,6 +13,18 @@ step before committing (from 2026-11-27); each log line says what passed and wha
 needs a person to check. If the last
 log line says a step was started but not committed, check `git status` first.
 
+> **Pick up here (temporary, 2026-11-28; delete this box in your first commit):**
+> the last session stopped before starting U22 (no code changed) so that the user could
+> fix the agent tools. AXe now works (`axe` v2.2.0 at `/opt/homebrew/bin`).
+> XcodeBuildMCP still failed to connect when last checked; don't wait on it.
+> 1. Check that `axe list-simulators` runs, and look for `mcp__XcodeBuildMCP__*` tools.
+>    Update CLAUDE.md's tools line if either has changed.
+> 2. Do **U22** with the sheet driven by AXe: record with `xcrun simctl io booted
+>    recordVideo`, swipe peek→half→full with `axe swipe`, and check frames with
+>    `ffmpeg` for a slide rather than a jump. Suspects are in U22's line below. Then
+>    carry on through A (U23–U25), B, C.
+> 3. Delete this box in U22's commit and say so in its log line.
+
 **Roadmapped, not now:**
 - **H1 (block a user) is an App Store blocker**, parked with the others: see
   [App Store blockers](parity-plan.md#app-store-blockers). The app isn't going to the App Store yet,
@@ -217,3 +229,7 @@ older lines in the archive):
   **Checked at the time:** xcode-select works; `axe` was not on the PATH or in
   Homebrew, and XcodeBuildMCP failed to connect (`claude mcp list`). Told the user.
   U22 not started (no code changed). **Next: U22.**
+- 2026-11-28 · tools · The user fixed AXe (v2.2.0, checked with `axe list-simulators`);
+  XcodeBuildMCP still fails to connect. A temporary "Pick up here" box at the top of
+  this file tells the next agent to check the tools, do U22 with AXe, and delete the
+  box. Docs only. **Next: U22.**
