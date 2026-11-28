@@ -69,23 +69,38 @@ log line says a step was started but not committed, check `git status` first.
 9. [ ] **UX build** · stop here and tell the user it's ready to send. Archiving and
    uploading need their signing, so that part is theirs.
 
-**After the UX build** (technical; the user sees little or no change):
+**After the UX build** (technical; the user sees little or no change). Asked
+2026-11-29: "go through all of them apart from sources", sources last of all.
 
-10. [ ] **H2** · the list from the server.
-11. [ ] **H3** · labels from the server, one area per step.
-12. [ ] **H4** · price graph.
+- [ ] **R1 · Release the UX build.** PR #19 (feature → `develop`) auto-merges; then a
+  PR `develop` → `main` ("Release 0.2.0, UX build"); merging it starts Deploy, which
+  waits for the user's approval on `testflight` (they approve it). Then `main` back
+  into `develop`, as #18 did. Don't push the feature branch while #19 is open.
+  Done: the run is waiting for approval and the user is told.
+
+10. [ ] **H2** · the list from the server: `headerLabel`, `scopeLabel`, `counts`,
+    `truncated`; delete `PubOrdering` and `openCount` (check S1 is live first).
+11. [ ] **H3** · labels from the server (S7), one area per step; split into H3a… when
+    started. The hours area takes **U20** with **S27** (below).
+12. [ ] **H4** · price graph from `priceHistory` (`band`, `window`, `ticks`,
+    `summaryLabel`, `change`).
 14. [ ] **H12b** · limits from meta (report note, avatar size, handle rules, page
     sizes; `Retry-After` on the photo 429).
-15. [ ] **H6** · conditional GETs.
-16. [ ] **S21** · status states from `/meta`, once deployed (see above).
-    **S22** likewise: once `garden_closes` is `kind: time`, drop `FixRow.weekHoursKey`
-    and give `time` the shared `TimeStepPicker`.
-    **S24** likewise: once `brand` is labelled "Operator" with kind `operator`, delete
-    `OperatorLabel` (PubDBModels) and `FixRow.operatorKey`, and pick `OperatorEditor`
-    by kind.
-    **16b. U1** once S23 is deployed: the When row on both price forms (Overview's
-    report and the Fix panel's `PriceEditor`), sending `observedOn`.
-17. [ ] **H13** · sources (low priority).
+15. [ ] **H6** · conditional GETs for `/pubs/{id}` and `/meta`, keyed by account.
+16. [ ] **Server asks, built in pubdb then the app** (a commit in each repo; pubdb's
+    deploys wait for the user's go-ahead, batched, with a backup first):
+    - [ ] **S21** · status states in `/meta`; the app draws the chips from them and
+      keeps `StatusStates` only as the fallback.
+    - [ ] **S22** · `garden_closes` as `kind: time`; drop `FixRow.weekHoursKey` and
+      give `time` the shared `TimeStepPicker`.
+    - [ ] **S24** · `brand` labelled "Operator" with kind `operator`; delete
+      `OperatorLabel` (PubDBModels) and `FixRow.operatorKey`, pick `OperatorEditor`
+      by kind.
+    - [ ] **S23 + U1** · when a price was paid: `observedOn` on price writes; the When
+      row on both price forms (Overview's report and `PriceEditor`).
+    - [ ] **S27 + U20** · times as English labels from the server; the app draws them
+      (with H3's hours area).
+17. [ ] **H13** · sources. **Last of all**, after everything above (2026-11-29).
 
 **Time pickers (H9, H10):** closing times are picked in **5-minute steps**. Every
 time picker in the hours editor and the night forms uses the same shared control, so
@@ -170,3 +185,7 @@ older lines in the archive):
   `testflight` environment only lets `main` deploy (run 46189144049). **Waiting on the
   user:** a release PR to `main` as for 0.2.0 (#17), or `feature/ux-feedback-1127`
   added to the environment's allowed branches. **Next: H2** once the build is out.
+- 2026-11-29 · plan · The user set PR #19 to auto-merge and asked for the TestFlight
+  release once it lands (R1), then all the technical steps but sources, sources last.
+  Logged as R1, H2, H3, H4, H12b, H6 and the server asks S21, S22, S24, S23+U1,
+  S27+U20. Docs only. **Next: R1** (waiting on #19's CI), then H2.
