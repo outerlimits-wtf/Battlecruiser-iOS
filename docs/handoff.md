@@ -93,12 +93,14 @@ log line says a step was started but not committed, check `git status` first.
       `fieldLabel`, `spanLabel`/`fromLabel`/`untilLabel`).
     - [x] **H3d** · profile and coverage: `joinedAtLabel`, `percentLabel`.
     - [ ] **H3e** · hours: `hours.sourceLabel`; with **S27 + U20** (times as English).
-12. [ ] **H4** · price graph from `priceHistory` (`band`, `window`, `ticks`,
+12. [x] **H4** · price graph from `priceHistory` (`band`, `window`, `ticks`,
     `summaryLabel`, `change`).
 14. [ ] **H12b** · limits from meta (report note, avatar size, handle rules, page
     sizes; `Retry-After` on the photo 429).
 15. [ ] **H6** · conditional GETs for `/pubs/{id}` and `/meta`, keyed by account.
-16. [ ] **Server asks, built in pubdb then the app** (a commit in each repo; pubdb's
+16. [ ] **Server asks, built in pubdb then the app** (2026-11-29: pubdb's checkout is
+    on the user's `feat/map-clusters`, so asked the user before touching it; H3e waits
+    with S27) (a commit in each repo; pubdb's
     deploys wait for the user's go-ahead, batched, with a backup first):
     - [ ] **S21** · status states in `/meta`; the app draws the chips from them and
       keeps `StatusStates` only as the fallback.
@@ -247,3 +249,11 @@ older lines in the archive):
   coverage card ("29 / 5,946 · 0.49%"); profile review rows draw `ratingLabel`.
   `joinedAtLabel` isn't drawn: the web doesn't show it either. New fixture test;
   package tests pass; app builds. Looks as before. **Next: H3e** (hours, with S27).
+- 2026-11-29 · H4 · `PriceHistory` decodes `band` (with ticks), `window` (with years),
+  `summaryLabel` and `change` (all lossy). `PriceGraph` plots in that frame: y from the
+  band with ruled £ ticks, x over the window with its years, the heading and the
+  change ("▲ £0.20", red up, green down; the arrow carries it too); VoiceOver hears
+  "4 reports since 1 Aug 2025, up £0.20, latest £7.30" (`Spoken.priceChange`). Without
+  the frame, Charts' own scale as before. **Built and checked in the Simulator:** The
+  Bedford's four reports in the £4–£8 band, 2025 and 2026 ruled. New fixture and
+  spoken tests; package tests pass. **Next: H12b** (H3e waits on S27 in pubdb).

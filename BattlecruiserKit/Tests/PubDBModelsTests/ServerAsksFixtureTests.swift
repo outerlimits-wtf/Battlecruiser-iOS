@@ -41,6 +41,16 @@ struct ServerAsksFixtureTests {
         #expect(profile.reviews.first?.ratingLabel?.hasSuffix("/10") == true)
     }
 
+    @Test func priceHistoryCarriesTheGraphsFrame() throws {
+        let history = try #require(try Fixture.decode(PubDetail.self, from: "pub-detail-the-bedford-1127").priceHistory)
+        let band = try #require(history.band)
+        #expect(band.minPence <= 400 && band.maxPence >= 800)
+        #expect(band.ticks.first?.pence == band.minPence && band.ticks.last?.pence == band.maxPence)
+        #expect(history.window?.years.isEmpty == false)
+        #expect(history.summaryLabel == "4 reports since 1 Aug 2025")
+        #expect(history.change == .init(pence: 20, label: "▲ £0.20"))
+    }
+
     @Test func newListDecodes() throws {
         let list = try Fixture.decode(PubList.self, from: "pubs-list-thu-2230-1127")
         #expect(!list.pubs.isEmpty)
