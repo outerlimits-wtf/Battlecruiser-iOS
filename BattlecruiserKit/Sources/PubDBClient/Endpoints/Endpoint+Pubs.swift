@@ -21,7 +21,7 @@ extension Endpoint {
     }
 
     static func pub(id: String, near location: Coordinate?) -> Endpoint {
-        Endpoint(path: ["pubs", id], query: QueryItems.location(location), cacheKey: pubCacheKey(id))
+        Endpoint(path: ["pubs", id], query: QueryItems.location(location), cacheKey: pubCacheKey(id), revalidates: true)
     }
 
     static func similar(to id: String, near location: Coordinate?) -> Endpoint {

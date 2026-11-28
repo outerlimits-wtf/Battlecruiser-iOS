@@ -97,7 +97,7 @@ log line says a step was started but not committed, check `git status` first.
     `summaryLabel`, `change`).
 14. [x] **H12b** · limits from meta (report note, avatar size, handle rules, page
     sizes; `Retry-After` on the photo 429).
-15. [ ] **H6** · conditional GETs for `/pubs/{id}` and `/meta`, keyed by account.
+15. [x] **H6** · conditional GETs for `/pubs/{id}` and `/meta`, keyed by account.
 16. [ ] **Server asks, built in pubdb then the app** (2026-11-29: pubdb's checkout is
     on the user's `feat/map-clusters`, so asked the user before touching it; H3e waits
     with S27) (a commit in each repo; pubdb's
@@ -267,3 +267,14 @@ older lines in the archive):
   minute ("… try tomorrow. Try again in 5 hours." for the photo limit). Not used: the
   report note (the app's report has no note) and `maxAvatarBytes` (the app sends a
   512 px JPEG, far below it). New tests; package tests pass; app builds. **Next: H6.**
+- 2026-11-29 · H6 · `/pubs/{id}` and `/meta` revalidate (S9, live: both send weak
+  ETags and answer 304, checked with curl). An `Endpoint` with `revalidates` sends
+  `If-None-Match` only when the copy saved on disk under its `cacheKey` came from the
+  same request (path and query less `at`) **and the same account** (the access token
+  is part of the key, in memory only), so signing out or in asks in full. On a 304 the
+  saved copy is the answer and its age resets; a 304 with nothing usable saved asks
+  again in full. New RevalidationTests; package tests pass; app builds. **Not
+  measured live:** the detail's body (and so its tag) changes with the clock's
+  countdowns, so a 304 there mostly comes on a quick reopen; `/meta` gets one on most
+  launches after the first. **Next:** the server asks (step 16), which wait on the
+  user: pubdb is on their `feat/map-clusters`.
