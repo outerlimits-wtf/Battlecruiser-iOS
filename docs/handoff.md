@@ -137,7 +137,7 @@ of U13–U17:**
   the sections and rows match, and no reviews show under the panel, checked in the
   Simulator.
 
-- [ ] **U20 → S27 ask · Times as English from the server** (agreed 2026-11-28). The
+- [x] **U20 → S27 ask · Times as English from the server** (agreed 2026-11-28). The
   server sends the sentence ("Garden closes at 2am", "Last orders at 11:15pm") as a
   label, S7-style, and the app draws it, rather than composing it and H3 deleting it.
   Done: the ask is in server-asks.md; the app side goes with H3's hours area.
@@ -404,3 +404,8 @@ older lines in the archive):
   Simulator isn't signed in, so Fix mode couldn't be opened. **Waiting on you:** push
   and deploy pubdb (`683f831` rating chips, `0d1c7a2` field order), then a look at Fix
   mode signed in. Not ticked until then. **Next: U20 → S27 ask.**
+- 2026-11-28 · S27 ask · Written in server-asks.md: 12-hour English in every clock
+  label (`1am`, `11:15pm`, `midnight`), whole sentences where a time stands alone
+  ("Closes at 1am", "Last orders at 11:15pm", "Garden closes at 9:30pm", with a
+  `label` added where only a value exists), machine values unchanged. Docs only.
+  **Not built in pubdb.** The app side goes with H3. **Next: H11** (history editing).

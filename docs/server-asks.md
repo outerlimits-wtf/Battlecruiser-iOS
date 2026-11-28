@@ -393,6 +393,27 @@ and Google as-is. Checked 2026-11-28: a Blogger "thumbnail" is 204 KB at 1200×6
   own URLs, so the panel doesn't load originals.
 - Older clients are unchanged: the fields are new and `thumbUrl` keeps its meaning.
 
+### S27. Times as English [U20, new]
+
+The user wants closing times to read as people say them: "Garden closes at 2am",
+"Last orders at 11:15pm", "Kicked out at 12:30am", "Closes at 1am", rather than
+"01:00" in a labelled cell. The server already writes these lines (S7), in 24-hour
+form: `open.label` "Closes 01:00", `open.closesAtLabel` "01:00", `weekTable[].doorSays`
+"12:00–24:00", and the `tonight` and `garden_closes` values. Composing English in the
+app would be undone by H3 (labels from the server), so the server should say it.
+- Every clock time in a label reads 12-hour, lower case, minutes only when not on the
+  hour, midnight as "midnight": `11pm`, `11:15pm`, `midnight`, `12:30am`, `1am`.
+  Ranges as `noon–midnight` / `11am–1am` in `doorSays`.
+- Whole sentences where a time stands alone: `open.label` "Closes at 1am" (and
+  "Opens at noon"); `tonight` lines "Last orders at 11:15pm", "Kicked out at 12:30am";
+  a `garden_closes` line "Garden closes at 9:30pm". Where a field has only a value
+  today, add a `label` beside it (the `value` stays as is, for editors).
+- `closesAtLabel` alone stays a bare time (`1am`) for tight places like a list row.
+- Machine values (`closesAt` minutes, `sessions[].open`/`close`, `opening_hours`
+  strings, `editable[].value`) don't change. `editable[].display` may use the new form.
+- VoiceOver: the app already rephrases "01:00" for speech (`Spoken`); with these
+  labels it reads them as sent.
+
 ## For the web client
 
 Changes the iOS app has made that the web should copy (not server work):
