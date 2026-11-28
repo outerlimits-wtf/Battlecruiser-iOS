@@ -19,6 +19,12 @@ extension PubDBClient {
         try await send(.review(pubID, rating: rating, body: body, near: location))
     }
 
+    /// Change your own review's score and words (S28); `nil` clears the words.
+    /// Keeps its id, date and likes. `403` for anyone else's.
+    public func editReview(_ id: Int, on pubID: String, rating: Int, body: String?, near location: Coordinate? = nil) async throws -> WriteResult {
+        try await send(.editReview(id, on: pubID, rating: rating, body: body, near: location))
+    }
+
     public func removeReview(_ id: Int, from pubID: String) async throws -> WriteResult {
         try await send(.removeReview(id, from: pubID))
     }

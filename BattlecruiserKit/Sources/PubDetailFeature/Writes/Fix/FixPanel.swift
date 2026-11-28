@@ -6,8 +6,8 @@ import PubDBModels
 /// order, each with what the pub has now. Shown in place of the tabs while
 /// fixing.
 ///
-/// Each row gets an editor by `kind`. `previous_name` is edited on the
-/// timeline (H11), so it only shows here if a server puts it outside History.
+/// Each row gets an editor by `kind`. History goes last, as the line of names
+/// with Remove and an add form (`HistoryFix`, H11).
 struct FixPanel: View {
     let layout: FixLayout
     let detail: PubDetail
@@ -25,11 +25,22 @@ struct FixPanel: View {
                 VStack(alignment: .leading, spacing: Metrics.m) {
                     SectionHeader(group.title)
                     ForEach(group.items) { item in
-                        FixRow(item: item, detail: detail, meta: meta) { writer.send(item.field.key, $0) }
+                        FixRow(item: item, detail: detail, meta: meta, loadBrands: writer.context.writer.brands) {
+                            writer.send(item.field.key, $0)
+                        }
                     }
                 }
             }
+            if let history = historyField {
+                HistoryFix(timeline: detail.timeline, field: history, writer: writer)
+            }
         }
+    }
+
+    /// The field a former name is added with: History's structured one
+    /// (`previous_name`; its sibling `previous_name_removed` has no parts).
+    private var historyField: ContributableField? {
+        meta?.contributableFields.first { $0.section == .history && $0.kind == .previousName && !$0.parts.isEmpty }
     }
 }
 
@@ -41,10 +52,14 @@ struct FixRow: View {
     /// editor is chosen by key until the server gives single times their own
     /// kind (server ask S22).
     static let weekHoursKey = "opening_hours"
+    /// **Temporary, as above:** the operator (`brand`) is `kind: text`, so its
+    /// picker is chosen by key until the server gives it a kind (server ask S24).
+    static let operatorKey = "brand"
 
     let item: FixLayout.Item
     let detail: PubDetail
     let meta: Meta?
+    let loadBrands: () async throws -> [Brand]
     let send: (String) -> Void
 
     var body: some View {
@@ -63,6 +78,8 @@ struct FixRow: View {
         let field = item.field
         let current = item.current
         switch field.kind {
+        case .text where field.key == Self.operatorKey:
+            OperatorEditor(field: field, current: current, loadBrands: loadBrands, send: send)
         case .tri:
             TriEditor(field: field, current: current, send: send)
         case .text, .url, .phone, .other:
@@ -96,12 +113,12 @@ struct CurrentValue: View {
     var body: some View {
         Group {
             if let display = current?.display {
-                Text(display).foregroundStyle(Palette.ink)
+                Text(ClockLabel.wrapped(display)).foregroundStyle(Palette.ink)
             } else {
                 Text("Not known yet").foregroundStyle(Palette.inkFaint)
             }
         }
         .font(Typography.body)
-        .accessibilityLabel("\(label): \(current?.display ?? "not known yet")")
+        .accessibilityLabel("\(label): \(ClockLabel.wrapped(current?.display) ?? "not known yet")")
     }
 }

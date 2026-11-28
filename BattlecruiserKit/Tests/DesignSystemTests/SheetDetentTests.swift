@@ -10,15 +10,16 @@ struct SheetDetentTests {
     @Test func offsetsGrowFromFullToPeek() {
         #expect(SheetDetent.full.offset(in: height) == 0)
         #expect(SheetDetent.half.offset(in: height) == 322)
-        #expect(SheetDetent.peek.offset(in: height) == 622)
+        #expect(SheetDetent.peek.offset(in: height) == height - SheetDetent.peekHeight)
     }
 
     @Test func peekShowsMoreWhenTheSheetRunsUnderTheTabBar() {
         let peek = SheetDetent.peekHeight + 83
-        #expect(SheetDetent.peek.offset(in: height, peek: peek) == 539)
+        let lowest = height - peek
+        #expect(SheetDetent.peek.offset(in: height, peek: peek) == lowest)
         #expect(SheetDetent.half.offset(in: height, peek: peek) == 322)
-        #expect(SheetDetent.snap(offset: 539, velocity: 900, height: height, peek: peek) == .peek)
-        #expect(SheetDetent.snap(offset: 520, velocity: 0, height: height, peek: peek) == .peek)
+        #expect(SheetDetent.snap(offset: lowest, velocity: 900, height: height, peek: peek) == .peek)
+        #expect(SheetDetent.snap(offset: lowest - 20, velocity: 0, height: height, peek: peek) == .peek)
     }
 
     @Test func aGentleReleaseSettlesOnTheNearest() {
@@ -34,7 +35,7 @@ struct SheetDetentTests {
     }
 
     @Test func flickingPastTheEndsStaysAtTheEnds() {
-        #expect(SheetDetent.snap(offset: 622, velocity: 900, height: height) == .peek)
+        #expect(SheetDetent.snap(offset: height - SheetDetent.peekHeight, velocity: 900, height: height) == .peek)
         #expect(SheetDetent.snap(offset: 0, velocity: -900, height: height) == .full)
     }
 

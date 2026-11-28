@@ -36,15 +36,8 @@ struct NotificationsPage: View {
         .refreshable { await model.load() }
     }
 
-    @ViewBuilder
     private func row(_ notification: AppNotification) -> some View {
-        if notification.opensProfile, let actor = notification.actor {
-            NavigationLink(value: ProfileLink(actor.username)) { NotificationRow(notification: notification) }
-                .buttonStyle(.plain)
-        } else if let pub = notification.pub {
-            Button { onOpenPub(PubLink(id: pub.id, name: pub.name)) } label: { NotificationRow(notification: notification) }
-                .buttonStyle(.plain)
-        } else {
+        NotificationLink(notification: notification, onOpenPub: onOpenPub) {
             NotificationRow(notification: notification)
         }
     }

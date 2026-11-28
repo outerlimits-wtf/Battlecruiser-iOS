@@ -15,7 +15,7 @@ public struct MenuRow: View {
 
     public var body: some View {
         HStack(spacing: Metrics.m) {
-            Text(emoji).font(.title3).accessibilityHidden(true)
+            EmojiGlyph(emoji, size: 24, relativeTo: .title3)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Typography.rowTitle).foregroundStyle(Palette.ink)
                 Text(blurb).font(Typography.secondary).foregroundStyle(Palette.inkMuted)

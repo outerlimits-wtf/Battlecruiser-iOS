@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ffprobe *)",
+      "Bash(xcrun simctl bootstatus *)",
+      "Bash(xcrun simctl list *)",
+      "Bash(plutil -lint *)",
+      "Bash(sips -g *)",
+      "Bash(axe describe-ui *)"
+    ]
+  }
+}

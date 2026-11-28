@@ -60,6 +60,23 @@ struct PubQueryTests {
         #expect(query.activeFilterCount == 14)
     }
 
+    @Test func stillOpenAtMeansTonightUnlessADayIsPicked() {
+        var query = PubQuery()
+        query.closesAfter = "01:00"
+        // Saturday 28 November 2026, 22:00 and then 00:30 Sunday in London.
+        let saturdayNight = Date(timeIntervalSince1970: 1_795_903_200)
+        let smallHours = saturdayNight.addingTimeInterval(9_000)
+        let sent = { (now: Date) in Dictionary(query.items(at: now).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { $1 }) }
+
+        #expect(sent(saturdayNight)["openOnDay"] == "5")
+        #expect(sent(smallHours)["openOnDay"] == "5")
+        query.openOnDay = 1
+        #expect(sent(saturdayNight)["openOnDay"] == "1")
+        query.closesAfter = nil
+        query.openOnDay = nil
+        #expect(sent(saturdayNight)["openOnDay"] == nil)
+    }
+
     @Test func aSearchOrEverywhereDropsTheArea() {
         var search = PubQuery()
         search.search = "  red lion "

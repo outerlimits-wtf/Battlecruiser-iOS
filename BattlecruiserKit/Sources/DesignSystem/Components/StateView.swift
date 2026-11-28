@@ -27,7 +27,7 @@ public struct StateView<Actions: View>: View {
             .accessibilityLabel("Loading")
         case .empty(let emoji, let title, let body):
             VStack(spacing: Metrics.s) {
-                Text(emoji).font(.largeTitle).accessibilityHidden(true)
+                EmojiGlyph(emoji, size: 40, relativeTo: .largeTitle)
                 Text(title).font(Typography.rowTitle).foregroundStyle(Palette.ink)
                 if let body {
                     Text(body).font(Typography.body).foregroundStyle(Palette.inkMuted)

@@ -29,10 +29,29 @@ struct FilterLabelsTests {
 
     @Test func pillsThatAreSetMoveToTheFront() {
         var query = PubQuery()
-        #expect(FilterPill.ordered(for: query).first == .openNow)
+        let afternoon = Calendar.current.date(bySettingHour: 15, minute: 0, second: 0, of: Date())!
+        #expect(Array(FilterPill.ordered(for: query, at: afternoon).prefix(2)) == [.openNow, .panel(.late)])
         query.latestClose = true
         query.minRating = 7
-        #expect(Array(FilterPill.ordered(for: query).prefix(2)) == [.panel(.rating), .latestClose])
+        #expect(Array(FilterPill.ordered(for: query, at: afternoon).prefix(2)) == [.panel(.late), .panel(.rating)])
+    }
+
+    @Test func openLateComesFirstInTheEvening() {
+        let evening = Calendar.current.date(bySettingHour: 21, minute: 30, second: 0, of: Date())!
+        let smallHours = Calendar.current.date(bySettingHour: 1, minute: 0, second: 0, of: Date())!
+        #expect(FilterPill.ordered(for: PubQuery(), at: evening).first == .panel(.late))
+        #expect(FilterPill.ordered(for: PubQuery(), at: smallHours).first == .panel(.late))
+    }
+
+    @Test func openLateSaysTheTimeAsPeopleDo() {
+        var query = PubQuery()
+        #expect(FilterLabels.late(query) == "Open late")
+        query.closesAfter = "01:00"
+        #expect(FilterLabels.late(query) == "Open till 1am")
+        #expect(FilterLabels.isActive(.late, in: query))
+        #expect(LateSteps.label(for: "00:00") == "midnight")
+        #expect(LateSteps.label(for: "23:00") == "11pm")
+        #expect(LateSteps.label(for: "00:30") == "12:30am")
     }
 
     @Test func hoursPicksTheMostSpecificSetting() {
@@ -41,7 +60,7 @@ struct FilterLabelsTests {
         query.hasHours = true
         #expect(FilterLabels.hours(query, weekdays: []) == "Has hours")
         query.closesAfter = "23:00"
-        #expect(FilterLabels.hours(query, weekdays: []) == "Open past 23:00")
+        #expect(FilterLabels.hours(query, weekdays: []) == "Has hours")
     }
 
     @Test func featuresCountsOrNamesTheOne() {
@@ -57,7 +76,27 @@ struct FilterLabelsTests {
         query.maxGuinnessPence = 600
         #expect(FilterLabels.rating(query) == "7+ ★")
         #expect(FilterLabels.guinness(query) == "Under £6.00")
+        query.maxGuinnessPence = 575
+        #expect(FilterLabels.guinness(query) == "Under £5.75")
         #expect(FilterLabels.isActive(.guinness, in: query))
         #expect(!FilterLabels.isActive(.kind, in: query))
+    }
+
+    @Test func withoutMetaTheChipsFallBackToTheBuiltInSteps() {
+        let choices = FilterOptions.choices(from: nil)
+        #expect(choices.ratingSteps.map(\.value) == Array(1...9))
+        #expect(choices.guinnessSteps.first == .init(pence: 500, label: "£5.00"))
+    }
+
+    @Test func theHeaderNamesWhatTheListIsOf() {
+        var query = PubQuery()
+        #expect(ResultsHeader.noun(for: query).many == "pubs")
+        query.amenity = "bar"
+        #expect(ResultsHeader.noun(for: query).many == "bars")
+        query.amenity = nil
+        #expect(ResultsHeader.noun(for: query).one == "place")
+        query.amenity = "pub"
+        query.kinds = ["taproom"]
+        #expect(ResultsHeader.noun(for: query).many == "places")
     }
 }

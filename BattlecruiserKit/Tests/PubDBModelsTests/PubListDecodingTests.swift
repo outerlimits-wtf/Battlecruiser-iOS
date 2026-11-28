@@ -14,6 +14,13 @@ struct PubListDecodingTests {
         #expect(list.count == list.pubs.count)
     }
 
+    @Test func whatTheServerDidNotApplyComesBackInIgnored() throws {
+        let list = try Fixture.decode(PubList.self, from: "pubs-list-ignored-1128")
+        #expect(list.ignored.map(\.param).contains("minRating"))
+        #expect(list.ignored.contains { $0.param == "kinds" && $0.value == "spaceport" })
+        #expect(try Fixture.decode(PubList.self, from: "pubs-list-thu-2230").ignored.isEmpty)
+    }
+
     @Test func thursdayEveningListCarriesOpenPubs() throws {
         // Balham's pubs all have hours now; the unknown case is covered by the
         // sparse detail fixture (British Legion).

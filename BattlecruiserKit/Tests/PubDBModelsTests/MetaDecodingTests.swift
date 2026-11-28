@@ -23,6 +23,14 @@ struct MetaDecodingTests {
         #expect(gastropub.note != nil)
     }
 
+    @Test func filterChipsComeFromMetaWhenTheServerSendsThem() throws {
+        let newer = try Fixture.decode(Meta.self, from: "meta-1127")
+        let filters = try #require(newer.filters)
+        #expect(filters.ratingSteps.first == .init(value: 6, label: "6+"))
+        #expect(filters.guinnessSteps.allSatisfy { $0.label.hasPrefix("£") && $0.pence > 0 })
+        #expect(meta.filters == nil, "The older fixture predates S8's filters")
+    }
+
     @Test func sevenWeekdaysMondayFirst() {
         #expect(meta.weekdays.map(\.day) == Array(0...6))
         #expect(meta.weekdays.first?.short == "Mon")

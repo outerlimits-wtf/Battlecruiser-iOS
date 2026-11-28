@@ -33,8 +33,10 @@ struct StatusEditor: View {
         ChipFlow {
             ForEach(states) { state in
                 let isOn = status?.key == state.key
-                Button("\(state.emoji) \(state.label)") {
+                Button {
                     if !isOn { send(state.key) }
+                } label: {
+                    Emoji.label(state.emoji, state.label)
                 }
                 .buttonStyle(ChipStyle(isSelected: isOn))
                 .accessibilityLabel("Mark as \(state.label)")

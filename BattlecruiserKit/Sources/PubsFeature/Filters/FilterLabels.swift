@@ -18,14 +18,19 @@ enum FilterLabels {
         }
     }
 
-    /// "Open Mon", "Open past 23:00", "Has hours", else "Hours".
+    /// "Open Mon", "Has hours", else "Hours".
     static func hours(_ query: PubQuery, weekdays: [Weekday]) -> String {
         if let day = query.openOnDay {
             return "Open \(weekdays.first { $0.day == day }?.short ?? "that day")"
         }
-        if let time = query.closesAfter { return "Open past \(time)" }
         if query.hasHours { return "Has hours" }
         return "Hours"
+    }
+
+    /// "Open till 1am", else "Open late".
+    static func late(_ query: PubQuery) -> String {
+        guard let time = query.closesAfter else { return "Open late" }
+        return "Open till \(LateSteps.label(for: time))"
     }
 
     static func features(_ query: PubQuery, all: [LabelledSymbol]) -> String {
@@ -40,10 +45,10 @@ enum FilterLabels {
         query.minRating.map { "\($0)+ ★" } ?? "Rating"
     }
 
-    static func guinness(_ query: PubQuery) -> String {
-        guard let pence = query.maxGuinnessPence, let label = FilterOptions.guinnessLabel(for: pence) else {
-            return "Guinness"
-        }
+    static func guinness(_ query: PubQuery, steps: [FilterChoices.GuinnessStep] = FilterOptions.fallback.guinnessSteps) -> String {
+        guard let pence = query.maxGuinnessPence else { return "Guinness" }
+        let label = steps.first { $0.pence == pence }?.label
+            ?? String(format: "£%d.%02d", pence / 100, pence % 100)
         return "Under \(label)"
     }
 
@@ -51,7 +56,8 @@ enum FilterLabels {
     static func isActive(_ panel: FilterPanel, in query: PubQuery) -> Bool {
         switch panel {
         case .kind: query.amenity != PubQuery.defaultAmenity || !query.kinds.isEmpty
-        case .hours: query.openOnDay != nil || query.closesAfter != nil || query.hasHours
+        case .late: query.closesAfter != nil || query.latestClose
+        case .hours: query.openOnDay != nil || query.hasHours
         case .features: !query.features.isEmpty
         case .rating: query.minRating != nil
         case .guinness: query.maxGuinnessPence != nil

@@ -28,6 +28,7 @@ one consistent evening:
 |---|---|---|---|
 | `pubs-list-thu-2230.json` | `GET /pubs?{area}&at={Thu 22:30}&{loc}` | 200 | Balham's pubs on a Thursday evening: open and closing soon, Guinness prices, photos, `tonight` (Earl Ferrers). Since November every one has hours, so the unknown case lives in the sparse detail. |
 | `pubs-list-fri-0130.json` | `GET /pubs?{area}&at=2026-10-16T01:30:00+01:00&{loc}` | 200 | The same area at 01:30, still Thursday's session: mostly `closed`, plus the past-midnight case |
+| `pubs-list-ignored-1128.json` | `GET /pubs?kinds=taproom,spaceport&amenity=pub&minRating=lots&limit=3` | 200 | `ignored` filled in (S8): an unknown kind, `amenity` beside `kinds`, a bad `minRating`. Fetched 2026-11-28. |
 | `pub-detail-earl-ferrers.json` | `GET /pubs/way%2F1223071579?…` | 200 | Non-null `tonight`, bell and kicked-out times in `weekTable`, a Guinness price, 12 contributions |
 | `pub-detail-the-bedford.json` | `GET /pubs/node%2F251526423?…` | 200 | A photo with attribution, 2 reviews, Guinness price history (4 points) |
 | `pub-detail-sparse-british-legion.json` | `GET /pubs/fhrs%2F925741?…` | 200 | As little as a pub can have: hours unknown, no photo, no features; venue kind `social_club`. **`hours` is an object whose fields are all `null`**, not `null` itself. (Replaced The Furzedown, which has since gained hours and a photo.) |
@@ -44,7 +45,8 @@ beside the originals with a `-1127` suffix so the old shapes keep decoding too:
 `pub-detail-earl-ferrers-1127`, `pub-detail-the-bedford-1127`,
 `pub-detail-sparse-british-legion-1127`, `pubs-list-thu-2230-1127`, `meta-1127`,
 `leaderboard-1127`, `profile-1127` (`GET /users/goatloaf`), `feed-1127` (`GET /feed`) and
-`username-random-1127` (`GET /usernames/random`). They carry the new fields: `editable`,
+`username-random-1127` (`GET /usernames/random`). `brands-1127` (`GET /brands`, no `at`; operator names with pub
+counts, most first) was added the same day for the operator picker (U3). They carry the new fields: `editable`,
 `session`, `osmFacts`, the S7 labels, `counts`/`headerLabel`, `filters`, `levels`,
 `summaryLines` and so on. `ServerAsksFixtureTests` decodes them; each Phase H step adds
 checks for the fields it models.

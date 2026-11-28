@@ -62,6 +62,15 @@ struct SessionModelTests {
         #expect(!renamed)
         #expect(model.message == "@x is taken. Try another.")
     }
+
+    @Test func theDiceOffersTheServersHandle() async {
+        let model = SessionModel(source: FakeSession([]), auth: FakeAuth(refreshes: nil))
+
+        let rolled = await model.randomHandle()
+
+        #expect(rolled == "cheap_heron")
+        #expect(!model.isWorking)
+    }
 }
 
 private final class FakeSession: SessionSource, @unchecked Sendable {
@@ -86,6 +95,9 @@ private final class FakeSession: SessionSource, @unchecked Sendable {
         return try await fetchMe()
     }
 
+    func randomUsername() async throws -> RandomHandle {
+        try JSONDecoder().decode(RandomHandle.self, from: Data(#"{"username":"cheap_heron","label":"@cheap_heron"}"#.utf8))
+    }
     func deleteAccount() async throws -> AccountDeletion { throw URLError(.unsupportedURL) }
     func uploadAvatar(_ image: MultipartForm.File) async throws -> AvatarChange { throw URLError(.unsupportedURL) }
     func removeAvatar() async throws -> AvatarChange { throw URLError(.unsupportedURL) }

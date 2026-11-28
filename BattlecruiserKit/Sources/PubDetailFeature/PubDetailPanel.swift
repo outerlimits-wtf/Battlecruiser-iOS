@@ -22,6 +22,8 @@ public struct PubDetailPanel: View {
     @State var focusReview: Int?
     /// Fix mode: the Fix panel in place of the tabs.
     @State var isFixing = false
+    /// At peek only a strip shows: the name goes there, over the photos.
+    @Environment(\.sheetIsCollapsed) private var isCollapsed
 
     public init(
         model: PubDetailModel,
@@ -59,8 +61,9 @@ public struct PubDetailPanel: View {
                             context: context,
                             isFixing: context.session.isSignedIn && model.detail != nil ? $isFixing : nil
                         )
-                        // Above the tabs, so it shows whichever tab is open.
-                        if let quote = summary.quote {
+                        // Above the tabs, so it shows whichever tab is open;
+                        // not while fixing, where it only pushes the fields down.
+                        if let quote = summary.quote, !isFixing {
                             QuoteCard(
                                 quote: quote,
                                 review: model.detail?.reviews.first { $0.id == quote.reviewId },
@@ -111,6 +114,11 @@ public struct PubDetailPanel: View {
                 withAnimation { scroller.scrollTo(ReviewsTab.anchor(id), anchor: .top) }
             }
         }
+        }
+        .overlay(alignment: .top) {
+            if isCollapsed, let name = model.summary?.name ?? model.placeholderName {
+                PeekBar(summary: model.summary, name: name)
+            }
         }
         .overlay(alignment: .topTrailing) {
             CloseButton(action: onClose).padding(.top, Metrics.s)

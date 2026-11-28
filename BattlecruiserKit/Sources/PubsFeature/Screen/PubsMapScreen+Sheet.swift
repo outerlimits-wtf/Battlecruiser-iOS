@@ -8,15 +8,17 @@ extension PubsMapScreen {
         BottomSheet(
             detent: $detent,
             resetKey: selectedID,
-            // Until the controls are measured, the sheet's own default. A clear
-            // gap under the filters, so a thumb going for the grabber at full
-            // doesn't land on a pill instead.
-            topInset: controlsHeight > 0 ? controlsHeight + Metrics.xl : nil,
+            // Until the controls are measured, the sheet's own default. Below
+            // the filters by the same gap as the filters are below the search
+            // box (`Metrics.s`, in PubsMapScreen); the grabber's own padding
+            // keeps a thumb going for it off the pills.
+            topInset: controlsHeight > 0 ? controlsHeight + Metrics.s : nil,
             overlaysGrabber: panel != nil
         ) {
             if panel == nil {
                 ResultsHeader(
                     count: pubs.pubs.count,
+                    noun: ResultsHeader.noun(for: query),
                     openCount: pubs.openCount,
                     isLoading: pubs.isLoading,
                     knowsLocation: userCoordinate != nil,
@@ -32,11 +34,18 @@ extension PubsMapScreen {
                     pubs: pubs,
                     selectedID: selectedID,
                     visitedIDs: visitedIDs,
+                    places: query.search.trimmingCharacters(in: .whitespaces).isEmpty ? [] : places.suggestions,
+                    onGoToPlace: goToPlace,
                     onGoToLondon: goToLondon,
-                    onSelect: onSelectPub,
+                    onSelect: { pub in
+                        Keyboard.dismiss()
+                        onSelectPub(pub)
+                    },
                     onSearchEverywhere: query.everywhere ? nil : { query.everywhere = true },
-                    onIncludeBars: query.amenity == "pub" ? { query.amenity = nil } : nil,
-                    onClearFilters: query.activeFilterCount > 0 ? { query = PubQuery() } : nil
+                    // Not with a type picked: kinds already cross pubs and bars.
+                    onIncludeBars: query.amenity == "pub" && query.kinds.isEmpty ? { query.amenity = nil } : nil,
+                    onClearFilters: query.activeFilterCount > 0 ? { query = PubQuery() } : nil,
+                    scrolledID: $listScrolledID
                 )
             }
         }

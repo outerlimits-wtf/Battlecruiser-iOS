@@ -94,11 +94,58 @@ struct PubDetailDecodingTests {
         let review = try JSONDecoder().decode(Review.self, from: json)
 
         #expect(review.text == nil)
+        // Fixtures from before S28 carry no edit fields.
+        #expect(review.canEdit == nil)
+        #expect(review.editedLabel == nil)
+    }
+
+    /// S28, written from the spec until a live fixture exists.
+    @Test func anEditedReviewSaysSo() throws {
+        let json = Data("""
+        { "id": 1, "rating": 7, "body": "Better now", "createdAt": "2026-09-11T20:50:07.583Z",
+          "createdAtLabel": "11 Sept 2026",
+          "attribution": { "kind": "user", "label": "@someone", "sourceKey": null },
+          "canRemove": true, "canEdit": true,
+          "editedAt": "2026-11-28T15:00:00.000Z", "editedLabel": "edited 2h ago" }
+        """.utf8)
+        let review = try JSONDecoder().decode(Review.self, from: json)
+
+        #expect(review.canEdit == true)
+        #expect(review.editedLabel == "edited 2h ago")
     }
 
     @Test func timelineStartsOnTheCurrentName() throws {
         let detail = try Fixture.decode(PubDetail.self, from: "pub-detail-the-bedford")
 
         #expect(detail.timeline.first?.isCurrent == true)
+    }
+
+    @Test func theCurrentNameCannotBeRemoved() throws {
+        let detail = try Fixture.decode(PubDetail.self, from: "pub-detail-the-bedford-1127")
+        let current = try #require(detail.timeline.first)
+
+        #expect(current.isCurrent)
+        #expect(current.removal == nil)
+    }
+
+    /// S6, from the spec's example: a drinker's stop is deleted, an OSM one hidden.
+    @Test func aStopSaysHowItComesOff() throws {
+        let json = Data("""
+        [ { "name": "The Old Larrik", "fromLabel": null, "untilLabel": "1988", "owner": "Trumans",
+            "isCurrent": false, "attribution": { "kind": "source", "label": "OpenStreetMap" },
+            "contributionId": null, "canRemove": false, "hideValue": "The Old Larrik | 1988" },
+          { "name": "The Crown", "fromLabel": "1970", "untilLabel": "1980", "owner": null,
+            "isCurrent": false, "attribution": { "kind": "user", "label": "@goatloaf" },
+            "contributionId": 88, "canRemove": true, "hideValue": null },
+          { "name": "The Swan", "fromLabel": null, "untilLabel": "1970", "owner": null,
+            "isCurrent": false, "attribution": { "kind": "user", "label": "@someone" },
+            "contributionId": 90, "canRemove": false, "hideValue": null } ]
+        """.utf8)
+        let stops = try JSONDecoder().decode([TimelineStop].self, from: json)
+
+        #expect(stops[0].removal == .hide(value: "The Old Larrik | 1988"))
+        #expect(stops[1].removal == .delete(contributionID: 88))
+        // Someone else's, and not yours to take back.
+        #expect(stops[2].removal == nil)
     }
 }

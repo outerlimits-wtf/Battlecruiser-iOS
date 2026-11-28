@@ -12,9 +12,9 @@ struct KindFilterPanel: View {
     var body: some View {
         SectionHeader("Kind of place")
         ChipFlow {
-            chip("🍺 Proper pubs", amenity: "pub")
-            chip("🍸 Bars", amenity: "bar")
-            chip("🍻 Both", amenity: nil)
+            chip("🍺", "Proper pubs", amenity: "pub")
+            chip("🍸", "Bars", amenity: "bar")
+            chip("🍻", "Both", amenity: nil)
         }
         Text("PubDB shows proper pubs by default. Bars are here when you want them; they just do not get the beer icon.")
             .font(Typography.secondary)
@@ -24,8 +24,10 @@ struct KindFilterPanel: View {
             ChipFlow {
                 ForEach(kinds) { kind in
                     let isPicked = query.kinds.contains(kind.key)
-                    Button("\(kind.symbol.emoji) \(kind.label)") {
+                    Button {
                         if isPicked { query.kinds.remove(kind.key) } else { query.kinds.insert(kind.key) }
+                    } label: {
+                        Emoji.label(kind.symbol.emoji, kind.label)
                     }
                     .buttonStyle(ChipStyle(isSelected: isPicked))
                     .accessibilityLabel(kind.label)
@@ -38,11 +40,14 @@ struct KindFilterPanel: View {
     }
 
     /// Picking a group drops any types, which would override it.
-    private func chip(_ title: String, amenity: String?) -> some View {
-        Button(title) {
+    private func chip(_ emoji: String, _ title: String, amenity: String?) -> some View {
+        Button {
             query.amenity = amenity
             query.kinds = []
+        } label: {
+            Emoji.label(emoji, title)
         }
+        .accessibilityLabel(title)
         .buttonStyle(ChipStyle(isSelected: query.kinds.isEmpty && query.amenity == amenity))
     }
 }

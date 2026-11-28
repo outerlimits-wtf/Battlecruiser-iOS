@@ -17,7 +17,7 @@ public struct SymbolGlyph: View {
 
     public var body: some View {
         Group {
-            if let bundled = UIImage(named: symbol.key) {
+            if let bundled = BrandImage.artwork(forSymbol: symbol.key) ?? UIImage(named: symbol.key) {
                 Image(uiImage: bundled).resizable().scaledToFit()
             } else if let url = symbol.url.flatMap(URL.init(string:)) {
                 AsyncImage(url: url) { phase in
@@ -36,8 +36,7 @@ public struct SymbolGlyph: View {
     }
 
     private var emoji: some View {
-        Text(symbol.emoji)
-            .font(.system(size: size * 0.85))
+        EmojiGlyph(symbol.emoji, size: size)
             .minimumScaleFactor(0.5)
     }
 }

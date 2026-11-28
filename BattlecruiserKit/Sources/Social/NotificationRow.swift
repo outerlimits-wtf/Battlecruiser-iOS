@@ -2,9 +2,14 @@ import SwiftUI
 import DesignSystem
 import PubDBModels
 
-/// Who, the server's sentence, when; a dot while unread.
+/// Who, the server's sentence, when; a dot while unread. Folded in the
+/// Social tab's preview, it says how many more there are.
 struct NotificationRow: View {
     let notification: AppNotification
+    var others = 0
+    var isUnread: Bool? = nil
+
+    private var unread: Bool { isUnread ?? !notification.read }
 
     var body: some View {
         HStack(alignment: .top, spacing: Metrics.m) {
@@ -14,16 +19,18 @@ struct NotificationRow: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(notification.text).font(Typography.body).foregroundStyle(Palette.ink)
-                Text(notification.agoLabel).font(Typography.secondary).foregroundStyle(Palette.inkFaint)
+                Text(others > 0 ? "\(notification.agoLabel) · and \(others) more" : notification.agoLabel)
+                    .font(Typography.secondary)
+                    .foregroundStyle(Palette.inkFaint)
             }
             Spacer()
-            if !notification.read {
+            if unread {
                 Circle().fill(Palette.beer).frame(width: 8, height: 8).accessibilityLabel("Unread")
             }
         }
         .padding(.horizontal, Metrics.l)
         .padding(.vertical, Metrics.m)
-        .background(notification.read ? .clear : Palette.beerSoft.opacity(0.5))
+        .background(unread ? Palette.beerSoft.opacity(0.5) : .clear)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

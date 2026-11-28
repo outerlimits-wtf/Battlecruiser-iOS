@@ -120,6 +120,7 @@ let package = Package(
             dependencies: ["AppEnvironment", "DesignSystem", "PubDBClient", "PubDBModels"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
+        .testTarget(name: "SocialTests", dependencies: ["Social", "PubDBModels"]),
 
         /// Someone's page: stats, coverage, reviews, pubs, follow.
         .target(

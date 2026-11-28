@@ -21,12 +21,12 @@ struct SpokenTests {
         #expect(spoken == "Monday: hours unknown, last orders not reported, out not reported")
     }
 
-    @Test func pastMidnightTimesAreReadAsSent() {
+    @Test func pastMidnightTimesAreReadAsClockTimes() {
         let row = weekRow(day: "Friday", tonight: false, door: "12:00–01:00", bell: nil, out: "24:40")
 
         let spoken = Spoken.weekRow(row)
 
-        #expect(spoken == "Friday: open 12:00 to 01:00, last orders not reported, out 24:40")
+        #expect(spoken == "Friday: open 12:00 to 01:00, last orders not reported, out 00:40")
     }
 
     @Test func theCountdownIsInWords() {

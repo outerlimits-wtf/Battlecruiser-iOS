@@ -12,6 +12,21 @@ extension Endpoint {
         let body: String?
     }
 
+    /// Both keys always go, `body` as `null` to clear the words: a missing key
+    /// would leave them as they were.
+    private struct ReviewChangeBody: Encodable, Sendable {
+        let rating: Int
+        let body: String?
+
+        func encode(to encoder: any Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(rating, forKey: .rating)
+            try container.encode(body, forKey: .body)
+        }
+
+        private enum CodingKeys: String, CodingKey { case rating, body }
+    }
+
     private struct ReportBody: Encodable, Sendable {
         let type: String
         let id: String
@@ -34,6 +49,13 @@ extension Endpoint {
     static func review(_ pubID: String, rating: Int, body: String?, near location: Coordinate? = nil) -> Endpoint {
         Endpoint(method: .post, path: ["pubs", pubID, "reviews"], query: QueryItems.location(location),
                  body: .json(ReviewBody(rating: rating, body: body)))
+    }
+
+    /// S28: your own review, reworded or rescored. `at` and the location, as
+    /// for a new one, because the `200` carries the pub too.
+    static func editReview(_ id: Int, on pubID: String, rating: Int, body: String?, near location: Coordinate? = nil) -> Endpoint {
+        Endpoint(method: .patch, path: ["pubs", pubID, "reviews", String(id)], query: QueryItems.location(location),
+                 body: .json(ReviewChangeBody(rating: rating, body: body)))
     }
 
     static func removeReview(_ id: Int, from pubID: String) -> Endpoint {

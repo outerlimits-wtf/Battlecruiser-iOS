@@ -2,6 +2,7 @@ import SwiftUI
 import DesignSystem
 import PubDBClient
 import PubDBModels
+import PubsMap
 
 /// The pubs in the map's area, as the web's results list: cards, with
 /// skeletons, an error or an empty state in their place when there are none.
@@ -9,6 +10,9 @@ struct ResultsList: View {
     let pubs: PubsModel
     let selectedID: String?
     let visitedIDs: Set<String>
+    /// Places matching the search (U14), shown above the pubs.
+    let places: [PlaceSearch.Suggestion]
+    let onGoToPlace: (PlaceSearch.Suggestion) -> Void
     let onGoToLondon: () -> Void
     let onSelect: (PubSummary) -> Void
     /// Nil when already searching everywhere.
@@ -17,6 +21,9 @@ struct ResultsList: View {
     let onIncludeBars: (() -> Void)?
     /// Nil when no filters are set.
     let onClearFilters: (() -> Void)?
+    /// The pub at the top of the list. Kept by the screen, so opening a pub
+    /// and coming back finds the list where it was.
+    @Binding var scrolledID: String?
 
     var body: some View {
         ScrollView {
@@ -24,6 +31,15 @@ struct ResultsList: View {
                 if let notice = pubs.notice, !pubs.pubs.isEmpty {
                     NoticeBanner(notice: notice, onGoToLondon: onGoToLondon, onRetry: pubs.refresh)
                         .padding(Metrics.m)
+                }
+                if !places.isEmpty {
+                    PlaceRows(suggestions: places, onGo: onGoToPlace)
+                        .padding(.bottom, Metrics.s)
+                }
+                if !pubs.ignoredFilters.isEmpty {
+                    IgnoredFiltersNote(params: pubs.ignoredFilters)
+                        .padding(.horizontal, Metrics.l)
+                        .padding(.bottom, Metrics.s)
                 }
                 if pubs.pubs.isEmpty {
                     placeholder
@@ -42,8 +58,10 @@ struct ResultsList: View {
                     )
                 }
             }
+            .scrollTargetLayout()
             .padding(.bottom, 120)
         }
+        .scrollPosition(id: $scrolledID, anchor: .top)
         // A pull down at the top moves the sheet, so no pull to refresh: the
         // list refreshes itself as it goes stale.
         .sheetScrollable()
@@ -78,5 +96,23 @@ struct ResultsList: View {
                 }
             }
         }
+    }
+}
+
+/// Said when the server skipped a filter, so a list longer than asked for
+/// isn't a mystery. Names the parameters as sent; it only happens against a
+/// server older or newer than this build.
+struct IgnoredFiltersNote: View {
+    let params: [String]
+
+    var body: some View {
+        Label {
+            Text("Some filters weren't applied (\(params.joined(separator: ", "))), so there may be more here than you asked for.")
+        } icon: {
+            Image(systemName: "exclamationmark.circle")
+        }
+        .font(Typography.secondary)
+        .foregroundStyle(Palette.inkMuted)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

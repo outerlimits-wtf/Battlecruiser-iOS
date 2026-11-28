@@ -5,9 +5,11 @@ import PubDBModels
 /// The web's photo strip at the top of the panel: a sideways carousel, each
 /// photo full height with its credit, or the placeholder when there are none.
 ///
-/// A photo is as wide as its height makes it, so nothing is stretched or has
-/// its top and bottom cut off. A tall one still takes a third of the strip,
-/// on the backdrop; a panorama stops at the strip's width, losing its sides.
+/// Each photo's space is set before it loads, so nothing jumps when it
+/// arrives: as wide as its shape makes it at the strip's height (from the
+/// server's `width`/`height`, else 4:3), between a third of the strip and all
+/// of it. The photo fills that space, cropped rather than stretched or left
+/// with backdrop around it.
 struct GalleryStrip: View {
     let photos: [Photo]
     let name: String
@@ -18,6 +20,14 @@ struct GalleryStrip: View {
     var onReport: ((Photo) -> Void)? = nil
 
     static let height: CGFloat = 192
+    /// The shape assumed for a photo whose size the server doesn't send.
+    static let fallbackAspect: Double = 4.0 / 3.0
+
+    /// How wide a photo's space is in a strip `stripWidth` wide.
+    static func slotWidth(aspect: Double?, stripWidth: CGFloat) -> CGFloat {
+        let natural = height * CGFloat(aspect ?? fallbackAspect)
+        return min(max(natural, stripWidth / 3), stripWidth)
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -28,9 +38,8 @@ struct GalleryStrip: View {
                             .frame(width: proxy.size.width * (onAdd == nil ? 1 : 0.7), height: Self.height)
                     } else {
                         ForEach(Array(photos.enumerated()), id: \.offset) { _, photo in
-                            PubPhoto(photo, name: name, emoji: emoji, size: .natural)
-                                .frame(height: Self.height)
-                                .frame(minWidth: proxy.size.width / 3, maxWidth: proxy.size.width)
+                            PubPhoto(photo, name: name, emoji: emoji)
+                                .frame(width: Self.slotWidth(aspect: photo.aspectRatio, stripWidth: proxy.size.width), height: Self.height)
                                 .clipped()
                                 .overlay(alignment: .bottomLeading) {
                                     PhotoCredit(photo, onPhoto: true).padding(Metrics.s)

@@ -93,13 +93,13 @@ public struct BottomSheet<Header: View, Content: View>: View {
                 if overlaysGrabber {
                     ZStack(alignment: .top) {
                         sheetContent(layout)
-                        grabber(onPhoto: true)
-                            .gesture(dragGesture(layout))
+                        // Collapsed, the content shows a plain strip, not its photo.
+                        grabber(onPhoto: !isCollapsed, layout)
                     }
                 } else {
                     VStack(spacing: 0) {
                         VStack(spacing: 0) {
-                            grabber(onPhoto: false)
+                            grabber(onPhoto: false, layout)
                             header
                         }
                         .contentShape(Rectangle())
@@ -128,6 +128,9 @@ public struct BottomSheet<Header: View, Content: View>: View {
         .ignoresSafeArea(.container, edges: .bottom)
     }
 
+    /// At peek with no finger on it: only the top strip shows.
+    private var isCollapsed: Bool { detent == .peek && drag == 0 }
+
     /// Scrolls only at full; below it, dragging the content moves the sheet.
     private func sheetContent(_ layout: SheetLayout) -> some View {
         content
@@ -135,7 +138,10 @@ public struct BottomSheet<Header: View, Content: View>: View {
             // content too; give it back so the last row scrolls clear of the bar.
             .safeAreaPadding(.bottom, layout.bottomInset)
             .frame(maxHeight: .infinity, alignment: .top)
-            .opacity(detent == .peek && drag == 0 ? 0 : 1)
+            // At peek the list hides behind its header. Content that draws its
+            // own top (a pub's panel) stays, and is told it is collapsed.
+            .opacity(isCollapsed && !overlaysGrabber ? 0 : 1)
+            .environment(\.sheetIsCollapsed, isCollapsed)
             // Also while a pull has hold of the sheet: the scroll view would
             // otherwise bounce the content down inside the sheet as it moves.
             // Switching it off mid-pull settles the content back at its top.
@@ -143,25 +149,32 @@ public struct BottomSheet<Header: View, Content: View>: View {
             // The keyboard covers the sheet's lower rows; scrolling puts it away.
             .scrollDismissesKeyboard(.immediately)
             .environment(scroll)
-            .gesture(dragGesture(layout), including: detent == .full ? .subviews : .all)
+            // High priority below full: the sheet's drag is decided before the
+            // rows' buttons, so a swipe moves the sheet and never opens the
+            // row under the finger; a still tap fails the drag and reaches
+            // the button as before.
+            .highPriorityGesture(dragGesture(layout), including: detent == .full ? .subviews : .all)
             .simultaneousGesture(pullGesture(layout), including: detent == .full ? .all : .subviews)
     }
 
-    private func grabber(onPhoto: Bool) -> some View {
-        Button {
-            move(to: detent.next)
-        } label: {
-            Capsule()
-                .fill(onPhoto ? Color.white.opacity(0.9) : Palette.ink.opacity(0.25))
-                .shadow(color: .black.opacity(onPhoto ? 0.35 : 0), radius: 2)
-                .frame(width: 44, height: 6)
-                // Tall and wide, so it is easy to catch at full, just under
-                // the filters.
-                .frame(width: 160, height: 36)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(detent.grabberLabel)
+    /// Not a `Button`: a button holds on to a touch until the finger lifts,
+    /// so a drag that started on the grabber only reached the sheet on
+    /// letting go and the sheet jumped rather than followed. Here the drag
+    /// comes first and the tap only counts if the finger never moved.
+    private func grabber(onPhoto: Bool, _ layout: SheetLayout) -> some View {
+        Capsule()
+            .fill(onPhoto ? Color.white.opacity(0.9) : Palette.ink.opacity(0.25))
+            .shadow(color: .black.opacity(onPhoto ? 0.35 : 0), radius: 2)
+            .frame(width: 44, height: 6)
+            // Tall and wide, so it is easy to catch at full, just under
+            // the filters.
+            .frame(width: 160, height: 36)
+            .contentShape(Rectangle())
+            .gesture(dragGesture(layout).exclusively(before: TapGesture().onEnded { move(to: detent.next) }))
+            .accessibilityElement()
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(detent.grabberLabel)
+            .accessibilityAction { move(to: detent.next) }
     }
 
     /// Measured on the screen, not in the sheet: the sheet moves under the

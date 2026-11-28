@@ -19,7 +19,8 @@ public struct PubQuery: Hashable, Sendable {
     public var openOnDay: Int?
     /// "HH:MM": open by this time.
     public var opensBefore: String?
-    /// "HH:MM": still open at this time.
+    /// "HH:MM": still open at this time. Tonight, unless `openOnDay` is set
+    /// (the server alone would take any day of the week).
     public var closesAfter: String?
     /// Feature keys, all of which must be "yes".
     public var features: Set<String> = []
@@ -58,8 +59,18 @@ public struct PubQuery: Hashable, Sendable {
         return count
     }
 
+    /// The night `now` belongs to in London, 0 = Monday. The small hours (before
+    /// 6am, as the server counts them) belong to the night before.
+    static func sessionDay(at now: Date) -> Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/London") ?? .current
+        let parts = calendar.dateComponents([.weekday, .hour], from: now)
+        let day = ((parts.weekday ?? 2) + 5) % 7
+        return (parts.hour ?? 12) < 6 ? (day + 6) % 7 : day
+    }
+
     /// The filter parameters, without area, location or limit.
-    var items: [URLQueryItem] {
+    func items(at now: Date = Date()) -> [URLQueryItem] {
         var items: [URLQueryItem] = []
         func add(_ name: String, _ value: String?) {
             if let value { items.append(URLQueryItem(name: name, value: value)) }
@@ -68,7 +79,7 @@ public struct PubQuery: Hashable, Sendable {
         add("amenity", kinds.isEmpty ? amenity : nil)
         add("kinds", kinds.isEmpty ? nil : kinds.sorted().joined(separator: ","))
         add("openNow", openNow ? "1" : nil)
-        add("openOnDay", openOnDay.map(String.init))
+        add("openOnDay", (openOnDay ?? (closesAfter == nil ? nil : Self.sessionDay(at: now))).map(String.init))
         add("opensBefore", opensBefore)
         add("closesAfter", closesAfter)
         add("features", features.isEmpty ? nil : features.sorted().joined(separator: ","))
