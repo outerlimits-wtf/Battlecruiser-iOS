@@ -150,7 +150,16 @@ of U13–U17:**
   label, S7-style, and the app draws it, rather than composing it and H3 deleting it.
   Done: the ask is in server-asks.md; the app side goes with H3's hours area.
 
-7. [ ] **H11** · history editing.
+7. [ ] **H11** · history editing, in three commits (split 2026-11-28):
+   - [x] **H11a** · `TimelineStop` decodes S6's `contributionId`, `canRemove`,
+     `hideValue`, and says how a stop comes off (`removal`). Done: tests.
+   - [ ] **H11b** · Fix mode gets a History section, like the web's: the line of names,
+     Remove on a stop that has a `removal` (delete, or post `previous_name_removed`
+     with `hideValue`), and an add form from meta's `previous_name` parts (name,
+     year, owner). Done: adding and removing a name work in the Simulator signed in
+     (or by a person, if the Simulator isn't signed in).
+   - [ ] **H11c** · Edit on a stop you may remove: the form filled in; Save posts the
+     new `previous_name` and then deletes the old one, as the web's `editStop`.
 8. [ ] **H12a** · the 🎲 random handle (S14) in the handle editor. The limits half of
    H12 waits (step 14).
 9. [ ] **UX build** · stop here and tell the user it's ready to send. Archiving and
@@ -491,3 +500,8 @@ older lines in the archive):
   signed-in session. **Needs a person:** after the deploy, edit a review signed in, and
   refresh the fixtures to carry the new fields. (U30 was already built, in `a8612c4`
   and pubdb `0d1c7a2`, and waits on the deploy.) **Next: H11** (history editing).
+- 2026-11-28 · H11a · `TimelineStop` gains `contributionId`, `canRemove` and `hideValue`
+  (S6, live on production: the 1127 fixtures carry them) and `removal`: `.delete` for
+  your own drinker's stop, `.hide(value:)` for an OSM one, nil for the current name or
+  someone else's. New decoding tests; PubDBModels tests pass. Nothing drawn yet.
+  **Next: H11b.**
