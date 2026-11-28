@@ -150,7 +150,7 @@ of U13–U17:**
   label, S7-style, and the app draws it, rather than composing it and H3 deleting it.
   Done: the ask is in server-asks.md; the app side goes with H3's hours area.
 
-7. [ ] **H11** · history editing, in three commits (split 2026-11-28):
+7. [x] **H11** · history editing, in three commits (split 2026-11-28):
    - [x] **H11a** · `TimelineStop` decodes S6's `contributionId`, `canRemove`,
      `hideValue`, and says how a stop comes off (`removal`). Done: tests.
    - [x] **H11b** · Fix mode gets a History section, like the web's: the line of names,
@@ -158,7 +158,7 @@ of U13–U17:**
      with `hideValue`), and an add form from meta's `previous_name` parts (name,
      year, owner). Done: adding and removing a name work in the Simulator signed in
      (or by a person, if the Simulator isn't signed in).
-   - [ ] **H11c** · Edit on a stop you may remove: the form filled in; Save posts the
+   - [x] **H11c** · Edit on a stop you may remove: the form filled in; Save posts the
      new `previous_name` and then deletes the old one, as the web's `editStop`.
 8. [ ] **H12a** · the 🎲 random handle (S14) in the handle editor. The limits half of
    H12 waits (step 14).
@@ -514,3 +514,10 @@ older lines in the archive):
   **Not checked in the Simulator:** it isn't signed in, so Fix mode can't be opened.
   **Needs a person:** add, then remove, a former name signed in; hide an OSM stop.
   **Next: H11c** (edit a stop).
+- 2026-11-28 · H11c · A former name you added (`removal` is `.delete`) has Edit beside
+  Remove: the add form opens in its place, filled in (`HistoryEdit.values`: name, the
+  year from the end of the span, owner), with Save and Cancel. Save sends nothing when
+  unchanged; otherwise it posts the new `previous_name`, then deletes the old row, as
+  the web's `editStop`. New HistoryEditTests; package tests pass; app builds. **Not
+  checked in the Simulator** (not signed in). **Needs a person:** edit a former name
+  signed in. H11 is done. **Next: H12a** (the 🎲 random handle).
