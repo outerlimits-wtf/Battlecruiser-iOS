@@ -394,3 +394,13 @@ older lines in the archive):
   (production applies what the app sends); tests cover it. Package tests pass.
   **Needs a person:** the note's wording. H5 and C are done. **Waiting on you:** pubdb
   `683f831` (rating chips 1+ to 9+) to push and deploy. **Next: U30** (edit panel).
+- 2026-11-28 · U30 · **Built, waiting on a deploy.** The web's Fix mode leads with Name,
+  Type, Still there? and Owner (`FixControls`), then the tab's details; iOS draws
+  `/meta`'s order, which put Type and Still there? last under "Listing". Fixed at the
+  source, pubdb `0d1c7a2`: `amenity` and `status` move to `details`, ordered name,
+  amenity, status, brand, then the rest (spec updated; new test; 775 server tests pass).
+  The iOS app needs no change for the order. App: the review quote is hidden while
+  fixing (`PubDetailPanel`). **Built; package tests pass.** **Not checked:** the
+  Simulator isn't signed in, so Fix mode couldn't be opened. **Waiting on you:** push
+  and deploy pubdb (`683f831` rating chips, `0d1c7a2` field order), then a look at Fix
+  mode signed in. Not ticked until then. **Next: U20 → S27 ask.**

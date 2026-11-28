@@ -61,8 +61,9 @@ public struct PubDetailPanel: View {
                             context: context,
                             isFixing: context.session.isSignedIn && model.detail != nil ? $isFixing : nil
                         )
-                        // Above the tabs, so it shows whichever tab is open.
-                        if let quote = summary.quote {
+                        // Above the tabs, so it shows whichever tab is open;
+                        // not while fixing, where it only pushes the fields down.
+                        if let quote = summary.quote, !isFixing {
                             QuoteCard(
                                 quote: quote,
                                 review: model.detail?.reviews.first { $0.id == quote.reviewId },
