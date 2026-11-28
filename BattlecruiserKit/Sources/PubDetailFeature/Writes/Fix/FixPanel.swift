@@ -6,8 +6,8 @@ import PubDBModels
 /// order, each with what the pub has now. Shown in place of the tabs while
 /// fixing.
 ///
-/// Each row gets an editor by `kind`. `previous_name` is edited on the
-/// timeline (H11), so it only shows here if a server puts it outside History.
+/// Each row gets an editor by `kind`. History goes last, as the line of names
+/// with Remove and an add form (`HistoryFix`, H11).
 struct FixPanel: View {
     let layout: FixLayout
     let detail: PubDetail
@@ -31,7 +31,16 @@ struct FixPanel: View {
                     }
                 }
             }
+            if let history = historyField {
+                HistoryFix(timeline: detail.timeline, field: history, writer: writer)
+            }
         }
+    }
+
+    /// The field a former name is added with: History's structured one
+    /// (`previous_name`; its sibling `previous_name_removed` has no parts).
+    private var historyField: ContributableField? {
+        meta?.contributableFields.first { $0.section == .history && $0.kind == .previousName && !$0.parts.isEmpty }
     }
 }
 

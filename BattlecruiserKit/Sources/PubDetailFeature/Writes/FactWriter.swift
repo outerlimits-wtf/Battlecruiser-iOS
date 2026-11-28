@@ -11,12 +11,28 @@ struct FactWriter {
     let onError: (String) -> Void
 
     func send(_ field: String, _ value: String) {
-        Task {
-            do {
-                onChanged(try await context.writer.addFact(to: pubID, field: field, value: value, near: context.location))
-            } catch {
-                if let message = PubDBError.wrapping(error)?.userMessage { onError(message) }
-            }
+        Task { await submit(field, value) }
+    }
+
+    /// As `send`, saying whether it went, so a form knows to clear itself.
+    @discardableResult
+    func submit(_ field: String, _ value: String) async -> Bool {
+        await report { try await context.writer.addFact(to: pubID, field: field, value: value, near: context.location) }
+    }
+
+    /// Takes back one of your contributions.
+    @discardableResult
+    func remove(_ contributionID: Int) async -> Bool {
+        await report { try await context.writer.deleteFact(contributionID, from: pubID) }
+    }
+
+    private func report(_ write: () async throws -> WriteResult) async -> Bool {
+        do {
+            onChanged(try await write())
+            return true
+        } catch {
+            if let message = PubDBError.wrapping(error)?.userMessage { onError(message) }
+            return false
         }
     }
 }

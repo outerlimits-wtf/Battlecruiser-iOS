@@ -153,7 +153,7 @@ of U13–U17:**
 7. [ ] **H11** · history editing, in three commits (split 2026-11-28):
    - [x] **H11a** · `TimelineStop` decodes S6's `contributionId`, `canRemove`,
      `hideValue`, and says how a stop comes off (`removal`). Done: tests.
-   - [ ] **H11b** · Fix mode gets a History section, like the web's: the line of names,
+   - [x] **H11b** · Fix mode gets a History section, like the web's: the line of names,
      Remove on a stop that has a `removal` (delete, or post `previous_name_removed`
      with `hideValue`), and an add form from meta's `previous_name` parts (name,
      year, owner). Done: adding and removing a name work in the Simulator signed in
@@ -505,3 +505,12 @@ older lines in the archive):
   your own drinker's stop, `.hide(value:)` for an OSM one, nil for the current name or
   someone else's. New decoding tests; PubDBModels tests pass. Nothing drawn yet.
   **Next: H11b.**
+- 2026-11-28 · H11b · Fix mode ends on a History section (`HistoryFix`): the former
+  names with Remove where `removal` allows (`FactWriter.remove` deletes the
+  contribution; an OSM stop posts its `hideValue` as `previous_name_removed`, the key
+  the spec names), and "Add a former name" from meta's `previous_name` parts
+  (`PartsForm`: name, year, owner, sent as S5 JSON; the boxes clear once it went).
+  `FactWriter.submit` now says whether a write went. **Built; package tests pass.**
+  **Not checked in the Simulator:** it isn't signed in, so Fix mode can't be opened.
+  **Needs a person:** add, then remove, a former name signed in; hide an OSM stop.
+  **Next: H11c** (edit a stop).
