@@ -67,6 +67,13 @@ public final class SessionModel {
         await work { self.me = try await self.source.rename(to: username) }
     }
 
+    /// A free handle to offer (S14), or nil with the reason in `message`.
+    public func randomHandle() async -> String? {
+        var rolled: String?
+        await work { rolled = try await self.source.randomUsername().username }
+        return rolled
+    }
+
     /// Delete the account, then sign out; true when it went.
     @discardableResult
     public func deleteAccount() async -> Bool {

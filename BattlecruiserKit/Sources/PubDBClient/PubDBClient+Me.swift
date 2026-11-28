@@ -14,6 +14,11 @@ extension PubDBClient {
         try await send(.rename(to: username))
     }
 
+    /// A free, pub-shaped handle for the 🎲 button (S14). No account needed.
+    public func randomUsername() async throws -> RandomHandle {
+        try await send(.randomUsername)
+    }
+
     /// Delete the account for good. Confirm with the person first.
     public func deleteAccount() async throws -> AccountDeletion {
         try await send(.deleteAccount)

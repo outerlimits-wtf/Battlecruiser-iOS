@@ -64,7 +64,7 @@ log line says a step was started but not committed, check `git status` first.
   the sections and rows match, and no reviews show under the panel, checked in the
   Simulator.
 
-8. [ ] **H12a** · the 🎲 random handle (S14) in the handle editor. The limits half of
+8. [x] **H12a** · the 🎲 random handle (S14) in the handle editor. The limits half of
    H12 waits (step 14).
 9. [ ] **UX build** · stop here and tell the user it's ready to send. Archiving and
    uploading need their signing, so that part is theirs.
@@ -155,3 +155,12 @@ older lines in the archive):
   **Not checked in the Simulator:** it isn't signed in, so Fix mode can't open.
   **Needs a person, signed in:** Fix mode side by side with the web; no review quote
   under it; edit a review (U17); refresh the fixtures with S28's fields. **Next: H12a.**
+- 2026-11-29 · H12a · A 🎲 beside the handle field (`HandleEditor`) fills in a free,
+  pub-shaped handle from `GET /usernames/random` (S14: `RandomHandle`,
+  `Endpoint.randomUsername`, never cached; `SessionSource.randomUsername`,
+  `SessionModel.randomHandle`, its failure in `message`). Save still sends it through
+  `PATCH /me`, so a handle taken meanwhile shows the server's 409 reason. VoiceOver:
+  "Random handle" with a hint. New endpoint and session tests; package tests pass; app
+  builds. Production answers `{"username":"cheap_heron",…}`. **Not checked in the
+  Simulator:** the editor needs a signed-in session. **Needs a person:** roll and save
+  a handle signed in. **Next: UX build** (stop and tell the user).

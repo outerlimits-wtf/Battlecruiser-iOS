@@ -12,6 +12,9 @@ extension Endpoint {
         Endpoint(method: .patch, path: ["me"], body: .json(UsernameBody(username: username)), sendsClock: false)
     }
 
+    /// A fresh roll every time: sent `no-store`, and never cached here.
+    static let randomUsername = Endpoint(path: ["usernames", "random"], sendsClock: false)
+
     static let deleteAccount = Endpoint(method: .delete, path: ["me"], sendsClock: false)
 
     static func uploadAvatar(_ image: MultipartForm.File) -> Endpoint {

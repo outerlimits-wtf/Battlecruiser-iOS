@@ -5,6 +5,14 @@ import Testing
 struct PeopleEndpointTests {
     private let base = URL(string: "https://pubdb.test/api/v1")!
 
+    @Test func theDiceIsAPlainUncachedGet() throws {
+        let endpoint = Endpoint.randomUsername
+        let request = try #require(endpoint.request(baseURL: base, now: .now))
+        #expect(request.httpMethod == "GET")
+        #expect(request.url?.absoluteString == "https://pubdb.test/api/v1/usernames/random")
+        #expect(endpoint.cacheKey == nil)
+    }
+
     @Test func listsAndMarksUseTheServersPaths() throws {
         let watch = try #require(Endpoint.mark("node/1", on: .watchlist, true).request(baseURL: base, now: .now))
         let unvisit = try #require(Endpoint.mark("node/1", on: .visited, false).request(baseURL: base, now: .now))
