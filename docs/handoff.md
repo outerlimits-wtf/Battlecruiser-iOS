@@ -105,6 +105,12 @@ of U13–U17:**
   header at peek (`ResultsHeader`, `peekHeight`). H2 rewrites that header later; the
   padding carries over.
 
+- [ ] **U29 · The pub at peek is a mini listing** (asked 2026-11-28 after U24: the
+  name-only bar is "ugly and bare"). At peek the pub shows a small thumbnail and a
+  compact version of its list row: name, type, price, review score and one or two other
+  facts, so a glance gives context. Done: the pub at peek reads like a small list row,
+  checked in the Simulator.
+
 *B. Photos (one server ask, then app):*
 
 - [ ] **S26 ask · Photo sizes.** Ask pubdb for `width`/`height` on each photo (and
@@ -264,3 +270,7 @@ older lines in the archive):
   under both. **Package tests pass.** **Needs a person:** whether 96 feels right on a
   device. SheetDetentTests now test against `peekHeight` rather than a hard-coded
   78. A (the sheet) is done. **Next: S26 ask.**
+
+- 2026-11-28 · plan · The user liked U24's idea but not its look, so U29 is added (the
+  pub at peek as a mini listing with a thumbnail, type, price and score), ahead of B.
+  Docs only. **Next: U29.**
