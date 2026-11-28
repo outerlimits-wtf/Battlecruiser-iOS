@@ -101,7 +101,7 @@ of U13–U17:**
   shows its top (name, photo strip or first line) instead of an empty strip
   (`.opacity(detent == .peek ...)` hides it today). Done: at peek you can tell which
   pub it is; the list at peek keeps its header.
-- [ ] **U25 · Room under the peek header.** A little more padding under the list's
+- [x] **U25 · Room under the peek header.** A little more padding under the list's
   header at peek (`ResultsHeader`, `peekHeight`). H2 rewrites that header later; the
   padding carries over.
 
@@ -256,3 +256,11 @@ older lines in the archive):
   screenshots of the panel at peek (the name shows), at half (unchanged, photo and
   name) and of the list at peek (unchanged). **Package tests pass.** **Needs a
   person:** the look, and VoiceOver on the bar at peek. **Next: U25.**
+- 2026-11-28 · U25 · `SheetDetent.peekHeight` 78 → 96: the grabber (36) plus the list's
+  two-line header (about 46) needed 82, so the header sat on the tab bar. The map's
+  controls and credit follow it (they pad by `peekHeight`). The pub's `PeekBar` now
+  sits on the list header's line (top-aligned under the grabber). **Built and
+  checked in the Simulator:** screenshots of the list and a pub at peek, with room
+  under both. **Package tests pass.** **Needs a person:** whether 96 feels right on a
+  device. SheetDetentTests now test against `peekHeight` rather than a hard-coded
+  78. A (the sheet) is done. **Next: S26 ask.**

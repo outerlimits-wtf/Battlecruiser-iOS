@@ -13,11 +13,12 @@ struct PeekBar: View {
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
             .accessibilityAddTraits(.isHeader)
-            // Clear of the close button on the right.
+            // On the list header's line: under the grabber's 36 points, and
+            // clear of the close button on the right.
+            .padding(.top, 36)
             .padding(.leading, Metrics.l)
             .padding(.trailing, 64)
-            .padding(.bottom, Metrics.s)
-            .frame(maxWidth: .infinity, minHeight: SheetDetent.peekHeight, alignment: .bottomLeading)
+            .frame(maxWidth: .infinity, minHeight: SheetDetent.peekHeight, alignment: .topLeading)
             .background(Palette.surface)
     }
 }
