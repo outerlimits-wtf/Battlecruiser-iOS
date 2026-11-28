@@ -276,9 +276,9 @@ Badly rated pubs are worth a look, but `/pubs` and `/pins` only take `minRating`
 The app's rating chips now run 1+ to 9+; it adds a "Rated at most" row once
 `maxRating` is accepted.
 
-### S18. Filter and search by venue kind [B8, built 2026-11-28, not deployed]
+### S18. Filter and search by venue kind [B8, deployed 2026-11-28]
 
-**Built** in pubdb `75ebce7` as asked (spec updated); waits for a deploy.
+**Deployed** 2026-11-28 (pubdb `75ebce7`, spec updated); checked on production.
 
 `amenity` only takes the two groups, `pub` and `bar`, so there's no asking for
 taprooms or oddities, and search only looks at name, address, postcode and city,

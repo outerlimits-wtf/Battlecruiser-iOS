@@ -64,7 +64,7 @@ quick fixes first; any that need the server get a server ask and move after the 
   everywhere; levels keep their own emoji.
 - [ ] **U14 · Area search.** Searching a place (a town, an area) takes the map there;
   a result row/button moves the map without filtering the dots to the search.
-- [ ] **U15 · Search by type.** Searching "taproom" finds taprooms, not only pubs with
+- [x] **U15 · Search by type.** Searching "taproom" finds taprooms, not only pubs with
   "taproom" in the name (likely a server ask if search is server-side).
 - [ ] **U16 · Social feels alive.** The Social tab shows a preview of the latest
   notifications (aggregated, most recent first), tapping through to the full list;
@@ -121,7 +121,7 @@ of U13–U17:**
 
 *C. Types and filters (needs the server; pulls H5 forward, all one filter panel):*
 
-- [ ] **U27 · Type filter works.** It's S18, never asked: the server ignores `kinds`.
+- [x] **U27 · Type filter works.** It's S18, never asked: the server ignores `kinds`.
   Ask and build S18 in pubdb (with **U15**, search by type, which is the same ask),
   then check the chips. Done: picking Taproom lists only taprooms.
 - [x] **U28 · Social clubs aren't pubs.** Done by the user in pubdb `38606c9`
@@ -337,3 +337,13 @@ older lines in the archive):
   `docs/wip-s18-pubdb.patch` deleted. **Not pushed or deployed:** that needs the user's
   go-ahead. **Next: deploy S18 (user's OK), then U27/U15** (check the Type chips and a
   "taproom" search in the Simulator against production).
+- 2026-11-28 · deploy + U27 + U15 · With the user's go-ahead: backup
+  (`pubdb-2026-11-28-2031.sqlite.gz`, checked; the script's pruning step fails on macOS
+  bash, `mapfile`, harmless), pubdb `main` pushed (`75ebce7`), 775 tests passed on the
+  Pi, deployed. Production: `kinds=taproom` gives 23 taprooms on `/pubs` and `/pins`;
+  unknown kinds and `amenity` come back in `ignored`; `q=taprooms` gives the same 23,
+  `q=taproom` those plus 8 bars with it in the name. **Built and checked in the
+  Simulator:** the Type panel's Taproom chip lists only taprooms; searching "taprooms"
+  lists the 23 across everywhere. No iOS code change. **Noticed, for H5:** the list
+  header still says "pubs" for taprooms, and an empty result offers "Include bars" even
+  when a type is picked. **Next: H5 with U19** (the filter panel).
