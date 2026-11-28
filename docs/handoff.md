@@ -66,7 +66,7 @@ log line says a step was started but not committed, check `git status` first.
 
 8. [x] **H12a** · the 🎲 random handle (S14) in the handle editor. The limits half of
    H12 waits (step 14).
-9. [ ] **UX build** · stop here and tell the user it's ready to send. Archiving and
+9. [x] **UX build** · stop here and tell the user it's ready to send. Archiving and
    uploading need their signing, so that part is theirs.
 
 **After the UX build** (technical; the user sees little or no change):
@@ -164,3 +164,7 @@ older lines in the archive):
   builds. Production answers `{"username":"cheap_heron",…}`. **Not checked in the
   Simulator:** the editor needs a signed-in session. **Needs a person:** roll and save
   a handle signed in. **Next: UX build** (stop and tell the user).
+- 2026-11-29 · UX build · At the user's request: `feature/ux-feedback-1127` pushed and
+  the Deploy workflow started on it by hand (`gh workflow run deploy.yml`), still
+  version 0.2.0 (fastlane takes the next TestFlight build number). It waits for the
+  user's approval on the `testflight` environment. **Next: H2** (after the UX build).
