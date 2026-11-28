@@ -489,5 +489,5 @@ older lines in the archive):
   spec; no live fixture yet); package tests pass, app builds. **Not checked in the
   Simulator:** production doesn't have S28 until pubdb is deployed, and it needs a
   signed-in session. **Needs a person:** after the deploy, edit a review signed in, and
-  refresh the fixtures to carry the new fields. **Next: U30** (the edit panel like the
-  web's).
+  refresh the fixtures to carry the new fields. (U30 was already built, in `a8612c4`
+  and pubdb `0d1c7a2`, and waits on the deploy.) **Next: H11** (history editing).
