@@ -1,26 +1,25 @@
 import SwiftUI
 import DesignSystem
+import PubDBModels
 
-/// "Everything else we know (n)": the pub's OpenStreetMap tags, folded away.
-/// Raw keys for now: the server is asked (S7) to send them filtered and
-/// labelled, which replaces the filter here.
+/// "Everything else we know (n)": the pub's OpenStreetMap facts, folded away,
+/// as the server lists them (`osmFacts`, S7).
 struct EverythingElse: View {
-    let tags: [String: String]
+    let facts: [OSMFact]
     @State private var isExpanded = false
 
     var body: some View {
-        let shown = tags.filter { !Self.hidden.contains($0.key) && !$0.value.isEmpty }.sorted { $0.key < $1.key }
-        if !shown.isEmpty {
+        if !facts.isEmpty {
             DisclosureGroup(isExpanded: $isExpanded) {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(shown, id: \.key) { key, value in
+                    ForEach(facts) { fact in
                         HStack(alignment: .firstTextBaseline) {
-                            Text(key).foregroundStyle(Palette.inkMuted)
+                            Text(fact.label).foregroundStyle(Palette.inkMuted)
                             Spacer(minLength: Metrics.m)
-                            if let url = URL(string: value), url.scheme?.hasPrefix("http") == true {
-                                Link(value, destination: url).lineLimit(1)
+                            if let url = fact.url {
+                                Link(fact.value, destination: url).lineLimit(1)
                             } else {
-                                Text(value).foregroundStyle(Palette.ink).multilineTextAlignment(.trailing)
+                                Text(fact.value).foregroundStyle(Palette.ink).multilineTextAlignment(.trailing)
                             }
                         }
                         .font(Typography.secondary)
@@ -28,7 +27,7 @@ struct EverythingElse: View {
                 }
                 .padding(.top, Metrics.s)
             } label: {
-                Text("Everything else we know (\(shown.count))")
+                Text("Everything else we know (\(facts.count))")
                     .font(Typography.body.weight(.semibold))
                     .foregroundStyle(Palette.ink)
             }
@@ -36,6 +35,16 @@ struct EverythingElse: View {
         }
     }
 
-    /// Shown elsewhere already, as the web leaves them out.
-    static let hidden: Set = ["name", "amenity"]
+    /// From an older server without `osmFacts`: the raw tags, less those shown
+    /// elsewhere, as the server's list leaves them out.
+    static func facts(from detail: PubDetail) -> [OSMFact] {
+        if let facts = detail.osmFacts { return facts }
+        return detail.osmTags
+            .filter { !["name", "amenity"].contains($0.key) && !$0.value.isEmpty }
+            .sorted { $0.key < $1.key }
+            .map { key, value in
+                let link = URL(string: value).flatMap { $0.scheme?.hasPrefix("http") == true ? $0 : nil }
+                return OSMFact(key: key, label: key, value: value, url: link)
+            }
+    }
 }

@@ -34,8 +34,15 @@ public struct PubDetail: Decodable, Hashable, Sendable, Identifiable {
     /// When someone last confirmed the details, and when the scrape last ran.
     public let checkedAt: String?
     public let lastScrapedAt: String?
-    /// The raw OpenStreetMap tags, for "Everything else we know".
+    /// "26 Aug 2026" for each (S7); nil when the date is.
+    public let checkedAtLabel: String?
+    public let lastScrapedAtLabel: String?
+    /// "Crowd-sourced by 3 people" (S7).
+    public let contributorLabel: String?
+    /// The raw OpenStreetMap tags; drawn only from an older server without `osmFacts`.
     public let osmTags: [String: String]
+    /// "Everything else we know", ready to list (S7). Nil from an older server.
+    public let osmFacts: [OSMFact]?
     /// Each contributable field's current value, by key, for prefilling the
     /// Fix panel (S4). Empty from an older server.
     public let editable: [String: EditableValue]
@@ -48,7 +55,8 @@ public struct PubDetail: Decodable, Hashable, Sendable, Identifiable {
         case description, city, `operator`, brewery, contact, hours, weekTable,
              gardenCloses, timeline, features, reviews, sources, photos, priceHistory,
              heritage, contributions, quizNightDay, karaokeNightDay, checkedAt,
-             lastScrapedAt, osmTags, editable, session
+             lastScrapedAt, osmTags, editable, session, checkedAtLabel,
+             lastScrapedAtLabel, contributorLabel, osmFacts
     }
 
     public init(from decoder: any Decoder) throws {
@@ -74,7 +82,11 @@ public struct PubDetail: Decodable, Hashable, Sendable, Identifiable {
         karaokeNightDay = try? container.decodeIfPresent(String.self, forKey: .karaokeNightDay)
         checkedAt = try? container.decodeIfPresent(String.self, forKey: .checkedAt)
         lastScrapedAt = try? container.decodeIfPresent(String.self, forKey: .lastScrapedAt)
+        checkedAtLabel = try? container.decodeIfPresent(String.self, forKey: .checkedAtLabel)
+        lastScrapedAtLabel = try? container.decodeIfPresent(String.self, forKey: .lastScrapedAtLabel)
+        contributorLabel = try? container.decodeIfPresent(String.self, forKey: .contributorLabel)
         osmTags = (try? container.decodeIfPresent([String: String].self, forKey: .osmTags)) ?? [:]
+        osmFacts = try? container.decodeIfPresent([OSMFact].self, forKey: .osmFacts)
         editable = (try? container.decodeIfPresent([String: EditableValue].self, forKey: .editable)) ?? [:]
         session = try? container.decodeIfPresent(NightSession.self, forKey: .session)
 

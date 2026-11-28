@@ -24,6 +24,15 @@ struct ServerAsksFixtureTests {
         #expect(bedford.addressLine == "77 Bedford Hill, London, SW12 9HD")
     }
 
+    @Test func aboutCarriesItsLines() throws {
+        let bedford = try Fixture.decode(PubDetail.self, from: "pub-detail-the-bedford-1127")
+        #expect(bedford.contributorLabel == "Crowd-sourced by 3 people")
+        let facts = try #require(bedford.osmFacts)
+        #expect(facts.contains { $0.key == "addr:street" && $0.label == "Street" })
+        #expect(!facts.contains { $0.key == "name" || $0.key == "amenity" })
+        #expect(try Fixture.decode(PubDetail.self, from: "pub-detail-sparse-british-legion-1127").osmFacts == [])
+    }
+
     @Test func newListDecodes() throws {
         let list = try Fixture.decode(PubList.self, from: "pubs-list-thu-2230-1127")
         #expect(!list.pubs.isEmpty)

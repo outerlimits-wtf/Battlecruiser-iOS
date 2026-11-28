@@ -78,11 +78,16 @@ log line says a step was started but not committed, check `git status` first.
   into `develop`, as #18 did. Don't push the feature branch while #19 is open.
   Done: the run is waiting for approval and the user is told.
 
+- [ ] **B2 · The grabber covers the About tab.** Found 2026-11-29 in the Simulator: with
+  the pub panel at full, the sheet's grabber (`overlaysGrabber`) sits over the "About"
+  tab label, so tapping About cycles the sheet instead. Done: About opens with one tap
+  at every detent, and the grabber still drags.
+
 10. [x] **H2** · the list from the server: `headerLabel`, `scopeLabel`, `counts`,
     `truncated`; delete `PubOrdering` and `openCount` (check S1 is live first).
 11. [ ] **H3** · labels from the server (S7, live), one area per step (split 2026-11-29):
     - [x] **H3a** · `ratingLabel` and `addressLine` on every pub (cards, panel header).
-    - [ ] **H3b** · About: `osmFacts`, `contributorLabel`, `checkedAtLabel`,
+    - [x] **H3b** · About: `osmFacts`, `contributorLabel`, `checkedAtLabel`,
       `lastScrapedAtLabel` (the footer and "everything else").
     - [ ] **H3c** · dates on reviews, contributions and the timeline (`createdAtLabel`,
       `fieldLabel`, `spanLabel`/`fromLabel`/`untilLabel`).
@@ -216,3 +221,11 @@ older lines in the archive):
   the user's approval** on `testflight` (0.2.0, the next build number). Back-merge #21
   (`main` → `develop`) is set to auto-merge. Local commits since (the plan, H2, H3a) go
   in the next PR. **Next: H3b.**
+- 2026-11-29 · H3b · `PubDetail` decodes `osmFacts` (new `OSMFact`), `contributorLabel`,
+  `checkedAtLabel`, `lastScrapedAtLabel`. "Everything else we know" lists `osmFacts`
+  (labelled keys, the server's links); the raw-tag list stays only for an older
+  server. The About footer adds "Last verified 12 Jul 2025" (else "Last scraped …")
+  and "Crowd-sourced by 3 people", as the web's footer. New fixture tests; package
+  tests pass; app builds. **Not seen in the Simulator:** at full the grabber covers the
+  About tab (logged as **B2**) and AXe's swipes moved the sheet, not the content.
+  **Needs a person:** the About footer on a pub. **Next: B2**, then H3c.
