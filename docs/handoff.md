@@ -117,8 +117,9 @@ of U13–U17:**
   then check the chips. Done: picking Taproom lists only taprooms.
 - [x] **U28 · Social clubs aren't pubs.** Done by the user in pubdb `38606c9`
   (`social_club: "bar"`); the "Others" group is roadmapped (see top).
-- [ ] **H5 pulled forward** with C, plus **U19** (latest-close filter): same panel and
-  `PubQuery`, so done once rather than twice.
+- [ ] **H5 pulled forward** with C (agreed 2026-11-28), plus **U19** (latest-close
+  filter): same panel and `PubQuery`, so done once rather than twice. Step 13 below
+  is now done here.
 
 - [ ] **U20 → S27 ask · Times as English from the server** (agreed 2026-11-28). The
   server sends the sentence ("Garden closes at 2am", "Last orders at 11:15pm") as a
@@ -136,7 +137,7 @@ of U13–U17:**
 10. [ ] **H2** · the list from the server.
 11. [ ] **H3** · labels from the server, one area per step.
 12. [ ] **H4** · price graph.
-13. [ ] **H5** · filters from meta.
+13. [ ] **H5** · filters from meta. *(Moved into C above, 2026-11-28.)*
 14. [ ] **H12b** · limits from meta (report note, avatar size, handle rules, page
     sizes; `Retry-After` on the photo 429).
 15. [ ] **H6** · conditional GETs.
@@ -207,3 +208,5 @@ older lines in the archive):
   `38606c9`; deploy not checked), so U28 is ticked; an "Others" group (social clubs,
   oddities…) is roadmapped. U20 becomes server ask S27. Docs only. **Still waiting on
   the user:** pulling H5 forward (explained in the reply). **Next: U22.**
+- 2026-11-28 · plan · The user agreed to pull H5 forward into C. Docs only. No
+  decisions outstanding. **Next: U22.**
