@@ -15,6 +15,8 @@ struct PubCardLinesTests {
     @Test func theRatingShowsOneDecimalPlace() {
         #expect(RatingText.score(8.4) == "8.4")
         #expect(RatingText.score(7) == "7.0")
+        #expect(RatingText.score(7, label: "7.0") == "7.0")
+        #expect(RatingText.score(8.44, label: "8.4") == "8.4")
     }
 
     @Test func missingPartsAreLeftOutNotBlank() throws {

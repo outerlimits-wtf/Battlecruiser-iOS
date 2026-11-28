@@ -82,7 +82,7 @@ public struct PubCard: View {
     private var summaryLine: Text {
         var line = Text(PubCardLines.summary(pub))
         if let rating = pub.rating {
-            line = RatingText.text(rating, reviewCount: pub.reviewCount) + Text(PubCardLines.separator) + line
+            line = RatingText.text(rating, label: pub.ratingLabel, reviewCount: pub.reviewCount) + Text(PubCardLines.separator) + line
         }
         guard let guinness = pub.guinness else { return line }
         return line + Text(PubCardLines.separator) + GuinnessText.text(guinness.formatted)

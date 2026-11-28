@@ -18,6 +18,12 @@ struct ServerAsksFixtureTests {
         #expect(detail.weekTable.count == 7)
     }
 
+    @Test func summariesCarryTheirRatingAndAddressLines() throws {
+        let bedford = try Fixture.decode(PubDetail.self, from: "pub-detail-the-bedford-1127").summary
+        #expect(bedford.ratingLabel == "5.5")
+        #expect(bedford.addressLine == "77 Bedford Hill, London, SW12 9HD")
+    }
+
     @Test func newListDecodes() throws {
         let list = try Fixture.decode(PubList.self, from: "pubs-list-thu-2230-1127")
         #expect(!list.pubs.isEmpty)

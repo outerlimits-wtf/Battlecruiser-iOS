@@ -80,8 +80,14 @@ log line says a step was started but not committed, check `git status` first.
 
 10. [x] **H2** · the list from the server: `headerLabel`, `scopeLabel`, `counts`,
     `truncated`; delete `PubOrdering` and `openCount` (check S1 is live first).
-11. [ ] **H3** · labels from the server (S7), one area per step; split into H3a… when
-    started. The hours area takes **U20** with **S27** (below).
+11. [ ] **H3** · labels from the server (S7, live), one area per step (split 2026-11-29):
+    - [x] **H3a** · `ratingLabel` and `addressLine` on every pub (cards, panel header).
+    - [ ] **H3b** · About: `osmFacts`, `contributorLabel`, `checkedAtLabel`,
+      `lastScrapedAtLabel` (the footer and "everything else").
+    - [ ] **H3c** · dates on reviews, contributions and the timeline (`createdAtLabel`,
+      `fieldLabel`, `spanLabel`/`fromLabel`/`untilLabel`).
+    - [ ] **H3d** · profile and coverage: `joinedAtLabel`, `percentLabel`.
+    - [ ] **H3e** · hours: `hours.sourceLabel`; with **S27 + U20** (times as English).
 12. [ ] **H4** · price graph from `priceHistory` (`band`, `window`, `ticks`,
     `summaryLabel`, `change`).
 14. [ ] **H12b** · limits from meta (report note, avatar size, handle rules, page
@@ -198,3 +204,11 @@ older lines in the archive):
   are looking at" (before: "200 pubs · 200 open", counting only what came back). New
   decoding and split tests; package tests pass. **Needs a person:** nothing new to
   look at beyond the header. **Next: H3** (split into areas).
+
+- 2026-11-29 · H3a · S7 is live (checked on Kings Arms: `ratingLabel`, `addressLine`,
+  `osmFacts`, `contributorLabel`, `checkedAtLabel`, dates on reviews…), so H3 is split
+  into H3a–H3e. `PubSummary` decodes `ratingLabel` and `addressLine`; `RatingText`
+  draws the label (the old one-decimal format stays only for an older server) on
+  cards and the panel header, and the header's address is `addressLine`. New fixture
+  and score tests; package tests pass; app builds. Looks the same as before (the
+  server's text matches what the app made). **Next: H3b.**
