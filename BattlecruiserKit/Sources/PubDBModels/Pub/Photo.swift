@@ -13,9 +13,13 @@ public struct Photo: Decodable, Hashable, Sendable {
     public let caption: String?
     /// Uploaded photos have an id, for reporting; scraped ones don't.
     public let id: String?
+    /// The full image's size in pixels (S26), when the server knows it: lets
+    /// a layout keep the photo's space before it loads.
+    public let width: Int?
+    public let height: Int?
 
     private enum CodingKeys: String, CodingKey {
-        case url, thumbUrl, license, attribution, descriptionUrl, kind, caption, id
+        case url, thumbUrl, license, attribution, descriptionUrl, kind, caption, id, width, height
     }
 
     public init(from decoder: any Decoder) throws {
@@ -33,6 +37,14 @@ public struct Photo: Decodable, Hashable, Sendable {
         } else {
             id = try? container.decodeIfPresent(String.self, forKey: .id)
         }
+        width = try? container.decodeIfPresent(Int.self, forKey: .width)
+        height = try? container.decodeIfPresent(Int.self, forKey: .height)
+    }
+
+    /// Width over height, when both are known and sensible.
+    public var aspectRatio: Double? {
+        guard let width, let height, width > 0, height > 0 else { return nil }
+        return Double(width) / Double(height)
     }
 
     public var imageURL: URL? { URL(string: url) }

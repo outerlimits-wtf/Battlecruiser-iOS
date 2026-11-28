@@ -58,7 +58,7 @@ the things people do are done; technical steps wait until after it):
 **UX feedback, second batch (asked 2026-11-27, also before H11).** In this order,
 quick fixes first; any that need the server get a server ask and move after the UX build:
 
-- [ ] **U12 · Images fill.** A photo narrower than the 1/3 minimum is stretched
+- [x] **U12 · Images fill.** A photo narrower than the 1/3 minimum is stretched
   (aspect-fill, cropped) rather than shown with white space around it.
 - [ ] **U13 · Logo for the pint.** The 🍺 emoji is replaced by the app's logo almost
   everywhere; levels keep their own emoji.
@@ -115,7 +115,7 @@ of U13–U17:**
 
 - [x] **S26 ask · Photo sizes.** Ask pubdb for `width`/`height` on each photo (and
   sized variants or a size param, for U18). Done: the ask is in server-asks.md.
-- [ ] **U26 · No jump when photos load (CLS).** The space for a photo is set before it
+- [x] **U26 · No jump when photos load (CLS).** The space for a photo is set before it
   loads: from `width`/`height` when the server sends them, else a fixed aspect. With
   **U12** (fill) and **U18** (slow images) as one piece of work, same `PubPhoto`.
 
@@ -291,3 +291,13 @@ older lines in the archive):
   server change, which needs the user's go-ahead to deploy. **Next: U26** (app side:
   reserve the space from a fixed aspect now, from `width`/`height` once S26 lands),
   with U12 (fill).
+- 2026-11-28 · U26 + U12 · The panel's photo strip fixes each photo's space before it
+  loads: `GalleryStrip.slotWidth` takes the photo's shape at the strip's height (from
+  S26's `width`/`height`, decoded now as `Photo.width`/`height`/`aspectRatio`, else
+  4:3), clamped between a third of the strip and all of it. The photo fills that space,
+  cropped (`PubPhoto`'s `.natural` size is gone), so a tall photo no longer sits on
+  backdrop and nothing jumps when it arrives. **Built and checked in the Simulator:**
+  screenshots 0.25 s and 3 s after opening a pub show the same 256 pt slot, grey then
+  the photo. **Tests:** new PhotoSizeDecodingTests and GallerySlotTests; package tests
+  pass. **Needs a person:** the crop of real tall and panoramic photos, and the look.
+  U18's app half (caching) is next; its server half is S26. **Next: U18.**
