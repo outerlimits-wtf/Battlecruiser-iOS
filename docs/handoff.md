@@ -60,7 +60,7 @@ quick fixes first; any that need the server get a server ask and move after the 
 
 - [x] **U12 · Images fill.** A photo narrower than the 1/3 minimum is stretched
   (aspect-fill, cropped) rather than shown with white space around it.
-- [ ] **U13 · Logo for the pint.** The 🍺 emoji is replaced by the app's logo almost
+- [x] **U13 · Logo for the pint.** The 🍺 emoji is replaced by the app's logo almost
   everywhere; levels keep their own emoji.
 - [ ] **U14 · Area search.** Searching a place (a town, an area) takes the map there;
   a result row/button moves the map without filtering the dots to the search.
@@ -409,3 +409,14 @@ older lines in the archive):
   ("Closes at 1am", "Last orders at 11:15pm", "Garden closes at 9:30pm", with a
   `label` added where only a value exists), machine values unchanged. Docs only.
   **Not built in pubdb.** The app side goes with H3. **Next: H11** (history editing).
+- 2026-11-28 · U13 · The pint (🍺) is drawn as the map pins' pint logo
+  (`pint-logo.png`): `EmojiGlyph` (DesignSystem; scales with Dynamic Type) for
+  placeholders (photoless pubs), empty states and menu rows; `Emoji.label` for chips
+  (kind and type filters, the Fix panel's type and status chips); `SymbolGlyph` draws
+  bundled artwork for the server's `amenity.pub` symbol (`BrandImage.artwork`). Levels
+  keep their emoji (LevelsPage, LevelBadge untouched); other emoji are unchanged.
+  **Built and checked in the Simulator:** the Pubs panel shows the logo on "Proper
+  pubs" and "Pub". New PintLogoTests; package tests pass. **Needs a person:** the
+  inline logo is a fixed 16 pt (it doesn't grow with text size), and how it looks
+  beside the emoji. (The S27 line's "Next: H11" was wrong: U14, U16, U17 come first.)
+  **Next: U14** (area search).

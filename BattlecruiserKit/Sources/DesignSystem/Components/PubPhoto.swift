@@ -66,7 +66,7 @@ struct PhotoPlaceholder: View {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
-        .overlay(Text(emoji).font(.title))
+        .overlay(EmojiGlyph(emoji, size: 30, relativeTo: .title))
     }
 }
 

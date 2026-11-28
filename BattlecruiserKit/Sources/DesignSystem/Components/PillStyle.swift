@@ -51,7 +51,7 @@ public struct ChipStyle: ButtonStyle {
             Button("Features ▾") {}.buttonStyle(PillStyle())
         }
         HStack {
-            Button("🍺 Proper pubs") {}.buttonStyle(ChipStyle(isSelected: true))
+            Button { } label: { Emoji.label("🍺", "Proper pubs") }.buttonStyle(ChipStyle(isSelected: true))
             Button("🍸 Bars") {}.buttonStyle(ChipStyle())
         }
     }

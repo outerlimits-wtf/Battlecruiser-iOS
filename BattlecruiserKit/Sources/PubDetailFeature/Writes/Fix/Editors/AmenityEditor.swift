@@ -14,8 +14,10 @@ struct AmenityEditor: View {
         ChipFlow {
             ForEach(kinds) { kind in
                 let isOn = current?.value == kind.key
-                Button("\(kind.symbol.emoji) \(kind.label)") {
+                Button {
                     if !isOn { send(kind.key) }
+                } label: {
+                    Emoji.label(kind.symbol.emoji, kind.label)
                 }
                 .buttonStyle(ChipStyle(isSelected: isOn))
                 .accessibilityLabel("\(field.label): \(kind.label)")
