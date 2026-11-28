@@ -72,7 +72,7 @@ log line says a step was started but not committed, check `git status` first.
 **After the UX build** (technical; the user sees little or no change). Asked
 2026-11-29: "go through all of them apart from sources", sources last of all.
 
-- [ ] **R1 · Release the UX build.** PR #19 (feature → `develop`) auto-merges; then a
+- [x] **R1 · Release the UX build.** PR #19 (feature → `develop`) auto-merges; then a
   PR `develop` → `main` ("Release 0.2.0, UX build"); merging it starts Deploy, which
   waits for the user's approval on `testflight` (they approve it). Then `main` back
   into `develop`, as #18 did. Don't push the feature branch while #19 is open.
@@ -204,7 +204,6 @@ older lines in the archive):
   are looking at" (before: "200 pubs · 200 open", counting only what came back). New
   decoding and split tests; package tests pass. **Needs a person:** nothing new to
   look at beyond the header. **Next: H3** (split into areas).
-
 - 2026-11-29 · H3a · S7 is live (checked on Kings Arms: `ratingLabel`, `addressLine`,
   `osmFacts`, `contributorLabel`, `checkedAtLabel`, dates on reviews…), so H3 is split
   into H3a–H3e. `PubSummary` decodes `ratingLabel` and `addressLine`; `RatingText`
@@ -212,3 +211,8 @@ older lines in the archive):
   cards and the panel header, and the header's address is `addressLine`. New fixture
   and score tests; package tests pass; app builds. Looks the same as before (the
   server's text matches what the app made). **Next: H3b.**
+- 2026-11-29 · R1 · #19 merged into `develop`; release PR #20 (`develop` → `main`) merged
+  at once (`main` has no required checks), and Deploy run 46192020410 is **waiting for
+  the user's approval** on `testflight` (0.2.0, the next build number). Back-merge #21
+  (`main` → `develop`) is set to auto-merge. Local commits since (the plan, H2, H3a) go
+  in the next PR. **Next: H3b.**
