@@ -22,6 +22,8 @@ public struct PubDetailPanel: View {
     @State var focusReview: Int?
     /// Fix mode: the Fix panel in place of the tabs.
     @State var isFixing = false
+    /// At peek only a strip shows: the name goes there, over the photos.
+    @Environment(\.sheetIsCollapsed) private var isCollapsed
 
     public init(
         model: PubDetailModel,
@@ -111,6 +113,11 @@ public struct PubDetailPanel: View {
                 withAnimation { scroller.scrollTo(ReviewsTab.anchor(id), anchor: .top) }
             }
         }
+        }
+        .overlay(alignment: .top) {
+            if isCollapsed, let name = model.summary?.name ?? model.placeholderName {
+                PeekBar(name: name)
+            }
         }
         .overlay(alignment: .topTrailing) {
             CloseButton(action: onClose).padding(.top, Metrics.s)

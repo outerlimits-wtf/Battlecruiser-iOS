@@ -97,7 +97,7 @@ of U13–U17:**
   *Lead from U22:* a `Button` holds a touch until the finger lifts and the sheet's
   drag only gets the moves afterwards. A row's Button likely does the same, so try the
   drag-first, tap-if-still gesture U22 gave the grabber.
-- [ ] **U24 · Pub at peek keeps its content.** Minimised to peek, the pub panel still
+- [x] **U24 · Pub at peek keeps its content.** Minimised to peek, the pub panel still
   shows its top (name, photo strip or first line) instead of an empty strip
   (`.opacity(detent == .peek ...)` hides it today). Done: at peek you can tell which
   pub it is; the list at peek keeps its header.
@@ -247,3 +247,12 @@ older lines in the archive):
   the pub opened); a still tap opens the pub; at full the list scrolls and a tap opens
   a pub. **Package tests pass.** **Needs a person:** the feel on a device, and the pub
   panel's own buttons at half (same rule). **Next: U24.**
+- 2026-11-28 · U24 · At peek the pub panel is no longer hidden. `BottomSheet` sets a new
+  `sheetIsCollapsed` environment value (DesignSystem, `SheetCollapsed.swift`) while
+  it rests at peek. The panel then lays a `PeekBar` over its photos (the pub's name,
+  styled like the list's header) and the sheet's grabber switches to its plain
+  colour. The close button stays, so the pub can be shut from peek. The list at peek
+  still hides its rows behind its header. **Built and checked in the Simulator:**
+  screenshots of the panel at peek (the name shows), at half (unchanged, photo and
+  name) and of the list at peek (unchanged). **Package tests pass.** **Needs a
+  person:** the look, and VoiceOver on the bar at peek. **Next: U25.**

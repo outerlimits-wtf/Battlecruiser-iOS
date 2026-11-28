@@ -93,7 +93,8 @@ public struct BottomSheet<Header: View, Content: View>: View {
                 if overlaysGrabber {
                     ZStack(alignment: .top) {
                         sheetContent(layout)
-                        grabber(onPhoto: true, layout)
+                        // Collapsed, the content shows a plain strip, not its photo.
+                        grabber(onPhoto: !isCollapsed, layout)
                     }
                 } else {
                     VStack(spacing: 0) {
@@ -127,6 +128,9 @@ public struct BottomSheet<Header: View, Content: View>: View {
         .ignoresSafeArea(.container, edges: .bottom)
     }
 
+    /// At peek with no finger on it: only the top strip shows.
+    private var isCollapsed: Bool { detent == .peek && drag == 0 }
+
     /// Scrolls only at full; below it, dragging the content moves the sheet.
     private func sheetContent(_ layout: SheetLayout) -> some View {
         content
@@ -134,7 +138,10 @@ public struct BottomSheet<Header: View, Content: View>: View {
             // content too; give it back so the last row scrolls clear of the bar.
             .safeAreaPadding(.bottom, layout.bottomInset)
             .frame(maxHeight: .infinity, alignment: .top)
-            .opacity(detent == .peek && drag == 0 ? 0 : 1)
+            // At peek the list hides behind its header. Content that draws its
+            // own top (a pub's panel) stays, and is told it is collapsed.
+            .opacity(isCollapsed && !overlaysGrabber ? 0 : 1)
+            .environment(\.sheetIsCollapsed, isCollapsed)
             // Also while a pull has hold of the sheet: the scroll view would
             // otherwise bounce the content down inside the sheet as it moves.
             // Switching it off mid-pull settles the content back at its top.
