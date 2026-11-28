@@ -17,6 +17,8 @@ public struct SocialScreen: View {
     private let notifications: NotificationsModel?
     /// Everyone's latest updates, for the preview.
     @State private var latest: RemoteValue<Feed>
+    /// The leaderboard, for its top three.
+    @State private var leaders: RemoteValue<Leaderboard>
 
     public init(
         source: any CommunitySource,
@@ -35,6 +37,7 @@ public struct SocialScreen: View {
         self.profileDestination = profileDestination
         self.notifications = notifications
         _latest = State(initialValue: RemoteValue { try await source.fetchFeed(following: false) })
+        _leaders = State(initialValue: RemoteValue { try await source.fetchLeaderboard() })
     }
 
     public var body: some View {
@@ -59,10 +62,16 @@ public struct SocialScreen: View {
                             }
                         }
                     }
-                    NavigationLink {
+                    SocialSection(title: "Leaderboard") {
                         LeaderboardPage(source: source)
-                    } label: {
-                        MenuRow(emoji: "🏆", title: "Leaderboard", blurb: "Who is actually mashing work")
+                    } content: {
+                        RemotePreview(remote: leaders, failure: "Couldn't load the leaderboard.") { board in
+                            if board.contributors.isEmpty {
+                                PreviewNote(text: "Empty. One pint reported and you're top of the table.")
+                            } else {
+                                ForEach(board.contributors.prefix(3)) { LeaderboardLink(contributor: $0) }
+                            }
+                        }
                     }
                     if !boards.isEmpty {
                         SectionHeader("Boards").padding(.top, Metrics.m)
@@ -81,6 +90,7 @@ public struct SocialScreen: View {
             .background(Palette.canvas)
             .refreshable {
                 await latest.load()
+                await leaders.load()
                 await notifications?.load()
             }
             .navigationTitle("Social")

@@ -66,7 +66,7 @@ quick fixes first; any that need the server get a server ask and move after the 
   a result row/button moves the map without filtering the dots to the search.
 - [x] **U15 · Search by type.** Searching "taproom" finds taprooms, not only pubs with
   "taproom" in the name (likely a server ask if search is server-side).
-- [ ] **U16 · Social feels alive.** The Social tab shows a preview of the latest
+- [x] **U16 · Social feels alive.** The Social tab shows a preview of the latest
   notifications (aggregated, most recent first), tapping through to the full list;
   likewise short previews of its other listings instead of a list of links.
   Split 2026-11-28 into: **U16a** notifications preview (the three newest, likes on
@@ -453,3 +453,9 @@ older lines in the archive):
   Railway Tavern). Package tests pass. **Noticed (server):** an old `irish_pub`
   contribution shows its key as the label ("IRISH_PUB no") since S25 retired the
   feature; the feed should label retired keys. **Next: U16c.**
+- 2026-11-28 · U16c · A "Leaderboard" card: the top three rows (`LeaderboardLink`, now
+  shared with the full page), "See all". Boards stay as rows. **Built and checked in
+  the Simulator:** @goatloaf, @abbyhorsegirl and @garden_otter with XP and levels.
+  Package tests pass. U16 is done. **Needs a person:** the whole tab signed in (the
+  notifications card), and whether the boards want previews too. **Next: U17** (edit
+  reviews).
