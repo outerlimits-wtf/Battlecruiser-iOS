@@ -13,18 +13,6 @@ step before committing (from 2026-11-27); each log line says what passed and wha
 needs a person to check. If the last
 log line says a step was started but not committed, check `git status` first.
 
-> **Pick up here (temporary, 2026-11-28; delete this box in your first commit):**
-> the last session stopped before starting U22 (no code changed) so that the user could
-> fix the agent tools. AXe now works (`axe` v2.2.0 at `/opt/homebrew/bin`).
-> XcodeBuildMCP still failed to connect when last checked; don't wait on it.
-> 1. Check that `axe list-simulators` runs, and look for `mcp__XcodeBuildMCP__*` tools.
->    Update CLAUDE.md's tools line if either has changed.
-> 2. Do **U22** with the sheet driven by AXe: record with `xcrun simctl io booted
->    recordVideo`, swipe peek→half→full with `axe swipe`, and check frames with
->    `ffmpeg` for a slide rather than a jump. Suspects are in U22's line below. Then
->    carry on through A (U23–U25), B, C.
-> 3. Delete this box in U22's commit and say so in its log line.
-
 **Roadmapped, not now:**
 - **H1 (block a user) is an App Store blocker**, parked with the others: see
   [App Store blockers](parity-plan.md#app-store-blockers). The app isn't going to the App Store yet,
@@ -98,7 +86,7 @@ of U13–U17:**
 
 *A. The sheet (all in `DesignSystem/Sheet/BottomSheet.swift`; no debt in the way):*
 
-- [ ] **U22 · Sheet animates up.** Going up from peek (to half or full) slides like
+- [x] **U22 · Sheet animates up.** Going up from peek (to half or full) slides like
   going down does. Find why it jumps first (likely the content's `opacity` flipping
   0→1 at peek, or the scroll view switching on). Done: up and down both slide, in the
   Simulator, at peek→half, half→full and peek→full.
@@ -106,6 +94,9 @@ of U13–U17:**
   and never opens the pub under the finger (today the content's drag runs `.all`
   with scrolling off, so the row's Button still fires on touch-up). Done: a swipe
   starting on a row only moves the sheet; a still tap still opens the pub.
+  *Lead from U22:* a `Button` holds a touch until the finger lifts and the sheet's
+  drag only gets the moves afterwards. A row's Button likely does the same, so try the
+  drag-first, tap-if-still gesture U22 gave the grabber.
 - [ ] **U24 · Pub at peek keeps its content.** Minimised to peek, the pub panel still
   shows its top (name, photo strip or first line) instead of an empty strip
   (`.opacity(detent == .peek ...)` hides it today). Done: at peek you can tell which
@@ -233,3 +224,17 @@ older lines in the archive):
   XcodeBuildMCP still fails to connect. A temporary "Pick up here" box at the top of
   this file tells the next agent to check the tools, do U22 with AXe, and delete the
   box. Docs only. **Next: U22.**
+- 2026-11-28 · U22 · Cause: the grabber was a `Button`, which holds a touch until the
+  finger lifts, so a drag starting on it (the natural way up from peek) reached the
+  sheet's `DragGesture` only on release: the sheet sat still, then jumped the whole way.
+  Drags elsewhere on the header tracked fine. Found with AXe and `os_log` timestamps:
+  all `onChanged` calls landed within 5 ms of lifting. Fix in `BottomSheet`: the
+  grabber is a plain view with `dragGesture.exclusively(before: TapGesture)`, so drag
+  first and a still tap cycles. VoiceOver keeps the button trait, its label and an
+  accessibility action. Also covers the pub panel's grabber over the photo.
+  **Built and checked in the Simulator** (AXe, recorded and tracked frame by frame):
+  slow grabber drags peek→half, half→full and peek→full follow the finger from the
+  first ~13 pt and then settle smoothly. Down still slides, taps still cycle, the pub
+  panel's grabber taps and drags. **Package tests pass.** Tools: AXe works;
+  XcodeBuildMCP still fails to connect. Deleted the "Pick up here" box. **Needs a
+  person:** how it feels on a device, and VoiceOver on the grabber. **Next: U23.**

@@ -12,7 +12,8 @@ Guidance for Claude Code when working in this repository.
   - Package tests: from `BattlecruiserKit/`, the `BattlecruiserKit-Package` scheme, `test`.
   - Run: `xcrun simctl install booted <app>`, then `launch` and `io booted screenshot`.
   - Touch (tap, swipe, drag, reading the screen's layout): **AXe** (`axe`). Use it to check gestures and animations: record with `simctl io recordVideo` and look at the frames with `ffmpeg`.
-  - The **XcodeBuildMCP** server is registered too (`mcp__XcodeBuildMCP__*`).
+    For a slow drag that SwiftUI sees move by move, use `axe swipe --duration 1 --delta 10`. Held `axe touch --down` moves don't reach SwiftUI gestures. `axe describe-ui` gives frames (the sheet's grabber is labelled by detent).
+  - The **XcodeBuildMCP** server is registered too (`mcp__XcodeBuildMCP__*`), but it still failed to connect on 2026-11-28. Use `xcodebuild`.
   - If `axe` or the MCP tools are missing, say so in the log and the reply. Don't install them yourself.
   - `.claude/settings.json` allows the read-only ones without a prompt.
 

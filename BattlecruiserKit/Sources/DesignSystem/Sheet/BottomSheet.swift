@@ -93,13 +93,12 @@ public struct BottomSheet<Header: View, Content: View>: View {
                 if overlaysGrabber {
                     ZStack(alignment: .top) {
                         sheetContent(layout)
-                        grabber(onPhoto: true)
-                            .gesture(dragGesture(layout))
+                        grabber(onPhoto: true, layout)
                     }
                 } else {
                     VStack(spacing: 0) {
                         VStack(spacing: 0) {
-                            grabber(onPhoto: false)
+                            grabber(onPhoto: false, layout)
                             header
                         }
                         .contentShape(Rectangle())
@@ -147,21 +146,24 @@ public struct BottomSheet<Header: View, Content: View>: View {
             .simultaneousGesture(pullGesture(layout), including: detent == .full ? .all : .subviews)
     }
 
-    private func grabber(onPhoto: Bool) -> some View {
-        Button {
-            move(to: detent.next)
-        } label: {
-            Capsule()
-                .fill(onPhoto ? Color.white.opacity(0.9) : Palette.ink.opacity(0.25))
-                .shadow(color: .black.opacity(onPhoto ? 0.35 : 0), radius: 2)
-                .frame(width: 44, height: 6)
-                // Tall and wide, so it is easy to catch at full, just under
-                // the filters.
-                .frame(width: 160, height: 36)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(detent.grabberLabel)
+    /// Not a `Button`: a button holds on to a touch until the finger lifts,
+    /// so a drag that started on the grabber only reached the sheet on
+    /// letting go and the sheet jumped rather than followed. Here the drag
+    /// comes first and the tap only counts if the finger never moved.
+    private func grabber(onPhoto: Bool, _ layout: SheetLayout) -> some View {
+        Capsule()
+            .fill(onPhoto ? Color.white.opacity(0.9) : Palette.ink.opacity(0.25))
+            .shadow(color: .black.opacity(onPhoto ? 0.35 : 0), radius: 2)
+            .frame(width: 44, height: 6)
+            // Tall and wide, so it is easy to catch at full, just under
+            // the filters.
+            .frame(width: 160, height: 36)
+            .contentShape(Rectangle())
+            .gesture(dragGesture(layout).exclusively(before: TapGesture().onEnded { move(to: detent.next) }))
+            .accessibilityElement()
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(detent.grabberLabel)
+            .accessibilityAction { move(to: detent.next) }
     }
 
     /// Measured on the screen, not in the sheet: the sheet moves under the
