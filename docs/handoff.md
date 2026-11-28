@@ -23,6 +23,10 @@ log line says a step was started but not committed, check `git status` first.
   so it waits for notifications to work end to end (the reply kind in S15b's feed and
   push, which needs the Push Notifications capability: see App Store blockers). Needs
   a server ask for reply endpoints and a `replies` field on reviews. Added 2026-11-27.
+- **An "Others" group** beside pubs and bars, for social clubs, oddities and kinds
+  like them (asked 2026-11-28). A third `amenity` group in pubdb `src/lib/types.ts`
+  and `/meta`, a third chip in the app's Type panel, and a choice of which kinds move.
+  Best done with S18 (C below), since that reworks the same kind filter.
 - **S21 (status states in `/meta`)** asked 2026-11-27. Until it's deployed, the Fix
   panel's status editor uses a copy of the web's seven states (`StatusStates` in
   `PubDetailFeature/Writes/Fix/Editors`). Once it lands: model `meta.statuses`, draw the
@@ -111,15 +115,15 @@ of U13–U17:**
 - [ ] **U27 · Type filter works.** It's S18, never asked: the server ignores `kinds`.
   Ask and build S18 in pubdb (with **U15**, search by type, which is the same ask),
   then check the chips. Done: picking Taproom lists only taprooms.
-- [ ] **U28 · Social clubs aren't pubs.** pubdb `src/lib/types.ts` maps
-  `social_club: "pub"`. **Needs the user:** move them to `bar`, a group of their
-  own, or out of the default list. Server change, with S18.
+- [x] **U28 · Social clubs aren't pubs.** Done by the user in pubdb `38606c9`
+  (`social_club: "bar"`); the "Others" group is roadmapped (see top).
 - [ ] **H5 pulled forward** with C, plus **U19** (latest-close filter): same panel and
   `PubQuery`, so done once rather than twice.
 
-*U20 (times as English) moves to H3's hours area:* the server should send the sentence
-("Garden closes at 2am") as a label (S7-style) rather than the app composing it, which
-H3 would then delete. **Needs the user** to agree.
+- [ ] **U20 → S27 ask · Times as English from the server** (agreed 2026-11-28). The
+  server sends the sentence ("Garden closes at 2am", "Last orders at 11:15pm") as a
+  label, S7-style, and the app draws it, rather than composing it and H3 deleting it.
+  Done: the ask is in server-asks.md; the app side goes with H3's hours area.
 
 7. [ ] **H11** · history editing.
 8. [ ] **H12a** · the 🎲 random handle (S14) in the handle editor. The limits half of
@@ -199,3 +203,7 @@ older lines in the archive):
   S18 + U27/U15, U28, H5 pulled forward, U19). U20 proposed to move under H3. Docs
   only, nothing to build. **Waiting on the user:** where social clubs go (U28), pulling
   H5 forward, U20 as a server label. **Next: U22** (A needs no decision).
+- 2026-11-28 · plan · The user moved social clubs under bars themselves (pubdb
+  `38606c9`; deploy not checked), so U28 is ticked; an "Others" group (social clubs,
+  oddities…) is roadmapped. U20 becomes server ask S27. Docs only. **Still waiting on
+  the user:** pulling H5 forward (explained in the reply). **Next: U22.**
