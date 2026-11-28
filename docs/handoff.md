@@ -210,3 +210,10 @@ older lines in the archive):
   the user:** pulling H5 forward (explained in the reply). **Next: U22.**
 - 2026-11-28 · plan · The user agreed to pull H5 forward into C. Docs only. No
   decisions outstanding. **Next: U22.**
+- 2026-11-28 · tools · The user set up tools for agents: `xcode-select` now points at
+  Xcode (no `DEVELOPER_DIR` prefix), XcodeBuildMCP registered, AXe for touch.
+  CLAUDE.md's Command rules list them; `.claude/settings.json` allows the read-only
+  commands (ffprobe, simctl list/bootstatus, plutil -lint, sips -g, axe describe-ui).
+  **Checked at the time:** xcode-select works; `axe` was not on the PATH or in
+  Homebrew, and XcodeBuildMCP failed to connect (`claude mcp list`). Told the user.
+  U22 not started (no code changed). **Next: U22.**

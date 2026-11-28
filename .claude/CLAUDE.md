@@ -6,6 +6,15 @@ Guidance for Claude Code when working in this repository.
 
 - Build and test freely to check your own work: `xcodebuild`, `swift build`/`swift test`, `xcrun simctl` and the Simulator tools are all fine (changed 2026-11-27, Workflow rule 7). Git is limited to committing steps (see Workflow).
 - Don't change Xcode settings, signing or the active developer directory (`xcode-select -s`) without asking.
+- **Tools on this Mac** (set up by the user 2026-11-28):
+  - `xcode-select` points at `/Applications/Xcode.app`, so there's no more `DEVELOPER_DIR=` prefix.
+  - Build: `xcodebuild -workspace Battlecruiser.xcworkspace -scheme Battlecruiser -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build`.
+  - Package tests: from `BattlecruiserKit/`, the `BattlecruiserKit-Package` scheme, `test`.
+  - Run: `xcrun simctl install booted <app>`, then `launch` and `io booted screenshot`.
+  - Touch (tap, swipe, drag, reading the screen's layout): **AXe** (`axe`). Use it to check gestures and animations: record with `simctl io recordVideo` and look at the frames with `ffmpeg`.
+  - The **XcodeBuildMCP** server is registered too (`mcp__XcodeBuildMCP__*`).
+  - If `axe` or the MCP tools are missing, say so in the log and the reply. Don't install them yourself.
+  - `.claude/settings.json` allows the read-only ones without a prompt.
 
 ## Workflow: one step, one commit, a handoff log (read first)
 
