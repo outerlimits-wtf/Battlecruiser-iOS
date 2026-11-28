@@ -113,7 +113,7 @@ of U13–U17:**
 
 *B. Photos (one server ask, then app):*
 
-- [ ] **S26 ask · Photo sizes.** Ask pubdb for `width`/`height` on each photo (and
+- [x] **S26 ask · Photo sizes.** Ask pubdb for `width`/`height` on each photo (and
   sized variants or a size param, for U18). Done: the ask is in server-asks.md.
 - [ ] **U26 · No jump when photos load (CLS).** The space for a photo is set before it
   loads: from `width`/`height` when the server sends them, else a fixed aspect. With
@@ -284,3 +284,10 @@ older lines in the archive):
   Kings Arms ("8.0 ★ (1) · Pub · Kennington · £5.80", faded as closed, like its list
   row). **Package tests pass.** **Needs a person:** the look on a device. **Next: S26
   ask.**
+- 2026-11-28 · S26 ask · Written in server-asks.md: `width`/`height` on every photo
+  (for U26), and `thumbUrl` as a real, small thumbnail we serve, not a hot-link or a
+  Wikimedia redirect (for U18). Evidence: some "thumbnails" are 200–300 KB at
+  1200 px, measured 2026-11-28. Docs only. **Not built in pubdb yet:** that's a
+  server change, which needs the user's go-ahead to deploy. **Next: U26** (app side:
+  reserve the space from a fixed aspect now, from `width`/`height` once S26 lands),
+  with U12 (fill).

@@ -371,6 +371,26 @@ Done in pubdb `3efde71`, deployed 2026-11-28: `irish_pub` is a venue kind (group
 pubs whose latest answer was yes into `amenity = irish_pub` in place (author, account
 and time kept). The 29 "no" rows were left alone and are no longer read.
 
+### S26. Photo sizes, and real thumbnails [U26, U18, new]
+
+Two app problems need the server. **Layout jumps** (U26): the app can't reserve a
+photo's space before it loads, because a photo carries no size. **Slow photos far
+away** (U18, reported from Vietnam): `thumbUrl` is often not a thumbnail. In the test
+fixtures 90 of about 150 thumbnails are Wikimedia `Special:FilePath …?width=330`
+(a redirect first, then the image), and the rest are hot-linked from pub sites, CDNs
+and Google as-is. Checked 2026-11-28: a Blogger "thumbnail" is 204 KB at 1200×630
+(1.7 s), a Webflow one 307 KB. Only `pubdb-photos.outerlimits.wtf` (uploads) is ours.
+- Add `width` and `height` (pixels of `url`) to each photo in `photos[]` and the
+  summary's `photo`. Measure them when a photo is added or scraped, and backfill the
+  rest. Absent when unknown; the app then falls back to a fixed aspect.
+- Make `thumbUrl` a real thumbnail we serve: a resized copy (about 400 px on the long
+  side, WebP) cached on `pubdb-photos` (or behind the same CDN), made when the photo is
+  added, with a lazy fallback for old rows. No redirects, and nothing hot-linked for
+  thumbnails.
+- Optionally, a sized variant for the gallery (about 1200 px), or a `?w=` param on our
+  own URLs, so the panel doesn't load originals.
+- Older clients are unchanged: the fields are new and `thumbUrl` keeps its meaning.
+
 ## For the web client
 
 Changes the iOS app has made that the web should copy (not server work):
