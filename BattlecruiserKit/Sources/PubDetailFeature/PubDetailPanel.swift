@@ -116,7 +116,7 @@ public struct PubDetailPanel: View {
         }
         .overlay(alignment: .top) {
             if isCollapsed, let name = model.summary?.name ?? model.placeholderName {
-                PeekBar(name: name)
+                PeekBar(summary: model.summary, name: name)
             }
         }
         .overlay(alignment: .topTrailing) {

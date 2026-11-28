@@ -105,7 +105,7 @@ of U13–U17:**
   header at peek (`ResultsHeader`, `peekHeight`). H2 rewrites that header later; the
   padding carries over.
 
-- [ ] **U29 · The pub at peek is a mini listing** (asked 2026-11-28 after U24: the
+- [x] **U29 · The pub at peek is a mini listing** (asked 2026-11-28 after U24: the
   name-only bar is "ugly and bare"). At peek the pub shows a small thumbnail and a
   compact version of its list row: name, type, price, review score and one or two other
   facts, so a glance gives context. Done: the pub at peek reads like a small list row,
@@ -274,3 +274,13 @@ older lines in the archive):
 - 2026-11-28 · plan · The user liked U24's idea but not its look, so U29 is added (the
   pub at peek as a mini listing with a thumbnail, type, price and score), ahead of B.
   Docs only. **Next: U29.**
+- 2026-11-28 · U29 · `PubCard` (DesignSystem) has an `isCompact` style: a 52 pt photo,
+  one line each for the name (with operator), the summary (score · type · area ·
+  Guinness price, in the smaller font) and the open line. No quote, features, padding
+  or divider. The panel's `PeekBar` shows it at peek, so it reads like a small list
+  row. From a map pin before the summary arrives, it shows the name alone. The list's
+  own rows are unchanged (the style defaults off). **Built and checked in the
+  Simulator:** screenshots at peek of The Moon Under Water (no score or price) and
+  Kings Arms ("8.0 ★ (1) · Pub · Kennington · £5.80", faded as closed, like its list
+  row). **Package tests pass.** **Needs a person:** the look on a device. **Next: S26
+  ask.**
