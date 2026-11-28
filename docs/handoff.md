@@ -313,3 +313,18 @@ older lines in the archive):
   (`URLCache` isn't a required-reason API). **Needs a person:** the speed from far
   away, which mostly waits on S26 being built. **Next: U27** (C: types and filters,
   which needs pubdb work and the user's go-ahead to deploy).
+- 2026-11-28 · U27/S18 · **Started, not finished (the laptop was dying).** pubdb has
+  **uncommitted, untested** changes on `main`. A copy is in `docs/wip-s18-pubdb.patch`
+  (apply with `git apply` in ~/github/pubdb if the working tree was lost). What's in it:
+  `kinds=` on `/pubs` and `/pins` (`PubFilters.kinds`, `parseKinds`, reported in
+  `appliedFilters`, unknown names in `ignored`; it overrides `amenity`), and a `q` that
+  names a type matching it (`kindsNamedBy` in `lib/types.ts`: label or key, singular or
+  plural, but not `pub` or `bar`). `listPubs` then drops the SQL text match and
+  filters in code (`flattenForSearch`). **Still to do:** `bun test` and typecheck;
+  tests for `kindsNamedBy`, the kinds filter, kind search and `describeFilters`
+  (filters.test.ts, index.test.ts: set a kind with `addContribution(id, "amenity",
+  "taproom", …)`); spec rows for `kinds` and `q` in `spec/pubdb-api-v1.md` (the
+  `/pubs` param table); mark S18 done in server-asks.md; commit in pubdb; deploy only
+  with the user's go-ahead; then check the app's Type chips (U27) and search (U15).
+  Also noticed: uploaded photos already carry `width`/`height` (`presentPhoto`), so
+  S26's sizes are partly there. **Next: finish S18.**

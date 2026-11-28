@@ -1,0 +1,201 @@
+diff --git a/src/db/index.ts b/src/db/index.ts
+index 165cf54..9c97d8b 100644
+--- a/src/db/index.ts
++++ b/src/db/index.ts
+@@ -1347,6 +1347,14 @@ function sqlNormalizeAmp(col: string): string {
+   return `REPLACE(REPLACE(REPLACE(REPLACE(${bare}, ' & ', ' and '), ' &', ' and'), '& ', 'and '), '&', ' and ')`;
+ }
+ 
++/** What the SQL search does to a column, for matching in code. */
++function flattenForSearch(text: string): string {
++  return text
++    .replace(/['’‘]/g, "")
++    .replace(/\s*&\s*/g, " and ")
++    .toLowerCase();
++}
++
+ function likePattern(q: string): string {
+   return `%${q.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+ }
+@@ -1453,7 +1461,11 @@ export function listPubs(filters: PubFilters, at: Date = new Date()): Pub[] {
+   }
+ 
+   const q = filters.q?.trim();
+-  if (q !== undefined && q.length > 0) {
++  // A search naming a type ("taproom") finds that type as well as names with
++  // the word in. The kind is worked out after the query (contributions can
++  // change it), so the text match moves after it too.
++  const namedKinds = q ? kindsNamedBy(q) : [];
++  if (q !== undefined && q.length > 0 && namedKinds.length === 0) {
+     const pattern = likePattern(normalizeSearchQuery(q));
+     where.push(
+       `(${sqlNormalizeAmp("p.name")} LIKE ? ESCAPE '\\'` +
+@@ -1490,10 +1502,25 @@ export function listPubs(filters: PubFilters, at: Date = new Date()): Pub[] {
+     rowToPub(row, contributions.get(row.id), at, uploads.get(row.id)),
+   );
+ 
++  if (q && namedKinds.length > 0) {
++    const needle = flattenForSearch(normalizeSearchQuery(q));
++    pubs = pubs.filter(
++      (pub) =>
++        namedKinds.includes(kindOf(pub)) ||
++        [pub.name, pub.address, pub.postcode, pub.city].some(
++          (field) => field != null && flattenForSearch(field).includes(needle),
++        ),
++    );
++  }
++
+   // On the derived group, not the scraped column: somebody saying a "pub" is
+   // really a wine bar has to move it out of the pubs list, not just relabel it.
++  // Kinds cross the groups, so they replace it.
++  const kinds = filters.kinds;
+   const amenity = filters.amenity;
+-  if (amenity) pubs = pubs.filter((pub) => pub.amenity === amenity);
++  if (kinds && kinds.length > 0)
++    pubs = pubs.filter((pub) => kinds.includes(kindOf(pub)));
++  else if (amenity) pubs = pubs.filter((pub) => pub.amenity === amenity);
+ 
+   const requiredFeatures = filters.features;
+   if (requiredFeatures && requiredFeatures.length > 0) {
+diff --git a/src/lib/filters.ts b/src/lib/filters.ts
+index 7a28ae6..de44132 100644
+--- a/src/lib/filters.ts
++++ b/src/lib/filters.ts
+@@ -11,8 +11,31 @@
+ 
+ import { MAX_GUINNESS_FILTER_PENCE, MAX_LIMIT, MAX_RATING } from "@/lib/limits";
+ import { parseTimeToMinutes } from "@/lib/hours";
+-import type { Amenity, Feature, PubFilters, PubStatus } from "@/lib/types";
+-import { FEATURES, MINUTES_PER_DAY, PUB_STATUSES } from "@/lib/types";
++import type {
++  Amenity,
++  Feature,
++  PubFilters,
++  PubStatus,
++  VenueKind,
++} from "@/lib/types";
++import {
++  FEATURES,
++  MINUTES_PER_DAY,
++  PUB_STATUSES,
++  VENUE_KINDS,
++} from "@/lib/types";
++
++const KIND_SET: ReadonlySet<string> = new Set(VENUE_KINDS);
++
++/** The known venue kinds in a comma-separated list, each once. */
++function parseKinds(raw: string | null): VenueKind[] | undefined {
++  if (!raw) return undefined;
++  const kinds = raw
++    .split(",")
++    .map((name) => name.trim())
++    .filter((name): name is VenueKind => KIND_SET.has(name));
++  return kinds.length > 0 ? [...new Set(kinds)] : undefined;
++}
+ 
+ function parseBbox(
+   raw: string | null,
+@@ -88,8 +111,13 @@ export function parseFilters(url: URL): PubFilters {
+   const q = params.get("q")?.trim();
+   if (q) filters.q = q;
+ 
++  // Kinds cross the two groups, so they win over `amenity`, which is then
++  // reported as ignored.
++  const kinds = parseKinds(params.get("kinds"));
++  if (kinds) filters.kinds = kinds;
+   const amenity = params.get("amenity");
+-  if (amenity === "pub" || amenity === "bar") filters.amenity = amenity;
++  if (!kinds && (amenity === "pub" || amenity === "bar"))
++    filters.amenity = amenity;
+ 
+   if (parseFlag(params.get("openNow"))) filters.openNow = true;
+   if (parseFlag(params.get("hasHours"))) filters.hasHours = true;
+@@ -155,6 +183,7 @@ const KNOWN_PARAMS = new Set([
+   "bbox",
+   "q",
+   "amenity",
++  "kinds",
+   "status",
+   "openNow",
+   "openOnDay",
+@@ -177,6 +206,7 @@ export interface AppliedFilters {
+   bbox?: [number, number, number, number];
+   q?: string;
+   amenity?: Amenity;
++  kinds?: VenueKind[];
+   /** Always present: dead pubs are hidden unless asked for. */
+   status: PubStatus | "any";
+   openNow?: true;
+@@ -221,6 +251,7 @@ export function describeFilters(
+   }
+   if (filters.q) applied.q = filters.q;
+   if (filters.amenity) applied.amenity = filters.amenity;
++  if (filters.kinds) applied.kinds = filters.kinds;
+   if (filters.openNow) applied.openNow = true;
+   if (filters.openOnDay !== undefined) applied.openOnDay = filters.openOnDay;
+   if (filters.opensBefore !== undefined)
+@@ -271,6 +302,12 @@ export function describeFilters(
+           ignored.push({ param, value: name });
+       continue;
+     }
++    if (param === "kinds") {
++      for (const name of value.split(",").map((part) => part.trim()))
++        if (name !== "" && !KIND_SET.has(name))
++          ignored.push({ param, value: name });
++      continue;
++    }
+     if (!used[param]) ignored.push({ param, value });
+   }
+   return { appliedFilters: applied, ignored };
+diff --git a/src/lib/types.ts b/src/lib/types.ts
+index 0f70058..ea7e97f 100644
+--- a/src/lib/types.ts
++++ b/src/lib/types.ts
+@@ -114,6 +114,35 @@ export function kindOf(pub: { amenity: Amenity; kind?: VenueKind }): VenueKind {
+   return pub.kind ?? pub.amenity;
+ }
+ 
++/**
++ * The venue kinds a search names, so searching a type finds it: "taproom",
++ * "Taprooms", "irish pubs", "oddities", "snooker & pool". By label or key,
++ * singular or plural. Not the two groups: "pub" or "bar" would match half the
++ * map, and the `amenity` filter is how to ask for those.
++ */
++export function kindsNamedBy(q: string): VenueKind[] {
++  const words = (text: string) =>
++    text
++      .toLowerCase()
++      .replace(/&/g, " and ")
++      .replace(/_/g, " ")
++      .replace(/[^a-z ]/g, "")
++      .replace(/\s+/g, " ")
++      .trim();
++  const query = words(q);
++  if (query === "") return [];
++  return VENUE_KINDS.filter((kind) => {
++    if (kind === "pub" || kind === "bar") return false;
++    return [words(VENUE_KIND_LABELS[kind]), words(kind)].some(
++      (name) =>
++        query === name ||
++        query === `${name}s` ||
++        query === `${name}es` ||
++        (name.endsWith("y") && query === `${name.slice(0, -1)}ies`),
++    );
++  });
++}
++
+ /** Anything unrecognised is a pub — the same default the scrape has. */
+ export function venueKindOf(value: string | null | undefined): VenueKind {
+   return (VENUE_KINDS as readonly string[]).includes(value ?? "")
+@@ -421,6 +450,11 @@ export interface PubFilters {
+   bbox?: [number, number, number, number];
+   q?: string;
+   amenity?: Amenity;
++  /**
++   * Any of these venue kinds. Kinds cross the two groups, so when set,
++   * `amenity` is not read.
++   */
++  kinds?: VenueKind[];
+   openNow?: boolean;
+   openOnDay?: number;
+   opensBefore?: number;
