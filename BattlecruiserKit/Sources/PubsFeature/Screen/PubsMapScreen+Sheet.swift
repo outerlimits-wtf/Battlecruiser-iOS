@@ -18,6 +18,7 @@ extension PubsMapScreen {
             if panel == nil {
                 ResultsHeader(
                     count: pubs.pubs.count,
+                    noun: ResultsHeader.noun(for: query),
                     openCount: pubs.openCount,
                     isLoading: pubs.isLoading,
                     knowsLocation: userCoordinate != nil,
@@ -39,7 +40,8 @@ extension PubsMapScreen {
                         onSelectPub(pub)
                     },
                     onSearchEverywhere: query.everywhere ? nil : { query.everywhere = true },
-                    onIncludeBars: query.amenity == "pub" ? { query.amenity = nil } : nil,
+                    // Not with a type picked: kinds already cross pubs and bars.
+                    onIncludeBars: query.amenity == "pub" && query.kinds.isEmpty ? { query.amenity = nil } : nil,
                     onClearFilters: query.activeFilterCount > 0 ? { query = PubQuery() } : nil,
                     scrolledID: $listScrolledID
                 )

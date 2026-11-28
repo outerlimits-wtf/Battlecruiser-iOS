@@ -126,7 +126,7 @@ of U13–U17:**
   then check the chips. Done: picking Taproom lists only taprooms.
 - [x] **U28 · Social clubs aren't pubs.** Done by the user in pubdb `38606c9`
   (`social_club: "bar"`); the "Others" group is roadmapped (see top).
-- [ ] **H5 pulled forward** with C (agreed 2026-11-28), plus **U19** (latest-close
+- [x] **H5 pulled forward** with C (agreed 2026-11-28), plus **U19** (latest-close
   filter): same panel and `PubQuery`, so done once rather than twice. Step 13 below
   is now done here.
 
@@ -153,7 +153,7 @@ of U13–U17:**
 10. [ ] **H2** · the list from the server.
 11. [ ] **H3** · labels from the server, one area per step.
 12. [ ] **H4** · price graph.
-13. [ ] **H5** · filters from meta. *(Moved into C above, 2026-11-28.)*
+13. [x] **H5** · filters from meta. *(Moved into C above, 2026-11-28.)*
 14. [ ] **H12b** · limits from meta (report note, avatar size, handle rules, page
     sizes; `Retry-After` on the photo 429).
 15. [ ] **H6** · conditional GETs.
@@ -384,3 +384,13 @@ older lines in the archive):
   `/meta`. New tests (meta-1127 decoding, fallback, a price off the chips); package
   tests pass. **Next: H5 (2 of 2):** `ignored` on `/pubs`, a note when non-empty, plus
   the header noun for kinds and "Include bars" with a type picked (noticed in U27).
+- 2026-11-28 · H5 (2 of 2) · `PubList.ignored` is decoded (`IgnoredParam`, lossy), kept
+  as `PubsModel.ignoredFilters`, and the list shows a note above its rows naming them
+  when the server skipped any. The header's noun follows the query as the server's
+  `headerLabel` does (pubs, bars, or places for no group or a type), and "Include bars"
+  is gone with a type picked. New fixture `pubs-list-ignored-1128` (real, in
+  test-fixtures.md). **Built and checked in the Simulator:** Taproom picked reads
+  "1 place" with Clear and Search everywhere only. The note isn't seen in practice
+  (production applies what the app sends); tests cover it. Package tests pass.
+  **Needs a person:** the note's wording. H5 and C are done. **Waiting on you:** pubdb
+  `683f831` (rating chips 1+ to 9+) to push and deploy. **Next: U30** (edit panel).

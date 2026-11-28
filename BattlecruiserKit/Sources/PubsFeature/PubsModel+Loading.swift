@@ -36,6 +36,7 @@ extension PubsModel {
                 // A newer request may have started while this one was in flight.
                 try Task.checkCancellation()
                 pubs = PubOrdering.forDisplay(list.pubs, keepingServerOrder: query.latestClose)
+                ignoredFilters = list.ignored.map(\.param)
                 fetchedAt = now()
                 isShowingCached = false
                 lastError = nil

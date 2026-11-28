@@ -87,4 +87,16 @@ struct FilterLabelsTests {
         #expect(choices.ratingSteps.map(\.value) == Array(1...9))
         #expect(choices.guinnessSteps.first == .init(pence: 500, label: "£5.00"))
     }
+
+    @Test func theHeaderNamesWhatTheListIsOf() {
+        var query = PubQuery()
+        #expect(ResultsHeader.noun(for: query).many == "pubs")
+        query.amenity = "bar"
+        #expect(ResultsHeader.noun(for: query).many == "bars")
+        query.amenity = nil
+        #expect(ResultsHeader.noun(for: query).one == "place")
+        query.amenity = "pub"
+        query.kinds = ["taproom"]
+        #expect(ResultsHeader.noun(for: query).many == "places")
+    }
 }

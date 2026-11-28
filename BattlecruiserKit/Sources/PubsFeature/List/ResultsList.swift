@@ -28,6 +28,11 @@ struct ResultsList: View {
                     NoticeBanner(notice: notice, onGoToLondon: onGoToLondon, onRetry: pubs.refresh)
                         .padding(Metrics.m)
                 }
+                if !pubs.ignoredFilters.isEmpty {
+                    IgnoredFiltersNote(params: pubs.ignoredFilters)
+                        .padding(.horizontal, Metrics.l)
+                        .padding(.bottom, Metrics.s)
+                }
                 if pubs.pubs.isEmpty {
                     placeholder
                 } else {
@@ -83,5 +88,23 @@ struct ResultsList: View {
                 }
             }
         }
+    }
+}
+
+/// Said when the server skipped a filter, so a list longer than asked for
+/// isn't a mystery. Names the parameters as sent; it only happens against a
+/// server older or newer than this build.
+struct IgnoredFiltersNote: View {
+    let params: [String]
+
+    var body: some View {
+        Label {
+            Text("Some filters weren't applied (\(params.joined(separator: ", "))), so there may be more here than you asked for.")
+        } icon: {
+            Image(systemName: "exclamationmark.circle")
+        }
+        .font(Typography.secondary)
+        .foregroundStyle(Palette.inkMuted)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

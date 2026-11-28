@@ -28,6 +28,7 @@ one consistent evening:
 |---|---|---|---|
 | `pubs-list-thu-2230.json` | `GET /pubs?{area}&at={Thu 22:30}&{loc}` | 200 | Balham's pubs on a Thursday evening: open and closing soon, Guinness prices, photos, `tonight` (Earl Ferrers). Since November every one has hours, so the unknown case lives in the sparse detail. |
 | `pubs-list-fri-0130.json` | `GET /pubs?{area}&at=2026-10-16T01:30:00+01:00&{loc}` | 200 | The same area at 01:30, still Thursday's session: mostly `closed`, plus the past-midnight case |
+| `pubs-list-ignored-1128.json` | `GET /pubs?kinds=taproom,spaceport&amenity=pub&minRating=lots&limit=3` | 200 | `ignored` filled in (S8): an unknown kind, `amenity` beside `kinds`, a bad `minRating`. Fetched 2026-11-28. |
 | `pub-detail-earl-ferrers.json` | `GET /pubs/way%2F1223071579?…` | 200 | Non-null `tonight`, bell and kicked-out times in `weekTable`, a Guinness price, 12 contributions |
 | `pub-detail-the-bedford.json` | `GET /pubs/node%2F251526423?…` | 200 | A photo with attribution, 2 reviews, Guinness price history (4 points) |
 | `pub-detail-sparse-british-legion.json` | `GET /pubs/fhrs%2F925741?…` | 200 | As little as a pub can have: hours unknown, no photo, no features; venue kind `social_club`. **`hours` is an object whose fields are all `null`**, not `null` itself. (Replaced The Furzedown, which has since gained hours and a photo.) |
