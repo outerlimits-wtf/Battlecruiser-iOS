@@ -95,7 +95,7 @@ log line says a step was started but not committed, check `git status` first.
     - [ ] **H3e** · hours: `hours.sourceLabel`; with **S27 + U20** (times as English).
 12. [x] **H4** · price graph from `priceHistory` (`band`, `window`, `ticks`,
     `summaryLabel`, `change`).
-14. [ ] **H12b** · limits from meta (report note, avatar size, handle rules, page
+14. [x] **H12b** · limits from meta (report note, avatar size, handle rules, page
     sizes; `Retry-After` on the photo 429).
 15. [ ] **H6** · conditional GETs for `/pubs/{id}` and `/meta`, keyed by account.
 16. [ ] **Server asks, built in pubdb then the app** (2026-11-29: pubdb's checkout is
@@ -257,3 +257,13 @@ older lines in the archive):
   the frame, Charts' own scale as before. **Built and checked in the Simulator:** The
   Bedford's four reports in the £4–£8 band, 2025 and 2026 ruled. New fixture and
   spoken tests; package tests pass. **Next: H12b** (H3e waits on S27 in pubdb).
+- 2026-11-29 · H12b · `Limits` decodes the rest of `/meta`'s limits (optional):
+  `maxReportNote`, `maxAvatarBytes`, `username` (min, max, pattern) and the page sizes
+  for feed, boards and notifications. The handle editor takes its length from
+  `username` (passed down from Me; 2–22 before `/meta` loads) and won't save under the
+  minimum; the pattern is left to the server, which tidies first. Feed, boards and
+  notifications no longer send a `limit`, so the server's page size applies (the
+  pubs list keeps the app's 200 on purpose). A 429 now says how long when it's over a
+  minute ("… try tomorrow. Try again in 5 hours." for the photo limit). Not used: the
+  report note (the app's report has no note) and `maxAvatarBytes` (the app sends a
+  512 px JPEG, far below it). New tests; package tests pass; app builds. **Next: H6.**

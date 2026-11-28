@@ -12,8 +12,8 @@ extension Endpoint {
         let environment: String
     }
 
-    static func notifications(limit: Int) -> Endpoint {
-        Endpoint(path: ["notifications"], query: [URLQueryItem(name: "limit", value: String(limit))])
+    static func notifications(limit: Int?) -> Endpoint {
+        Endpoint(path: ["notifications"], query: QueryItems.limit(limit))
     }
 
     static func markRead(upTo id: Int?) -> Endpoint {

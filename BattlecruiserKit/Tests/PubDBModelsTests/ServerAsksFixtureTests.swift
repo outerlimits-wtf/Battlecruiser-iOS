@@ -51,6 +51,12 @@ struct ServerAsksFixtureTests {
         #expect(history.change == .init(pence: 20, label: "▲ £0.20"))
     }
 
+    @Test func metaCarriesHandleRulesAndPageSizes() throws {
+        let limits = try Fixture.decode(Meta.self, from: "meta-1127").limits
+        #expect(limits.username?.max == 22)
+        #expect(limits.feed?.defaultLimit ?? 0 > 0)
+    }
+
     @Test func newListDecodes() throws {
         let list = try Fixture.decode(PubList.self, from: "pubs-list-thu-2230-1127")
         #expect(!list.pubs.isEmpty)

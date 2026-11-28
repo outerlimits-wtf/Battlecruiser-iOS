@@ -3,7 +3,7 @@ import PubDBModels
 
 /// The inbox, what pushes, and registering this phone for pushes.
 extension PubDBClient {
-    public func notifications(limit: Int = 50) async throws -> NotificationInbox {
+    public func notifications(limit: Int? = nil) async throws -> NotificationInbox {
         try await send(.notifications(limit: limit))
     }
 

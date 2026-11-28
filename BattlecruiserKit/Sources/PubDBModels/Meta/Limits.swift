@@ -17,4 +17,26 @@ public struct Limits: Decodable, Hashable, Sendable {
     public let dailyPhotoLimit: Int
     /// Shown on the upload screen, e.g. "CC BY-SA 4.0".
     public let photoLicense: String
+    /// The longest note a report takes (S13). Nil from an older server.
+    public let maxReportNote: Int?
+    /// The largest profile picture the server takes (S13).
+    public let maxAvatarBytes: Int?
+    /// What a handle may be (S13).
+    public let username: UsernameRules?
+    /// Page sizes for the paged lists (S13).
+    public let feed: PageSize?
+    public let boards: PageSize?
+    public let notifications: PageSize?
+
+    public struct UsernameRules: Decodable, Hashable, Sendable {
+        public let min: Int
+        public let max: Int
+        /// Checked by the server after it tidies the handle (lowercase, spaces to `_`).
+        public let pattern: String
+    }
+
+    public struct PageSize: Decodable, Hashable, Sendable {
+        public let defaultLimit: Int
+        public let maxLimit: Int
+    }
 }
