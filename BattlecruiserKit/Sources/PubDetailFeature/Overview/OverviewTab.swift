@@ -19,7 +19,7 @@ struct OverviewTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.xl) {
             if let detail {
-                TonightFacts(tonight: detail.weekTable.first(where: \.isTonight), gardenCloses: detail.gardenCloses)
+                TonightFacts(tonight: detail.weekTable.first(where: \.isTonight), gardenCloses: detail.gardenCloses, gardenClosesLabel: detail.gardenClosesLabel)
                 WhatsThere(features: detail.features, quizNightDay: detail.quizNightDay, karaokeNightDay: detail.karaokeNightDay)
                 if let writer {
                     FeatureAnswers(features: detail.features, writer: writer)

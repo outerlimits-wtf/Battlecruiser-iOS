@@ -136,6 +136,14 @@ struct PubDetailDecodingTests {
         #expect(detail.timeline.contains { $0.name == "Oberon" })
     }
 
+    /// S27, live: times read as people say them.
+    @Test func timesReadAsPeopleSayThem() throws {
+        let detail = try Fixture.decode(PubDetail.self, from: "pub-detail-graveney-1129")
+        #expect(detail.summary.open.label == "Closes at 12:30am")
+        #expect(detail.weekTable.contains { $0.doorSays == "noon–12:30am" })
+        #expect(detail.gardenClosesLabel == nil, "Nobody has said when its garden shuts")
+    }
+
     @Test func anOlderPubSummaryHasNoReopened() throws {
         let detail = try Fixture.decode(PubDetail.self, from: "pub-detail-the-bedford-1127")
         #expect(detail.summary.reopened == nil)

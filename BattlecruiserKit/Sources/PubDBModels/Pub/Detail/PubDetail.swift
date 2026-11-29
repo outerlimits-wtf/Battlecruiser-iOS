@@ -14,6 +14,8 @@ public struct PubDetail: Decodable, Hashable, Sendable, Identifiable {
     /// Always seven rows, Monday first. The row with `isTonight` is tonight's session.
     public let weekTable: [WeekRow]
     public let gardenCloses: String?
+    /// "Garden closes at 9:30pm" (S27); nil when unknown, or from an older server.
+    public let gardenClosesLabel: String?
     /// Starts on the current name and runs backwards in time.
     public let timeline: [TimelineStop]
     /// Every feature with its yes/no/unknown answer. `summary.features` keeps only the yeses.
@@ -53,7 +55,7 @@ public struct PubDetail: Decodable, Hashable, Sendable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case description, city, `operator`, brewery, contact, hours, weekTable,
-             gardenCloses, timeline, features, reviews, sources, photos, priceHistory,
+             gardenCloses, gardenClosesLabel, timeline, features, reviews, sources, photos, priceHistory,
              heritage, contributions, quizNightDay, karaokeNightDay, checkedAt,
              lastScrapedAt, osmTags, editable, session, checkedAtLabel,
              lastScrapedAtLabel, contributorLabel, osmFacts
@@ -69,6 +71,7 @@ public struct PubDetail: Decodable, Hashable, Sendable, Identifiable {
         hours = try container.decode(Hours.self, forKey: .hours)
         weekTable = try container.decode([WeekRow].self, forKey: .weekTable)
         gardenCloses = try container.decodeIfPresent(String.self, forKey: .gardenCloses)
+        gardenClosesLabel = try container.decodeIfPresent(String.self, forKey: .gardenClosesLabel)
         timeline = try container.decode([TimelineStop].self, forKey: .timeline)
         features = try container.decode([FeatureAnswer].self, forKey: .features)
         reviews = try Self.decodeReviews(from: container)

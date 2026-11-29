@@ -108,7 +108,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
   tapping it picks an earlier date (never the future). **Blocked on S23** (the server
   stamps every contribution with its own time and reads no date from the body), so it
   moves to after the UX build: step 16b.
-- [ ] **U20 · Times read as English.** "Garden closes at 2am", "Last orders at
+- [x] **U20 · Times read as English.** "Garden closes at 2am", "Last orders at
   11:15pm", "Kicked out at 12:30am" rather than "02:00" in a labelled cell. Builds on
   U7's `ClockLabel`; everywhere a closing time is shown and read aloud.
 
@@ -166,7 +166,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
       by kind.
     - [x] **S23 + U1** · when a price was paid: `observedOn` on price writes; the When
       row on both price forms (Overview's report and `PriceEditor`).
-    - [ ] **S27 + U20** · times as English labels from the server; the app draws them
+    - [x] **S27 + U20** · times as English labels from the server; the app draws them
       (with H3's hours area).
 17. [ ] **H13** · sources. **Last of all**, after everything above (2026-11-29).
 
@@ -486,3 +486,19 @@ older lines in the archive):
   package tests pass; app builds. **Not seen:** both forms need sign-in. **Needs a
   person, signed in:** report a price for two days ago; the graph and "checked" date
   should say that day. **Next: S27 + U20** (times as English), with H3e.
+- 2026-11-29 · S27 + U20 · pubdb `cc9aa40`: every clock time in a label reads as people say
+  it (`src/lib/clock.ts`): `open.label` "Closes at 1am", `closesAtLabel` "1am", tonight
+  "Last orders at 11:15pm" / "Kicked out at 12:30am", week cells "11:15pm", `doorSays`
+  "noon–midnight" (`daySchedule` takes a formatter; other callers keep 24-hour), pins
+  "Open till 2am", and a new `gardenClosesLabel` "Garden closes at 9:30pm". Machine
+  values unchanged. 10 tests' expectations updated, a clock test added; spec examples
+  and prose updated; 796 pass; web builds; **deployed** (backup `pubdb-2026-11-29-1645`,
+  796 on the Pi; live: "Closes at 12:30am", "noon–12:30am"). App: draws the labels as
+  sent (`ClockLabel.wrapped` leaves them alone); `TonightFacts` reads as sentences
+  ("Last orders at **11:15pm**", "Kicked out at **12:30am**", the server's garden
+  sentence; "Garden closes at 21:30" from an older server); `PubDetail.gardenClosesLabel`.
+  `pub-detail-graveney-1129` re-captured; new test; package tests pass; app builds.
+  **Not seen in the Simulator:** at this hour no pub nearby had tonight's reports.
+  **Needs a person:** the Overview's Tonight lines on a pub with reports, in the evening.
+  **Stopped here at the user's request.** **Next:** H3e (`hours.sourceLabel`, already
+  sent by the server), then H13 (sources) last.
