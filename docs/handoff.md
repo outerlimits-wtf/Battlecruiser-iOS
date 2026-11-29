@@ -39,7 +39,7 @@ log line says a step was started but not committed, check `git status` first.
 form, then feel. Server asks are S29–S32 in [server-asks.md](server-asks.md); pubdb is
 on `main` again, but deploys still wait for the user's go-ahead (with a backup first).
 
-- [ ] **B3 · "Take me there" goes to the wrong Brixton.** Place suggestions from the
+- [x] **B3 · "Take me there" goes to the wrong Brixton.** Place suggestions from the
   search only offer places where we have pubs (near a pin from `/pins`), so "Brixton"
   is south London, never South Hams. App only. Done: searching Brixton in the
   Simulator offers only the London one, and tapping it goes there.
@@ -335,3 +335,13 @@ older lines in the archive):
   `mergePreviousNames`), B7, U31 + S31, B6, U32, U33 + S32, and four roadmap items
   (opening dates, notifications for your pubs, add a pub, other venues). Server asks
   S29–S32 written up. Docs only. **Next: B3.**
+- 2026-11-29 · B3 · Place suggestions come from `MKLocalSearch` (after a 300 ms pause in
+  the typing) instead of the completer, which gives no positions, and are kept only
+  when `PubArea` covers them: ~1 km squares around every pin the map has loaded (a
+  union, since a search narrows `/pins`), within ~2 km; Greater London before pins
+  load. Picking one goes straight to the place found, with no second lookup. The
+  "in the UK" subtitle check is gone. New PubAreaTests; PubsMap tests pass; app
+  builds. **Checked in the Simulator with AXe:** "Brixton" offers only "Brixton,
+  London", and tapping it shows Brixton, Stockwell and Herne Hill with 75 pubs.
+  **Needs a person:** a few other names that exist twice (Richmond, Kingston).
+  **Next: B4** (needs S30 in pubdb, then the go-ahead to deploy).
