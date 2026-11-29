@@ -13,6 +13,9 @@ struct PanelHeader: View {
         VStack(alignment: .leading, spacing: 6) {
             nameLine
                 .accessibilityAddTraits(.isHeader)
+            if let reopened = summary.reopened {
+                ReopenedBadge(reopened)
+            }
             HStack(spacing: 0) {
                 summaryLine
                     .font(Typography.body)

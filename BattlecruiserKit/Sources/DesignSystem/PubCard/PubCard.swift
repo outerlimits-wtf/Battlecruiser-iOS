@@ -46,6 +46,9 @@ public struct PubCard: View {
                             .accessibilityLabel("Been here")
                     }
                 }
+                if !isCompact, let reopened = pub.reopened {
+                    ReopenedBadge(reopened)
+                }
                 summaryLine
                     .font(isCompact ? Typography.secondary : Typography.body)
                     .foregroundStyle(Palette.inkMuted)

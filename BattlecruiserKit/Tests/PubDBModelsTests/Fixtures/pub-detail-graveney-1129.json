@@ -1,0 +1,1125 @@
+{
+    "id": "way/927544927",
+    "name": "Graveney and Meadow",
+    "area": "Tooting",
+    "amenity": {
+        "key": "pub",
+        "kind": "pub",
+        "label": "Pub",
+        "symbol": {
+            "key": "amenity.pub",
+            "type": "emoji",
+            "emoji": "\ud83c\udf7a",
+            "url": null
+        }
+    },
+    "lat": 51.426924,
+    "lon": -0.1669478,
+    "address": null,
+    "postcode": null,
+    "addressLine": null,
+    "brand": null,
+    "distance": null,
+    "status": {
+        "key": "open",
+        "label": "Open",
+        "symbol": {
+            "key": "status.open",
+            "type": "emoji",
+            "emoji": "\ud83c\udf7a",
+            "url": null
+        },
+        "serving": true,
+        "permanent": false,
+        "since": null,
+        "became": null
+    },
+    "reopened": {
+        "at": "2026-11-29T07:04:01.280Z",
+        "label": "Reopened Nov 2026"
+    },
+    "open": {
+        "state": "closed",
+        "label": "Closed",
+        "closesAt": null,
+        "closesAtLabel": null,
+        "minutesUntilClose": null,
+        "countdownLabel": null,
+        "closingSoon": false
+    },
+    "tonight": null,
+    "guinness": {
+        "pence": 690,
+        "formatted": "\u00a36.90",
+        "reports": 1,
+        "updatedAt": "2025-05-01T12:00:00.000Z",
+        "agoLabel": "a year ago"
+    },
+    "rating": 1,
+    "ratingLabel": "1.0",
+    "reviewCount": 1,
+    "quote": {
+        "reviewId": 80,
+        "rating": 1,
+        "text": "As of September this place is a ruse, a facade, it doesn\u2019t exist",
+        "truncated": false
+    },
+    "photo": null,
+    "features": [
+        {
+            "key": "garden",
+            "label": "Garden",
+            "symbol": {
+                "key": "feature.garden",
+                "type": "emoji",
+                "emoji": "\ud83c\udf33",
+                "url": null
+            },
+            "value": "yes"
+        },
+        {
+            "key": "real_ale",
+            "label": "Real ale",
+            "symbol": {
+                "key": "feature.real_ale",
+                "type": "emoji",
+                "emoji": "\ud83d\udee2\ufe0f",
+                "url": null
+            },
+            "value": "yes"
+        },
+        {
+            "key": "craft_beer",
+            "label": "Craft beer",
+            "symbol": {
+                "key": "feature.craft_beer",
+                "type": "emoji",
+                "emoji": "\ud83c\udf7a",
+                "url": null
+            },
+            "value": "yes"
+        },
+        {
+            "key": "food",
+            "label": "Kitchen",
+            "symbol": {
+                "key": "feature.food",
+                "type": "emoji",
+                "emoji": "\ud83c\udf74",
+                "url": null
+            },
+            "value": "yes"
+        },
+        {
+            "key": "live_music",
+            "label": "Live music",
+            "symbol": {
+                "key": "feature.live_music",
+                "type": "emoji",
+                "emoji": "\ud83c\udfb8",
+                "url": null
+            },
+            "value": "no"
+        },
+        {
+            "key": "sports_tv",
+            "label": "Live sports",
+            "symbol": {
+                "key": "feature.sports_tv",
+                "type": "emoji",
+                "emoji": "\ud83d\udcfa",
+                "url": null
+            },
+            "value": "no"
+        },
+        {
+            "key": "pool_table",
+            "label": "Pool table",
+            "symbol": {
+                "key": "feature.pool_table",
+                "type": "emoji",
+                "emoji": "\ud83c\udfb1",
+                "url": null
+            },
+            "value": "no"
+        },
+        {
+            "key": "darts",
+            "label": "Dart board",
+            "symbol": {
+                "key": "feature.darts",
+                "type": "emoji",
+                "emoji": "\ud83c\udfaf",
+                "url": null
+            },
+            "value": "no"
+        },
+        {
+            "key": "pinball",
+            "label": "Pinball",
+            "symbol": {
+                "key": "feature.pinball",
+                "type": "emoji",
+                "emoji": "\ud83d\udd79\ufe0f",
+                "url": null
+            },
+            "value": "no"
+        },
+        {
+            "key": "open_fire",
+            "label": "Open fire",
+            "symbol": {
+                "key": "feature.open_fire",
+                "type": "emoji",
+                "emoji": "\ud83d\udd25",
+                "url": null
+            },
+            "value": "no"
+        },
+        {
+            "key": "vinyl",
+            "label": "Vinyl",
+            "symbol": {
+                "key": "feature.vinyl",
+                "type": "emoji",
+                "emoji": "\ud83d\udcbf",
+                "url": null
+            },
+            "value": "no"
+        },
+        {
+            "key": "quiz_night",
+            "label": "Quiz night",
+            "symbol": {
+                "key": "feature.quiz_night",
+                "type": "emoji",
+                "emoji": "\ud83e\udde0",
+                "url": null
+            },
+            "value": "unknown"
+        },
+        {
+            "key": "karaoke",
+            "label": "Karaoke",
+            "symbol": {
+                "key": "feature.karaoke",
+                "type": "emoji",
+                "emoji": "\ud83c\udfa4",
+                "url": null
+            },
+            "value": "unknown"
+        }
+    ],
+    "listed": false,
+    "description": null,
+    "city": null,
+    "checkedAt": null,
+    "checkedAtLabel": null,
+    "lastScrapedAt": "2026-08-26T10:55:09.647Z",
+    "lastScrapedAtLabel": "26 Aug 2026",
+    "contributorCount": 3,
+    "contributorLabel": "Crowd-sourced by 3 people",
+    "contact": {
+        "phone": null,
+        "website": null,
+        "email": null,
+        "facebook": null,
+        "instagram": null
+    },
+    "operator": null,
+    "brewery": null,
+    "hours": {
+        "raw": "We-Th 16:00-23:00; Fr-Sa 12:00-00:30",
+        "source": "contribution",
+        "attribution": {
+            "kind": "importer",
+            "label": "PubDB",
+            "sourceKey": "pub-times"
+        },
+        "sourceLabel": null
+    },
+    "weekTable": [
+        {
+            "day": 0,
+            "dayLabel": "Mon",
+            "dayLongLabel": "Monday",
+            "isTonight": false,
+            "doorSays": "Closed",
+            "state": "closed",
+            "sessions": [],
+            "bell": null,
+            "out": null
+        },
+        {
+            "day": 1,
+            "dayLabel": "Tue",
+            "dayLongLabel": "Tuesday",
+            "isTonight": false,
+            "doorSays": "Closed",
+            "state": "closed",
+            "sessions": [],
+            "bell": null,
+            "out": null
+        },
+        {
+            "day": 2,
+            "dayLabel": "Wed",
+            "dayLongLabel": "Wednesday",
+            "isTonight": false,
+            "doorSays": "16:00\u201323:00",
+            "state": "open",
+            "sessions": [
+                {
+                    "open": "16:00",
+                    "close": "23:00"
+                }
+            ],
+            "bell": null,
+            "out": null
+        },
+        {
+            "day": 3,
+            "dayLabel": "Thu",
+            "dayLongLabel": "Thursday",
+            "isTonight": false,
+            "doorSays": "16:00\u201323:00",
+            "state": "open",
+            "sessions": [
+                {
+                    "open": "16:00",
+                    "close": "23:00"
+                }
+            ],
+            "bell": null,
+            "out": null
+        },
+        {
+            "day": 4,
+            "dayLabel": "Fri",
+            "dayLongLabel": "Friday",
+            "isTonight": false,
+            "doorSays": "12:00\u201300:30",
+            "state": "open",
+            "sessions": [
+                {
+                    "open": "12:00",
+                    "close": "00:30"
+                }
+            ],
+            "bell": null,
+            "out": null
+        },
+        {
+            "day": 5,
+            "dayLabel": "Sat",
+            "dayLongLabel": "Saturday",
+            "isTonight": false,
+            "doorSays": "12:00\u201300:30",
+            "state": "open",
+            "sessions": [
+                {
+                    "open": "12:00",
+                    "close": "00:30"
+                }
+            ],
+            "bell": null,
+            "out": null
+        },
+        {
+            "day": 6,
+            "dayLabel": "Sun",
+            "dayLongLabel": "Sunday",
+            "isTonight": true,
+            "doorSays": "Closed",
+            "state": "closed",
+            "sessions": [],
+            "bell": null,
+            "out": null
+        }
+    ],
+    "gardenCloses": "12:45 (Saturday) bar 1am",
+    "quizNightDay": null,
+    "karaokeNightDay": null,
+    "photos": [],
+    "priceHistory": {
+        "points": [
+            {
+                "pence": 635,
+                "at": "2024-04-01T12:00:00.000Z",
+                "formatted": "\u00a36.35"
+            },
+            {
+                "pence": 645,
+                "at": "2024-07-01T12:00:00.000Z",
+                "formatted": "\u00a36.45"
+            },
+            {
+                "pence": 680,
+                "at": "2024-08-01T12:00:00.000Z",
+                "formatted": "\u00a36.80"
+            },
+            {
+                "pence": 645,
+                "at": "2024-09-01T12:00:00.000Z",
+                "formatted": "\u00a36.45"
+            },
+            {
+                "pence": 660,
+                "at": "2024-11-01T12:00:00.000Z",
+                "formatted": "\u00a36.60"
+            },
+            {
+                "pence": 660,
+                "at": "2025-03-01T12:00:00.000Z",
+                "formatted": "\u00a36.60"
+            },
+            {
+                "pence": 690,
+                "at": "2025-05-01T12:00:00.000Z",
+                "formatted": "\u00a36.90"
+            }
+        ],
+        "minPence": 635,
+        "maxPence": 690,
+        "band": {
+            "minPence": 400,
+            "maxPence": 800,
+            "ticks": [
+                {
+                    "pence": 400,
+                    "label": "\u00a34.00"
+                },
+                {
+                    "pence": 500,
+                    "label": "\u00a35.00"
+                },
+                {
+                    "pence": 600,
+                    "label": "\u00a36.00"
+                },
+                {
+                    "pence": 700,
+                    "label": "\u00a37.00"
+                },
+                {
+                    "pence": 800,
+                    "label": "\u00a38.00"
+                }
+            ]
+        },
+        "window": {
+            "from": "2024-04-01T12:00:00.000Z",
+            "to": "2026-11-30T00:00:00.000Z",
+            "years": [
+                {
+                    "at": "2025-01-01T00:00:00.000Z",
+                    "label": "2025"
+                },
+                {
+                    "at": "2026-01-01T00:00:00.000Z",
+                    "label": "2026"
+                }
+            ]
+        },
+        "summaryLabel": "7 reports since 1 Apr 2024",
+        "change": {
+            "pence": 55,
+            "label": "\u25b2 \u00a30.55"
+        }
+    },
+    "timeline": [
+        {
+            "name": "Graveney and Meadow",
+            "fromLabel": "2026",
+            "untilLabel": null,
+            "spanLabel": "since 2026",
+            "owner": null,
+            "isCurrent": true,
+            "attribution": {
+                "kind": "source",
+                "label": "OpenStreetMap",
+                "sourceKey": "osm"
+            },
+            "contributionId": null,
+            "canRemove": false,
+            "hideValue": null
+        },
+        {
+            "name": "Oberon",
+            "fromLabel": "2026-07-31",
+            "untilLabel": "2026",
+            "spanLabel": "2026\u20132026",
+            "owner": null,
+            "isCurrent": false,
+            "attribution": {
+                "kind": "user",
+                "label": "a drinker",
+                "sourceKey": null
+            },
+            "contributionId": 5132,
+            "canRemove": false,
+            "hideValue": null
+        },
+        {
+            "name": "Graveney and Meadow",
+            "fromLabel": "2025",
+            "untilLabel": "2026-07-31",
+            "spanLabel": "2025\u20132026",
+            "owner": null,
+            "isCurrent": false,
+            "attribution": {
+                "kind": "source",
+                "label": "OpenStreetMap",
+                "sourceKey": "osm-history"
+            },
+            "contributionId": null,
+            "canRemove": false,
+            "hideValue": "Graveney and Meadow | 2026-07-31"
+        },
+        {
+            "name": "Graveney and Meadow",
+            "fromLabel": null,
+            "untilLabel": "2025",
+            "spanLabel": "until 2025",
+            "owner": null,
+            "isCurrent": false,
+            "attribution": {
+                "kind": "user",
+                "label": "a drinker",
+                "sourceKey": null
+            },
+            "contributionId": 5131,
+            "canRemove": false,
+            "hideValue": null
+        },
+        {
+            "name": "A Bar Too Far",
+            "fromLabel": null,
+            "untilLabel": null,
+            "spanLabel": null,
+            "owner": null,
+            "isCurrent": false,
+            "attribution": {
+                "kind": "user",
+                "label": "a drinker",
+                "sourceKey": null
+            },
+            "contributionId": 174,
+            "canRemove": false,
+            "hideValue": null
+        }
+    ],
+    "heritage": null,
+    "reviews": [
+        {
+            "id": 80,
+            "rating": 1,
+            "ratingLabel": "1/10",
+            "body": "As of September this place is a ruse, a facade, it doesn\u2019t exist",
+            "createdAt": "2026-09-16T17:10:31.588Z",
+            "createdAtLabel": "16 Sept 2026",
+            "agoLabel": "16 Sept 2026",
+            "attribution": {
+                "kind": "user",
+                "label": "@wassy",
+                "sourceKey": null
+            },
+            "avatarUrl": "https://pubdb-photos.outerlimits.wtf/avatars/workos_user_01M0ZR6A77MEDHKBHQ99N7QVRE/62e8d1b6-cc75-43da-b801-023356401c6d.webp",
+            "canRemove": false,
+            "canEdit": false,
+            "editedAt": null,
+            "editedLabel": null,
+            "likes": 0,
+            "likedByMe": false
+        }
+    ],
+    "contributions": [
+        {
+            "id": 5133,
+            "field": "status",
+            "fieldLabel": "status",
+            "value": "open",
+            "displayValue": "open",
+            "createdAt": "2026-11-29T07:04:01.280Z",
+            "createdAtLabel": "29 Nov 2026",
+            "attribution": {
+                "kind": "user",
+                "label": "@goatloaf",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 5132,
+            "field": "previous_name",
+            "fieldLabel": "Previous name",
+            "value": "Oberon | 2026",
+            "displayValue": "Oberon (2026)",
+            "createdAt": "2026-11-29T07:03:46.373Z",
+            "createdAtLabel": "29 Nov 2026",
+            "attribution": {
+                "kind": "user",
+                "label": "@goatloaf",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 5131,
+            "field": "previous_name",
+            "fieldLabel": "Previous name",
+            "value": "Graveney and Meadow | 2025",
+            "displayValue": "Graveney and Meadow (2025)",
+            "createdAt": "2026-11-29T07:03:28.657Z",
+            "createdAtLabel": "29 Nov 2026",
+            "attribution": {
+                "kind": "user",
+                "label": "@goatloaf",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 5130,
+            "field": "pinball",
+            "fieldLabel": "Pinball",
+            "value": "no",
+            "displayValue": "Pinball: no",
+            "createdAt": "2026-11-29T06:57:00.170Z",
+            "createdAtLabel": "29 Nov 2026",
+            "attribution": {
+                "kind": "user",
+                "label": "@goatloaf",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 5129,
+            "field": "food",
+            "fieldLabel": "Kitchen",
+            "value": "yes",
+            "displayValue": "Kitchen: yes",
+            "createdAt": "2026-11-29T06:56:56.886Z",
+            "createdAtLabel": "29 Nov 2026",
+            "attribution": {
+                "kind": "user",
+                "label": "@goatloaf",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 5128,
+            "field": "name",
+            "fieldLabel": "Name",
+            "value": "Graveney and Meadow",
+            "displayValue": "Graveney and Meadow",
+            "createdAt": "2026-11-29T06:56:32.777Z",
+            "createdAtLabel": "29 Nov 2026",
+            "attribution": {
+                "kind": "user",
+                "label": "@goatloaf",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 2229,
+            "field": "status",
+            "fieldLabel": "status",
+            "value": "temporarily_closed",
+            "displayValue": "temporarily_closed",
+            "createdAt": "2026-11-21T15:52:52.600Z",
+            "createdAtLabel": "21 Nov 2026",
+            "attribution": {
+                "kind": "user",
+                "label": "@goatloaf",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 1286,
+            "field": "opening_hours",
+            "fieldLabel": "Opening hours",
+            "value": "We-Th 16:00-23:00; Fr-Sa 12:00-00:30",
+            "displayValue": "We-Th 16:00-23:00; Fr-Sa 12:00-00:30",
+            "createdAt": "2026-07-31T16:25:41.413Z",
+            "createdAtLabel": "31 Jul 2026",
+            "attribution": {
+                "kind": "importer",
+                "label": "PubDB",
+                "sourceKey": "pub-times"
+            },
+            "canRemove": false
+        },
+        {
+            "id": 187,
+            "field": "smoking_area",
+            "fieldLabel": "smoking_area",
+            "value": "yes",
+            "displayValue": "yes",
+            "createdAt": "2026-07-30T19:57:20.009Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "anonymous",
+                "label": "Anonymous",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 186,
+            "field": "food",
+            "fieldLabel": "Kitchen",
+            "value": "no",
+            "displayValue": "Kitchen: no",
+            "createdAt": "2026-07-30T19:57:18.979Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "anonymous",
+                "label": "Anonymous",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 185,
+            "field": "live_music",
+            "fieldLabel": "Live music",
+            "value": "no",
+            "displayValue": "Live music: no",
+            "createdAt": "2026-07-30T19:57:17.913Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "anonymous",
+                "label": "Anonymous",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 184,
+            "field": "vinyl",
+            "fieldLabel": "Vinyl",
+            "value": "no",
+            "displayValue": "Vinyl: no",
+            "createdAt": "2026-07-30T19:57:14.501Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "anonymous",
+                "label": "Anonymous",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 183,
+            "field": "open_fire",
+            "fieldLabel": "Open fire",
+            "value": "no",
+            "displayValue": "Open fire: no",
+            "createdAt": "2026-07-30T19:57:09.119Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "anonymous",
+                "label": "Anonymous",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 182,
+            "field": "darts",
+            "fieldLabel": "Dart board",
+            "value": "no",
+            "displayValue": "Dart board: no",
+            "createdAt": "2026-07-30T19:57:08.299Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "anonymous",
+                "label": "Anonymous",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 181,
+            "field": "pool_table",
+            "fieldLabel": "Pool table",
+            "value": "no",
+            "displayValue": "Pool table: no",
+            "createdAt": "2026-07-30T19:57:06.915Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "anonymous",
+                "label": "Anonymous",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 180,
+            "field": "sports_tv",
+            "fieldLabel": "Live sports",
+            "value": "no",
+            "displayValue": "Live sports: no",
+            "createdAt": "2026-07-30T19:57:03.772Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "anonymous",
+                "label": "Anonymous",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 179,
+            "field": "craft_beer",
+            "fieldLabel": "Craft beer",
+            "value": "yes",
+            "displayValue": "Craft beer: yes",
+            "createdAt": "2026-07-30T19:56:55.985Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "anonymous",
+                "label": "Anonymous",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 178,
+            "field": "real_ale",
+            "fieldLabel": "Real ale",
+            "value": "yes",
+            "displayValue": "Real ale: yes",
+            "createdAt": "2026-07-30T19:56:54.906Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "anonymous",
+                "label": "Anonymous",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 177,
+            "field": "garden",
+            "fieldLabel": "Garden",
+            "value": "yes",
+            "displayValue": "Garden: yes",
+            "createdAt": "2026-07-30T19:56:52.634Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "anonymous",
+                "label": "Anonymous",
+                "sourceKey": null
+            },
+            "canRemove": false
+        },
+        {
+            "id": 175,
+            "field": "previous_name",
+            "fieldLabel": "Previous name",
+            "value": "Graveney and Meadow |  | ",
+            "displayValue": "Graveney and Meadow",
+            "createdAt": "2026-07-30T19:54:27.670Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "importer",
+                "label": "PubDB",
+                "sourceKey": "Hellcat"
+            },
+            "canRemove": false
+        },
+        {
+            "id": 174,
+            "field": "previous_name",
+            "fieldLabel": "Previous name",
+            "value": "A Bar Too Far |  | ",
+            "displayValue": "A Bar Too Far",
+            "createdAt": "2026-07-30T19:54:27.669Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "importer",
+                "label": "PubDB",
+                "sourceKey": "Hellcat"
+            },
+            "canRemove": false
+        },
+        {
+            "id": 163,
+            "field": "garden_closes",
+            "fieldLabel": "Garden closes",
+            "value": "12:45 (Saturday) bar 1am",
+            "displayValue": "12:45 (Saturday) bar 1am",
+            "createdAt": "2026-07-30T19:54:27.664Z",
+            "createdAtLabel": "30 Jul 2026",
+            "attribution": {
+                "kind": "importer",
+                "label": "PubDB",
+                "sourceKey": "Hellcat"
+            },
+            "canRemove": false
+        },
+        {
+            "id": 148,
+            "field": "guinness_price",
+            "fieldLabel": "Guinness price",
+            "value": "690",
+            "displayValue": "\u00a36.90",
+            "createdAt": "2025-05-01T12:00:00.000Z",
+            "createdAtLabel": "1 May 2025",
+            "attribution": {
+                "kind": "importer",
+                "label": "PubDB",
+                "sourceKey": "Hellcat"
+            },
+            "canRemove": false
+        },
+        {
+            "id": 140,
+            "field": "guinness_price",
+            "fieldLabel": "Guinness price",
+            "value": "660",
+            "displayValue": "\u00a36.60",
+            "createdAt": "2025-03-01T12:00:00.000Z",
+            "createdAtLabel": "1 Mar 2025",
+            "attribution": {
+                "kind": "importer",
+                "label": "PubDB",
+                "sourceKey": "Hellcat"
+            },
+            "canRemove": false
+        },
+        {
+            "id": 139,
+            "field": "guinness_price",
+            "fieldLabel": "Guinness price",
+            "value": "660",
+            "displayValue": "\u00a36.60",
+            "createdAt": "2024-11-01T12:00:00.000Z",
+            "createdAtLabel": "1 Nov 2024",
+            "attribution": {
+                "kind": "importer",
+                "label": "PubDB",
+                "sourceKey": "Hellcat"
+            },
+            "canRemove": false
+        },
+        {
+            "id": 135,
+            "field": "guinness_price",
+            "fieldLabel": "Guinness price",
+            "value": "645",
+            "displayValue": "\u00a36.45",
+            "createdAt": "2024-09-01T12:00:00.000Z",
+            "createdAtLabel": "1 Sept 2024",
+            "attribution": {
+                "kind": "importer",
+                "label": "PubDB",
+                "sourceKey": "Hellcat"
+            },
+            "canRemove": false
+        },
+        {
+            "id": 133,
+            "field": "guinness_price",
+            "fieldLabel": "Guinness price",
+            "value": "680",
+            "displayValue": "\u00a36.80",
+            "createdAt": "2024-08-01T12:00:00.000Z",
+            "createdAtLabel": "1 Aug 2024",
+            "attribution": {
+                "kind": "importer",
+                "label": "PubDB",
+                "sourceKey": "Hellcat"
+            },
+            "canRemove": false
+        },
+        {
+            "id": 129,
+            "field": "guinness_price",
+            "fieldLabel": "Guinness price",
+            "value": "645",
+            "displayValue": "\u00a36.45",
+            "createdAt": "2024-07-01T12:00:00.000Z",
+            "createdAtLabel": "1 Jul 2024",
+            "attribution": {
+                "kind": "importer",
+                "label": "PubDB",
+                "sourceKey": "Hellcat"
+            },
+            "canRemove": false
+        },
+        {
+            "id": 124,
+            "field": "guinness_price",
+            "fieldLabel": "Guinness price",
+            "value": "635",
+            "displayValue": "\u00a36.35",
+            "createdAt": "2024-04-01T12:00:00.000Z",
+            "createdAtLabel": "1 Apr 2024",
+            "attribution": {
+                "kind": "importer",
+                "label": "PubDB",
+                "sourceKey": "Hellcat"
+            },
+            "canRemove": false
+        }
+    ],
+    "sources": [
+        {
+            "key": "osm",
+            "label": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/927544927",
+            "license": "ODbL"
+        }
+    ],
+    "osmTags": {
+        "amenity": "pub",
+        "building": "yes",
+        "name": "Oberon"
+    },
+    "osmFacts": [
+        {
+            "key": "building",
+            "label": "Building",
+            "value": "yes",
+            "url": null
+        }
+    ],
+    "editable": {
+        "garden": {
+            "value": "yes",
+            "display": "Yes"
+        },
+        "real_ale": {
+            "value": "yes",
+            "display": "Yes"
+        },
+        "craft_beer": {
+            "value": "yes",
+            "display": "Yes"
+        },
+        "food": {
+            "value": "yes",
+            "display": "Yes"
+        },
+        "live_music": {
+            "value": "no",
+            "display": "No"
+        },
+        "sports_tv": {
+            "value": "no",
+            "display": "No"
+        },
+        "pool_table": {
+            "value": "no",
+            "display": "No"
+        },
+        "darts": {
+            "value": "no",
+            "display": "No"
+        },
+        "pinball": {
+            "value": "no",
+            "display": "No"
+        },
+        "open_fire": {
+            "value": "no",
+            "display": "No"
+        },
+        "vinyl": {
+            "value": "no",
+            "display": "No"
+        },
+        "quiz_night": {
+            "value": "unknown",
+            "display": "Not sure"
+        },
+        "karaoke": {
+            "value": "unknown",
+            "display": "Not sure"
+        },
+        "opening_hours": {
+            "value": "We-Th 16:00-23:00; Fr-Sa 12:00-00:30",
+            "display": "We-Th 16:00-23:00; Fr-Sa 12:00-00:30"
+        },
+        "website": {
+            "value": null,
+            "display": null
+        },
+        "phone": {
+            "value": null,
+            "display": null
+        },
+        "description": {
+            "value": null,
+            "display": null
+        },
+        "brewery": {
+            "value": null,
+            "display": null
+        },
+        "guinness_price": {
+            "value": "690",
+            "display": "\u00a36.90"
+        },
+        "garden_closes": {
+            "value": "12:45 (Saturday) bar 1am",
+            "display": "12:45 (Saturday) bar 1am"
+        },
+        "quiz_night_day": {
+            "value": null,
+            "display": null
+        },
+        "karaoke_night_day": {
+            "value": null,
+            "display": null
+        },
+        "last_orders": {
+            "value": null,
+            "display": null
+        },
+        "kicked_out": {
+            "value": null,
+            "display": null
+        },
+        "photo_url": {
+            "value": null,
+            "display": null
+        },
+        "previous_name": {
+            "value": null,
+            "display": null
+        },
+        "previous_name_removed": {
+            "value": null,
+            "display": null
+        },
+        "name": {
+            "value": "Graveney and Meadow",
+            "display": "Graveney and Meadow"
+        },
+        "amenity": {
+            "value": "pub",
+            "display": "Pub"
+        },
+        "brand": {
+            "value": null,
+            "display": null
+        },
+        "status": {
+            "value": "open",
+            "display": "Open"
+        }
+    },
+    "session": {
+        "day": 6,
+        "short": "Sun",
+        "long": "Sunday"
+    }
+}

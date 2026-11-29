@@ -35,4 +35,15 @@ public struct PubSummary: Decodable, Hashable, Sendable, Identifiable {
     public let listed: Bool
     /// A line from the pub's reviews to show on its card; nil when none is chosen.
     public let quote: Quote?
+    /// Open again after being shut, for 60 days (S32): "Reopened Nov 2026".
+    /// Nil otherwise, and from an older server.
+    public let reopened: Reopened?
+}
+
+/// A pub that has come back (S32).
+public struct Reopened: Decodable, Hashable, Sendable {
+    /// When a drinker said it was open again, ISO 8601.
+    public let at: String
+    /// "Reopened Nov 2026", ready for a badge.
+    public let label: String
 }

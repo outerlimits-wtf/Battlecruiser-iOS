@@ -484,6 +484,15 @@ Graveney And Meadow is the first pub to reopen. The user wants a badge on it.
 - Later (roadmap, not now): a future opening date (`opens_on`, a date field in the Fix
   panel) shown as "Opens 3 Dec", then notifying people nearby.
 
+### S33. Search finds the name a drinker gave a pub [B9, new]
+
+Found 2026-11-29: Graveney and Meadow (OSM still says Oberon; a drinker renamed it)
+can't be found by "Graveney" or "Meadow", only by "Oberon". The search matches the
+stored OSM name, not the name the pub goes by.
+- `q` matches the current name (the latest `name` contribution, else OSM's), and
+  former names too, so "Oberon" still finds it.
+- The same for `/pins` with `q`.
+
 ## For the web client
 
 Changes the iOS app has made that the web should copy (not server work):

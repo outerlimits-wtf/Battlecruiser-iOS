@@ -71,9 +71,14 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
 - [x] **U32 · Half → peek shrinks the photo into the thumbnail** instead of fading to a
   new layout (matched geometry between the panel's photo and the peek row's thumb).
   Done: recorded in the Simulator and looked at frame by frame; Reduce Motion fades.
-- [ ] **U33 · A "Reopened" badge** on a pub that went from closed to open in the last
+- [x] **U33 · A "Reopened" badge** on a pub that went from closed to open in the last
   two months ("Reopened Nov 2026"), on cards and the panel header. **S32** (server says
   so, and the label). Done: S32 live and the badge on Graveney And Meadow.
+
+- [ ] **B9 · Search can't find a pub by a name a drinker gave it** (found 2026-11-29
+  checking U33): "Graveney" finds nothing, "Oberon" finds Graveney and Meadow, because
+  the server's search matches OSM's name. **S33** (server). Done: "Graveney" and
+  "Meadow" find it (and "Oberon" still does, as a former name).
 
 **Roadmap from this batch (not now):**
 - **An opening date to come.** Put in "reopens 3 December" for a pub; it shows on the
@@ -428,3 +433,15 @@ older lines in the archive):
   ShrinkingPhotoTests; package tests pass; app builds. **Needs a person:** the feel on
   a phone, and a pub whose carousel was scrolled (the copy is always the first photo).
   **Next: U33** (needs S32 in pubdb first).
+- 2026-11-29 · U33 · Built **S32** in pubdb (`e4d73b9`): `reopenedAt` from the status
+  history (the first "open" after the last closed state; a listing error doesn't
+  count), and `reopened { at, label: "Reopened Nov 2026" }` on summaries and details
+  for 60 days, else null. Spec and contract updated; 787 tests pass. **Deployed** under
+  the standing go-ahead: backup `pubdb-2026-11-29-1555.sqlite.gz`, 787 pass on the Pi.
+  App: `PubSummary.reopened` (`Reopened`), `ReopenedBadge` (green capsule with an
+  arrow, so it reads without colour) under the name on cards and the panel header.
+  New fixture `pub-detail-graveney-1129` (live, documented in test-fixtures.md) and
+  tests; package tests pass; app builds. **Checked in the Simulator:** the card and
+  the panel show "Reopened Nov 2026", and VoiceOver reads it in the card's label.
+  Found **B9** (search by a drinker's name). **Needs a person:** nothing more.
+  **Next: B9** (S33 in pubdb).

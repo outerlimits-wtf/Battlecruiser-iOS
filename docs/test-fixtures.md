@@ -51,6 +51,11 @@ counts, most first) was added the same day for the operator picker (U3). They ca
 `summaryLines` and so on. `ServerAsksFixtureTests` decodes them; each Phase H step adds
 checks for the fields it models.
 
+`pub-detail-graveney-1129` (`GET /pubs/way%2F927544927?at=2026-11-29T16:00:00Z`, captured
+2026-11-29 after S29–S32 were deployed) is Graveney and Meadow, the first pub to
+reopen: it carries `reopened` (S32), a timeline with a rename stop (S29), and
+`agoLabel` on reviews (S31).
+
 Not captured: `/me` and `/me/blocks` need a signed-in session (curl without one gets
 `{"user":null,"authRequired":true}`).
 

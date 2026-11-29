@@ -128,6 +128,19 @@ struct PubDetailDecodingTests {
         #expect(review.editedLabel == "edited 2h ago")
     }
 
+    /// S32, live: Graveney and Meadow reopened on 29 Nov 2026.
+    @Test func aReopenedPubSaysSo() throws {
+        let detail = try Fixture.decode(PubDetail.self, from: "pub-detail-graveney-1129")
+        #expect(detail.summary.reopened?.label == "Reopened Nov 2026")
+        #expect(detail.reviews.allSatisfy { $0.agoLabel != nil })
+        #expect(detail.timeline.contains { $0.name == "Oberon" })
+    }
+
+    @Test func anOlderPubSummaryHasNoReopened() throws {
+        let detail = try Fixture.decode(PubDetail.self, from: "pub-detail-the-bedford-1127")
+        #expect(detail.summary.reopened == nil)
+    }
+
     @Test func timelineStartsOnTheCurrentName() throws {
         let detail = try Fixture.decode(PubDetail.self, from: "pub-detail-the-bedford")
 
