@@ -559,3 +559,14 @@ older lines in the archive):
   Late panel no longer has the toggle. **Needs S34 + S35 deployed** (the user's
   go-ahead, backup first), then check Highest/Lowest rated and Cheapest/Most expensive
   live. **Next:** H3e (`hours.sourceLabel`), then H13 (sources) last.
+- 2026-11-29 · deploy S34–S35 · With the user's go-ahead: backup
+  `pubdb-2026-11-29-1914.sqlite.gz` (5946 pubs, 97 reviews, 4990 contributions; same
+  harmless macOS `mapfile` pruning error), pushed pubdb `main` (`9f148e6`), 801 tests
+  passed on the Pi, deployed (`GET /api/v1/meta -> 200`). Checked live and in the
+  Simulator with AXe: central London now reads "439 pubs · ● 326 open" (paging header,
+  S34; three live pages verified across `offset=0/200/400`), `meta.sorts` returns all
+  seven sorts, and Highest rated, Lowest rated, Cheapest and Most expensive all reorder
+  the list live with no ignored-filter note. `meta-1129` fixture re-captured with
+  `sorts` and checked in `MetaDecodingTests`. **Needs a person:** scroll past 200 in
+  the list on a phone to check paging feel. **Next:** H3e (`hours.sourceLabel`);
+  checking with the user whether to drop H13 (sources).

@@ -42,6 +42,11 @@ struct MetaDecodingTests {
         // S23: the price takes a paid date, back as far as the limit.
         #expect(newer.contributableFields.filter(\.datable).map(\.key) == ["guinness_price"])
         #expect(newer.limits.maxObservedDays == 90)
+        // S35: the sort menu comes from /meta, default (nil) first.
+        #expect(newer.sorts?.first == SortOption(key: nil, label: "Open first"))
+        #expect(newer.sorts?.map(\.key) == [
+            nil, "latest_close", "rating_desc", "rating_asc", "price_asc", "price_desc", "distance",
+        ])
     }
 
     @Test func sevenWeekdaysMondayFirst() {
