@@ -57,7 +57,7 @@ struct ReviewComposer: View {
                 .font(Typography.secondary.weight(.semibold))
                 .foregroundStyle(rating == nil ? Palette.inkMuted : Palette.ink)
                 .accessibilityHidden(true)
-            TextField("Great pint, shocking carpet…", text: $text, axis: .vertical)
+            TextField("A few words (optional): great pint, shocking carpet…", text: $text, axis: .vertical)
                 .lineLimit(3...6)
                 .padding(Metrics.m)
                 .background(Palette.surfaceSunken, in: RoundedRectangle(cornerRadius: Metrics.inputRadius))
@@ -69,9 +69,11 @@ struct ReviewComposer: View {
                 Text(error).font(Typography.secondary).foregroundStyle(Palette.bad)
             }
             HStack(spacing: Metrics.s) {
+                // Greyed until there's a score: the words are optional, the score isn't.
                 Button(actionTitle, action: post)
-                    .buttonStyle(ChipStyle(isSelected: true))
-                    .disabled(isPosting)
+                    .buttonStyle(ChipStyle(isSelected: rating != nil))
+                    .disabled(isPosting || rating == nil)
+                    .accessibilityHint(rating == nil ? "Pick a score first." : "")
                 if let onCancel {
                     Button("Cancel", action: onCancel)
                         .buttonStyle(ChipStyle())

@@ -370,3 +370,14 @@ older lines in the archive):
   AX2. PubDetailFeature tests pass; app builds. **Not seen in the app:** the form
   needs a signed-in session. **Needs a person:** open the review form on a phone.
   **Next: U31.**
+- 2026-11-29 · U31 · Review form: Post (and Save) stays unselected and disabled until a
+  score is picked (VoiceOver hint "Pick a score first."); the words field reads "A few
+  words (optional): …". Your own review has a red Delete beside Edit (`ReviewRow`),
+  asking first ("Delete your review?"), also a VoiceOver action; the menu's delete
+  shares `ReviewsTab.delete`. Dates: built **S31** in pubdb (`7529d05`, not deployed):
+  `PubDetail.reviews[].agoLabel` ("2 days ago", the date after a month, from the
+  request's `at`, as feed and profile reviews have), the web draws it; the app decodes
+  it (`Review.whenLabel`, the date from an older server). 783 bun tests and all
+  package tests pass; app builds. **Not seen:** needs sign-in and the deploy. **Waiting
+  on the go-ahead to deploy S29–S31** (backup first); box stays open until then.
+  **Next: B6** (carousel swipe at half).

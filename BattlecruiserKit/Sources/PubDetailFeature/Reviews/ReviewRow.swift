@@ -10,6 +10,10 @@ struct ReviewRow: View {
     let context: PanelContext
     /// Opens your own review in the composer; nil on anyone else's.
     var onEdit: (() -> Void)? = nil
+    /// Deletes your own review, once confirmed; nil on anyone else's.
+    var onDelete: (() -> Void)? = nil
+
+    @State private var confirmsDelete = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -23,7 +27,20 @@ struct ReviewRow: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("Edit my review")
                 }
+                if onDelete != nil {
+                    Button("Delete", systemImage: "trash") { confirmsDelete = true }
+                        .font(Typography.secondary.weight(.semibold))
+                        .foregroundStyle(Palette.bad)
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Delete my review")
+                        .accessibilityHint("Asks before deleting.")
+                }
             }
+        }
+        .confirmationDialog("Delete your review?", isPresented: $confirmsDelete, titleVisibility: .visible) {
+            Button("Delete my review", role: .destructive) { onDelete?() }
+        } message: {
+            Text("Its score, words and likes go for good.")
         }
     }
 
@@ -55,6 +72,9 @@ struct ReviewRow: View {
             if let onEdit {
                 Button("Edit my review", action: onEdit)
             }
+            if onDelete != nil {
+                Button("Delete my review") { confirmsDelete = true }
+            }
         }
     }
 
@@ -76,9 +96,9 @@ struct ReviewRow: View {
         }
     }
 
-    /// "11 Sept 2026 · edited 2h ago" once changed.
+    /// "2 days ago · edited 2h ago" once changed.
     private var dateLine: String {
-        review.editedLabel.map { "\(review.createdAtLabel) · \($0)" } ?? review.createdAtLabel
+        review.editedLabel.map { "\(review.whenLabel) · \($0)" } ?? review.whenLabel
     }
 
     private var openProfile: (() -> Void)? {

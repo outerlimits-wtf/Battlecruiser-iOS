@@ -97,6 +97,20 @@ struct PubDetailDecodingTests {
         // Fixtures from before S28 carry no edit fields.
         #expect(review.canEdit == nil)
         #expect(review.editedLabel == nil)
+        // Before S31: no "ago" label, so the date shows.
+        #expect(review.whenLabel == "11 Sept 2026")
+    }
+
+    /// S31, written from the spec until a live fixture exists.
+    @Test func aRecentReviewSaysHowLongAgo() throws {
+        let json = Data("""
+        { "id": 1, "rating": 7, "body": "Good", "createdAt": "2026-11-27T12:00:00.000Z",
+          "createdAtLabel": "27 Nov 2026", "agoLabel": "2 days ago",
+          "attribution": { "kind": "user", "label": "@someone", "sourceKey": null } }
+        """.utf8)
+        let review = try JSONDecoder().decode(Review.self, from: json)
+
+        #expect(review.whenLabel == "2 days ago")
     }
 
     /// S28, written from the spec until a live fixture exists.
