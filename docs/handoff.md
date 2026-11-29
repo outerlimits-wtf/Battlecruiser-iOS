@@ -68,7 +68,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
 - [x] **B8 · ~~Swiping half → full also scrolls the content~~** Not a bug: the
   sheet was already at full (a pub opened from a search opens at full), so the swipe
   scrolled the content as it should. See the B8 log line.
-- [ ] **U32 · Half → peek shrinks the photo into the thumbnail** instead of fading to a
+- [x] **U32 · Half → peek shrinks the photo into the thumbnail** instead of fading to a
   new layout (matched geometry between the panel's photo and the peek row's thumb).
   Done: recorded in the Simulator and looked at frame by frame; Reduce Motion fades.
 - [ ] **U33 · A "Reopened" badge** on a pub that went from closed to open in the last
@@ -416,3 +416,15 @@ older lines in the archive):
   to the second photo with the sheet still at half; a swipe up from the strip takes
   the sheet to full with the content at its top. So B6 holds at half too. Docs only.
   **Next: U32.**
+- 2026-11-29 · U32 · As the sheet settles at peek, `ShrinkingPhoto` (a copy of the
+  first photo over the panel, invisible while open) starts exactly over the strip's
+  first slot and shrinks into the peek bar's 52 pt thumbnail; the bar appears at once
+  over the strip with its own photo's space left empty (`PubCard(hidesPhoto:)`,
+  `PeekBar(hidesPhoto:)`), so only the photo moves. Going up, the bar gives way to the
+  strip as the drag starts. Reduce Motion: no morph, the bar fades in as before. A
+  first try that faded the bar in left the strip ghosting through; changed. **Checked
+  in the Simulator** by recording half → peek → half on The Moon Under Water and
+  reading the frames: the photo shrinks into place with nothing doubled. New
+  ShrinkingPhotoTests; package tests pass; app builds. **Needs a person:** the feel on
+  a phone, and a pub whose carousel was scrolled (the copy is always the first photo).
+  **Next: U33** (needs S32 in pubdb first).
