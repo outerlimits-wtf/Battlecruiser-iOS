@@ -533,3 +533,13 @@ Changes the iOS app has made that the web should copy (not server work):
 - The web has no UI for `DELETE /api/v1/me` (delete account), which the App Store
   requires of the iOS app, or for `DELETE /api/v1/me/avatar`.
 - A malformed `lon` reports `field: "lat"`.
+
+## Small server nits noted (not blocking)
+
+- **`contributorLabel` with zero contributors** (noticed 2026-11-29 on The Sherlock
+  Holmes): returns `"Crowd-sourced by 0 people"` when nobody has contributed to a pub;
+  should be `null`.
+- **Single-year timeline span** (noticed 2026-11-29 on Graveney and Meadow): `spanLabel`
+  reads `"2026–2026"` instead of `"2026"`.
+- **Retired feature key in feed** (noticed 2026-11-28): an old `irish_pub` contribution
+  shows its raw key (`"IRISH_PUB no"`) after S25 retired the feature.
