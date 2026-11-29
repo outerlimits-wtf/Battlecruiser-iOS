@@ -75,7 +75,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
   two months ("Reopened Nov 2026"), on cards and the panel header. **S32** (server says
   so, and the label). Done: S32 live and the badge on Graveney And Meadow.
 
-- [ ] **B9 · Search can't find a pub by a name a drinker gave it** (found 2026-11-29
+- [x] **B9 · Search can't find a pub by a name a drinker gave it** (found 2026-11-29
   checking U33): "Graveney" finds nothing, "Oberon" finds Graveney and Meadow, because
   the server's search matches OSM's name. **S33** (server). Done: "Graveney" and
   "Meadow" find it (and "Oberon" still does, as a former name).
@@ -445,3 +445,9 @@ older lines in the archive):
   the panel show "Reopened Nov 2026", and VoiceOver reads it in the card's label.
   Found **B9** (search by a drinker's name). **Needs a person:** nothing more.
   **Next: B9** (S33 in pubdb).
+- 2026-11-29 · B9 · Built **S33** in pubdb (`62ef575`): `q` also matches a pub's `name`
+  contributions (normalised as the name is), so a pub a drinker renamed is found by
+  its new name and OSM's. Spec updated; new test; 788 pass. **Deployed:** backup
+  `pubdb-2026-11-29-1600.sqlite.gz`, 788 pass on the Pi. Live, "graveney" now returns
+  Graveney Gin and Graveney and Meadow. No app change. **Next:** the batch is done;
+  older open steps remain (U1, U20, H3e and the server asks S21–S24, S27; H13 last).
