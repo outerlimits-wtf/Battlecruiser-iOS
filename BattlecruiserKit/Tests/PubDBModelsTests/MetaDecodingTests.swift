@@ -76,4 +76,16 @@ struct MetaDecodingTests {
         #expect(meta.limits.minRating < meta.limits.maxRating)
         #expect(meta.limits.clientMaxSide > 0)
     }
+
+    @Test func sortsDecodeDefaultAndKeysAndStayOptionalOnOlderServers() throws {
+        #expect(meta.sorts == nil)
+        let decoded = try JSONDecoder().decode([SortOption].self, from: Data(#"""
+        [{"key": null, "label": "Open first"},
+         {"key": "rating_desc", "label": "Highest rated"}]
+        """#.utf8))
+        #expect(decoded == [
+            SortOption(key: nil, label: "Open first"),
+            SortOption(key: "rating_desc", label: "Highest rated"),
+        ])
+    }
 }

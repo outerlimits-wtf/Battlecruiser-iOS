@@ -3,10 +3,11 @@ import DesignSystem
 import PubDBClient
 import PubDBModels
 
-/// The web's filter pills, scrolling sideways under the search bar. Pills
-/// marked ▾ open a panel; the rest switch on and off. Whatever is set moves
-/// to the front, filled in and saying what it is ("Oddity", "Taproom +2"),
-/// so the filters at work are never scrolled out of sight.
+/// Sort and the filter pills, scrolling sideways under the search bar. Sort
+/// sits first, apart from the filters, as a menu; filter pills marked ▾ open a
+/// panel, and the rest switch on and off. Whatever filter is set moves to the
+/// front of the filters, filled in and saying what it is ("Oddity",
+/// "Taproom +2"), so active filters are never scrolled out of sight.
 struct FilterRow: View {
     @Binding var query: PubQuery
     @Binding var openPanel: FilterPanel?
@@ -16,14 +17,21 @@ struct FilterRow: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Metrics.s) {
+                sortMenu
+                Rectangle()
+                    .fill(Palette.inkFaint.opacity(0.35))
+                    .frame(width: 1, height: 18)
+                    .accessibilityHidden(true)
                 ForEach(FilterPill.ordered(for: query)) { pill in
                     view(for: pill)
                 }
                 if query.activeFilterCount > 0 {
                     Button("Reset") {
                         let search = query.search
+                        let sort = query.sort
                         query = PubQuery()
                         query.search = search
+                        query.sort = sort
                         openPanel = nil
                     }
                     .buttonStyle(PillStyle())
@@ -34,6 +42,31 @@ struct FilterRow: View {
             .padding(.vertical, 6)
             .animation(reduceMotion ? nil : .default, value: FilterPill.ordered(for: query))
         }
+    }
+
+    private var sortMenu: some View {
+        let options = FilterOptions.sorts(from: meta)
+        let selection = Binding<String?>(
+            get: { query.sort },
+            set: {
+                query.sort = $0
+                openPanel = nil
+            }
+        )
+        return Menu {
+            Picker("Sort", selection: selection) {
+                ForEach(options) { option in
+                    Text(option.label).tag(option.key)
+                }
+            }
+        } label: {
+            Text("\(FilterLabels.sort(query, options: options)) ▾")
+                .pillSurface(isActive: query.sort != nil)
+        }
+        .accessibilityLabel("Sort")
+        .accessibilityValue(FilterLabels.sortValue(query, options: options))
+        .accessibilityHint("Changes the list order")
+        .accessibilityAddTraits(query.sort != nil ? .isSelected : [])
     }
 
     @ViewBuilder

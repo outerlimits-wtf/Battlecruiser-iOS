@@ -25,6 +25,8 @@ public struct Meta: Decodable, Hashable, Sendable {
     public let xpRules: [XPRule]?
     /// Every state a pub can be in, in picker order (S21); nil from an older server.
     public let statuses: [StatusOption]?
+    /// The sort menu for `/pubs`, default (`key == nil`) first (S35); nil from an older server.
+    public let sorts: [SortOption]?
 }
 
 /// One state a pub can be in, as the "Still there?" picker offers it (S21).

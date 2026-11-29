@@ -50,7 +50,7 @@ struct PubQueryTests {
         query.listed = true
         query.maxGuinnessPence = 600
         query.includeClosed = true
-        query.latestClose = true
+        query.sort = "rating_desc"
 
         let sent = items(.pubs(matching: query, in: area, near: nil, limit: 200))
 
@@ -64,8 +64,8 @@ struct PubQueryTests {
         #expect(sent["hasHours"] == nil && sent["hasPhoto"] == "1" && sent["listed"] == "1")
         #expect(sent["maxGuinnessPrice"] == "600")
         #expect(sent["status"] == "any")
-        #expect(sent["sortBy"] == "latest_close")
-        #expect(query.activeFilterCount == 12)
+        #expect(sent["sortBy"] == "rating_desc")
+        #expect(query.activeFilterCount == 11)
     }
 
     @Test func stillOpenAtMeansTonightUnlessADayIsPicked() {
@@ -96,13 +96,14 @@ struct PubQueryTests {
         #expect(items(.pubs(matching: everywhere, in: area, near: nil, limit: 200))["bbox"] == nil)
     }
 
-    @Test func pinsCarryTheFiltersButNeverAnAreaOrLimit() {
+    @Test func pinsCarryTheFiltersButNeverAnAreaLimitOrSort() {
         var query = PubQuery()
         query.minRating = 7
+        query.sort = "price_asc"
 
         let sent = items(.pins(matching: query))
 
         #expect(sent["minRating"] == "7")
-        #expect(sent["bbox"] == nil && sent["limit"] == nil)
+        #expect(sent["bbox"] == nil && sent["limit"] == nil && sent["sortBy"] == nil)
     }
 }

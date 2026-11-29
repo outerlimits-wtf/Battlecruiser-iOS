@@ -89,7 +89,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
   App: sends `offset=0`, loads the next page as the last cards come into view, and the
   footer only says "that's the lot" at the real end. Done: in pubdb's tests, and once
   S34 is live, scrolling past 200 in the Simulator keeps going.
-- [ ] **U34 · Sort, apart from the filters.** A "Sort ▾" menu beside the filter pills:
+- [x] **U34 · Sort, apart from the filters.** A "Sort ▾" menu beside the filter pills:
   the default (open first, nearest), Latest open, Highest rated, Lowest rated,
   Cheapest, Most expensive, Distance. **S35** (server: `sortBy` keys `rating_desc`,
   `rating_asc`, `price_asc`, `price_desc`, and `meta.sorts` with key and label). App:
@@ -541,3 +541,21 @@ older lines in the archive):
   package tests pass, app builds; the old-server fallback checked in the Simulator
   against production. **Needs S34 deployed** (the user's go-ahead, backup first), then a
   person: scroll past 200 zoomed out over London. **Next: U34** (S35 in pubdb first).
+- 2026-11-29 · U34 · **pubdb `9f148e6` (S35, not deployed):** `sortBy` adds `rating_desc`,
+  `rating_asc`, `price_asc`, `price_desc` (unranked/unpriced pubs last either way, not
+  grouped by open state, ties nearest first then by name; `scopeLabel` says "Near you")
+  and `/meta` publishes `sorts [{ key, label }]` in menu order (`src/lib/sorts.ts`);
+  spec, contract, filter, meta and list tests updated; 801 `bun test` pass and web
+  bundle builds. **App:** `SortOption` and `Meta.sorts`; `PubQuery.latestClose` becomes
+  `sort: String?` (excluded from `activeFilterCount` and `/pins`; `PinsModel` ignores
+  sort-only changes); `FilterRow` opens with a `Sort ▾` `Menu` (`Picker`, sharing
+  `pillSurface` with `PillStyle`, hairline-divided from the filter pills, VoiceOver
+  label/value/hint) drawn from `meta.sorts` with `FilterOptions.fallbackSorts`, and
+  Reset/Clear filters preserve the sort; "Latest closing first" leaves `LateFilterPanel`.
+  New model, query, pins and label tests; package tests pass, app builds. **Checked in
+  the Simulator with AXe** against production (without S35): the menu lists all seven
+  sorts with a checkmark on the current one, `Latest open` and `Distance` highlight the
+  pill and reorder the list live, picking a sort closes an open filter panel, and the
+  Late panel no longer has the toggle. **Needs S34 + S35 deployed** (the user's
+  go-ahead, backup first), then check Highest/Lowest rated and Cheapest/Most expensive
+  live. **Next:** H3e (`hours.sourceLabel`), then H13 (sources) last.

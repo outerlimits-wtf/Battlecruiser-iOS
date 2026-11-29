@@ -59,6 +59,18 @@ struct PinsModelTests {
         #expect(source.calls == 0)
     }
 
+    @Test func changingSortAloneDoesNotRefetchPins() async {
+        let source = FakePinsSource([])
+        let model = PinsModel(source: source)
+        var sorted = PubQuery()
+        sorted.sort = "price_asc"
+
+        model.queryChanged(sorted)
+        await model.loadTask?.value
+
+        #expect(source.calls == 0)
+    }
+
     @Test func newFiltersFetchWithThem() async {
         let source = FakePinsSource([.changed(PinCollection(pins: []))])
         let model = PinsModel(source: source)

@@ -30,9 +30,26 @@ struct FilterLabelsTests {
     @Test func pillsThatAreSetMoveToTheFront() {
         var query = PubQuery()
         #expect(Array(FilterPill.ordered(for: query).prefix(2)) == [.panel(.late), .panel(.kind)])
-        query.latestClose = true
+        query.closesAfter = "01:00"
         query.minRating = 7
         #expect(Array(FilterPill.ordered(for: query).prefix(2)) == [.panel(.late), .panel(.rating)])
+    }
+
+    @Test func sortIsApartFromTheLateFilterAndFallsBackWithoutMeta() {
+        var query = PubQuery()
+        #expect(FilterLabels.sort(query) == "Sort")
+        #expect(FilterLabels.sortValue(query) == "Open first")
+        query.sort = "latest_close"
+        #expect(FilterLabels.sort(query) == "Latest open")
+        #expect(!FilterLabels.isActive(.late, in: query))
+        query.sort = "price_asc"
+        #expect(FilterLabels.sort(query) == "Cheapest")
+        #expect(FilterLabels.sortValue(query) == "Cheapest")
+        let custom = [SortOption(key: nil, label: "Default"), SortOption(key: "price_asc", label: "Cheapest pint")]
+        #expect(FilterLabels.sort(query, options: custom) == "Cheapest pint")
+        #expect(FilterOptions.sorts(from: nil).map(\.key) == [
+            nil, "latest_close", "rating_desc", "rating_asc", "price_asc", "price_desc", "distance",
+        ])
     }
 
     @Test func openLateSaysTheTimeAsPeopleDo() {

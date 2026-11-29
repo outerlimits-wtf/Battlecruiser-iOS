@@ -2,8 +2,7 @@ import SwiftUI
 import DesignSystem
 import PubDBClient
 
-/// "HOW LATE": still open at a time tonight (or on the day picked under
-/// Hours), and the latest closing first.
+/// "HOW LATE": still open at a time tonight (or on the day picked under Hours).
 struct LateFilterPanel: View {
     @Binding var query: PubQuery
 
@@ -22,9 +21,6 @@ struct LateFilterPanel: View {
         Text(query.openOnDay == nil ? "Tonight. Pick a day under Hours for another night." : "On the day picked under Hours.")
             .font(Typography.secondary)
             .foregroundStyle(Palette.inkMuted)
-        Toggle("Latest closing first", isOn: $query.latestClose)
-            .font(Typography.body)
-            .tint(Palette.good)
     }
 }
 

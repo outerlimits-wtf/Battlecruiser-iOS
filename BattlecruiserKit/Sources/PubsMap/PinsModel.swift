@@ -29,15 +29,16 @@ public final class PinsModel {
 
     public init(source: any PinsSource, query: PubQuery = PubQuery(), now: @escaping () -> Date = { Date() }) {
         self.source = source
-        self.query = query
+        self.query = query.withoutSort
         self.now = now
     }
 
     /// The filters changed: fetch for the new ones. The old pins stay until
-    /// the new ones arrive.
+    /// the new ones arrive. Changing only the list's sort order does nothing.
     public func queryChanged(_ query: PubQuery) {
-        guard query != self.query else { return }
-        self.query = query
+        let filtered = query.withoutSort
+        guard filtered != self.query else { return }
+        self.query = filtered
         refresh()
     }
 
