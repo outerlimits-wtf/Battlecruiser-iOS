@@ -5,6 +5,8 @@ extension Endpoint {
     private struct ContributionBody: Encodable, Sendable {
         let field: String
         let value: String
+        /// "2026-11-27", the day it was seen (S23); left out when nil.
+        let observedOn: String?
     }
 
     private struct ReviewBody: Encodable, Sendable {
@@ -36,9 +38,10 @@ extension Endpoint {
 
     /// Sends `at` and the location like `GET /pubs/{id}`, because the `201`
     /// carries the updated pub as that GET would draw it (S12).
-    static func contribute(to pubID: String, field: String, value: String, near location: Coordinate? = nil) -> Endpoint {
+    /// `observedOn` dates a `datable` field's report (S23): "2026-11-27".
+    static func contribute(to pubID: String, field: String, value: String, observedOn: String? = nil, near location: Coordinate? = nil) -> Endpoint {
         Endpoint(method: .post, path: ["pubs", pubID, "contributions"], query: QueryItems.location(location),
-                 body: .json(ContributionBody(field: field, value: value)))
+                 body: .json(ContributionBody(field: field, value: value, observedOn: observedOn)))
     }
 
     static func removeContribution(_ id: Int, from pubID: String) -> Endpoint {

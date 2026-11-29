@@ -55,7 +55,7 @@ checks for the fields it models.
 2026-11-29 after S29–S32 were deployed) is Graveney and Meadow, the first pub to
 reopen: it carries `reopened` (S32), a timeline with a rename stop (S29), and
 `agoLabel` on reviews (S31).
-`meta-1129` (`GET /meta`, captured 2026-11-29) adds `statuses` (S21) `kind: time` on `garden_closes` (S22) and `brand` as the Operator, `kind: operator` (S24).
+`meta-1129` (`GET /meta`, captured 2026-11-29) adds `statuses` (S21) `kind: time` on `garden_closes` (S22) `brand` as the Operator, `kind: operator` (S24), and `datable` with `limits.maxObservedDays` (S23).
 
 Not captured: `/me` and `/me/blocks` need a signed-in session (curl without one gets
 `{"user":null,"authRequired":true}`).

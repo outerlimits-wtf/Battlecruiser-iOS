@@ -7,11 +7,15 @@ struct PriceReport: View {
     let title: String
     let min: Int
     let max: Int
+    /// The price field takes a paid date (S23): show the When row.
+    var datable = false
+    var maxDays = PaidDate.fallbackMaxDays
     let writer: FactWriter
 
     @State private var isOpen = false
     @State private var input = ""
     @State private var error: String?
+    @State private var paidOn = Date.now
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.s) {
@@ -27,6 +31,9 @@ struct PriceReport: View {
                 }
                 .padding(Metrics.s)
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.inputRadius))
+                if datable {
+                    WhenRow(date: $paidOn, maxDays: maxDays)
+                }
                 if let error {
                     Text(error).font(Typography.secondary).foregroundStyle(Palette.bad)
                 }
@@ -40,8 +47,9 @@ struct PriceReport: View {
             return
         }
         error = nil
-        writer.send("guinness_price", String(pence))
+        writer.send("guinness_price", String(pence), observedOn: datable ? PaidDate.observedOn(paidOn, now: .now) : nil)
         input = ""
+        paidOn = .now
         isOpen = false
     }
 }

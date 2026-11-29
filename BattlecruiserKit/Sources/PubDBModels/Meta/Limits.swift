@@ -21,6 +21,8 @@ public struct Limits: Decodable, Hashable, Sendable {
     public let maxReportNote: Int?
     /// The largest profile picture the server takes (S13).
     public let maxAvatarBytes: Int?
+    /// How many days back a dated write (`observedOn`) may go (S23); nil from an older server.
+    public let maxObservedDays: Int?
     /// What a handle may be (S13).
     public let username: UsernameRules?
     /// Page sizes for the paged lists (S13).

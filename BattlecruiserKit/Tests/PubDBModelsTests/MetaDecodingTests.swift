@@ -39,6 +39,9 @@ struct MetaDecodingTests {
         let kinds = Dictionary(uniqueKeysWithValues: newer.contributableFields.map { ($0.key, $0.kind) })
         #expect(kinds["garden_closes"] == .time)
         #expect(kinds["opening_hours"] == .hours)
+        // S23: the price takes a paid date, back as far as the limit.
+        #expect(newer.contributableFields.filter(\.datable).map(\.key) == ["guinness_price"])
+        #expect(newer.limits.maxObservedDays == 90)
     }
 
     @Test func sevenWeekdaysMondayFirst() {

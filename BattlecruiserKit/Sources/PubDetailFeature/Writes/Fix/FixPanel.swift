@@ -26,7 +26,7 @@ struct FixPanel: View {
                     SectionHeader(group.title)
                     ForEach(group.items) { item in
                         FixRow(item: item, detail: detail, meta: meta, loadBrands: writer.context.writer.brands) {
-                            writer.send(item.field.key, $0)
+                            writer.send(item.field.key, $0, observedOn: $1)
                         }
                     }
                 }
@@ -50,7 +50,10 @@ struct FixRow: View {
     let detail: PubDetail
     let meta: Meta?
     let loadBrands: () async throws -> [Brand]
-    let send: (String) -> Void
+    /// The value, and the day it was seen for a `datable` field (S23).
+    let sendDated: (String, String?) -> Void
+
+    private func send(_ value: String) { sendDated(value, nil) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.xs) {
@@ -75,7 +78,7 @@ struct FixRow: View {
         case .text, .url, .phone, .other:
             TextValueEditor(field: field, current: current, send: send)
         case .price:
-            PriceEditor(field: field, current: current, send: send)
+            PriceEditor(field: field, current: current, maxDays: meta?.limits.maxObservedDays ?? PaidDate.fallbackMaxDays, send: sendDated)
         case .amenity:
             AmenityEditor(field: field, current: current, kinds: meta?.venueKinds ?? [], send: send)
         case .weekday:

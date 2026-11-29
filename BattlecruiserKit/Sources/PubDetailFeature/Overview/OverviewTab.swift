@@ -12,6 +12,9 @@ struct OverviewTab: View {
     /// Signed in: answering features and reporting prices.
     let writer: FactWriter?
     let priceBounds: ClosedRange<Int>
+    /// The price form's When row (S23): whether the field takes a date, and how far back.
+    var priceDatable = false
+    var maxObservedDays = PaidDate.fallbackMaxDays
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.xl) {
@@ -30,6 +33,8 @@ struct OverviewTab: View {
                     title: summary.guinness == nil ? "Add the price of a Guinness" : "Report the price you paid",
                     min: priceBounds.lowerBound,
                     max: priceBounds.upperBound,
+                    datable: priceDatable,
+                    maxDays: maxObservedDays,
                     writer: writer
                 )
             }

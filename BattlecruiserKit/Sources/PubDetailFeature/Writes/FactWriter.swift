@@ -10,14 +10,17 @@ struct FactWriter {
     let onChanged: (WriteResult) -> Void
     let onError: (String) -> Void
 
-    func send(_ field: String, _ value: String) {
-        Task { await submit(field, value) }
+    /// `observedOn` dates it (S23): "2026-11-27"; nil for now.
+    func send(_ field: String, _ value: String, observedOn: String? = nil) {
+        Task { await submit(field, value, observedOn: observedOn) }
     }
 
     /// As `send`, saying whether it went, so a form knows to clear itself.
     @discardableResult
-    func submit(_ field: String, _ value: String) async -> Bool {
-        await report { try await context.writer.addFact(to: pubID, field: field, value: value, near: context.location) }
+    func submit(_ field: String, _ value: String, observedOn: String? = nil) async -> Bool {
+        await report {
+            try await context.writer.addFact(to: pubID, field: field, value: value, observedOn: observedOn, near: context.location)
+        }
     }
 
     /// Takes back one of your contributions.

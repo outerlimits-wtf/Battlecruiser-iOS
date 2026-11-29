@@ -171,7 +171,9 @@ public struct PubDetailPanel: View {
                     nearby: model.similar,
                     onSelectPub: onSelectPub,
                     writer: factWriter(summary.id),
-                    priceBounds: priceBounds
+                    priceBounds: priceBounds,
+                    priceDatable: priceField?.datable ?? false,
+                    maxObservedDays: context.meta?.limits.maxObservedDays ?? PaidDate.fallbackMaxDays
                 )
             case .reviews:
                 if let detail = model.detail {

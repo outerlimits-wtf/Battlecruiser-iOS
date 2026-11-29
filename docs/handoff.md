@@ -104,7 +104,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
 
 **Still open from the UX batches** (the finished ones are in the archive):
 
-- [ ] **U1 · Guinness price "when".** Adding a price has a When row, today by default;
+- [x] **U1 · Guinness price "when".** Adding a price has a When row, today by default;
   tapping it picks an earlier date (never the future). **Blocked on S23** (the server
   stamps every contribution with its own time and reads no date from the body), so it
   moves to after the UX build: step 16b.
@@ -164,7 +164,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
     - [x] **S24** · `brand` labelled "Operator" with kind `operator`; delete
       `OperatorLabel` (PubDBModels) and `FixRow.operatorKey`, pick `OperatorEditor`
       by kind.
-    - [ ] **S23 + U1** · when a price was paid: `observedOn` on price writes; the When
+    - [x] **S23 + U1** · when a price was paid: `observedOn` on price writes; the When
       row on both price forms (Overview's report and `PriceEditor`).
     - [ ] **S27 + U20** · times as English labels from the server; the app draws them
       (with H3's hours area).
@@ -471,3 +471,18 @@ older lines in the archive):
   re-captured; `OperatorFieldTests`; package tests pass; app builds. **Not seen:** Fix
   mode needs sign-in; on the web, the operator chips (signed in). **Next: S23 + U1**
   (when a price was paid).
+- 2026-11-29 · S23 + U1 · pubdb `4e897aa`: `guinness_price` takes `observedOn`
+  (`YYYY-MM-DD`, `src/lib/observed.ts`); an earlier day dates the row at that day's
+  midday UTC, as back-dated imports already are, so history and the chosen price follow
+  it; today, or a phone's tomorrow (ahead of London), means now; future, over 90 days
+  back, or a non-`datable` field is 400 on `observedOn`. Meta: `contributableFields[].datable`,
+  `limits.maxObservedDays` (90). Spec and tests (unit and route); 795 pass; **deployed**
+  (backup `pubdb-2026-11-29-1639`, 795 on the Pi). App: `ContributableField.datable`,
+  `Limits.maxObservedDays`, `observedOn` through `Endpoint.contribute`, the client,
+  `PubWriteSource.addFact` and `FactWriter`; `WhenRow` (a compact date picker, today
+  back to the limit, never the future; `PaidDate` sends nothing for today) on both
+  price forms (Overview's report and the Fix panel's `PriceEditor`), shown when the
+  field is `datable`. `meta-1129` re-captured; new PaidDate, endpoint and meta tests;
+  package tests pass; app builds. **Not seen:** both forms need sign-in. **Needs a
+  person, signed in:** report a price for two days ago; the graph and "checked" date
+  should say that day. **Next: S27 + U20** (times as English), with H3e.
