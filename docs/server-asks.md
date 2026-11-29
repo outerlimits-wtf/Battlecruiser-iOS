@@ -493,6 +493,27 @@ stored OSM name, not the name the pub goes by.
   former names too, so "Oberon" still finds it.
 - The same for `/pins` with `q`.
 
+### S34. Pages of `/pubs` [B10, new]
+
+Asked 2026-11-29: zoomed out over London the app shows 200 pubs and stops, as if
+there were no more. The app should page through the list as the user scrolls.
+- `offset` (whole number, default 0) on `GET /pubs`: skip that many of the ordered
+  matches before `limit` cuts. `counts.matched` and `counts.open` stay over the whole
+  match; `truncated` is true while more follow this page.
+- When `offset` is sent at all, `headerLabel` counts every match ("4,123 pubs · 136
+  open") rather than "200 of 4,123 pubs", since the client will load the rest.
+- `/pins` ignores `offset`.
+
+### S35. More ways to sort [U34, new]
+
+Asked 2026-11-29: sorting gets its own menu, apart from the filters.
+- New `sortBy` keys: `rating_desc` / `rating_asc` (pubs with no rating last either
+  way), `price_asc` / `price_desc` (by Guinness price; pubs with no price last).
+  None are grouped by open state; ties go nearest first, then by name.
+- `meta.sorts`: `[{ key, label }]` in menu order, the default first with key null:
+  "Open first", "Latest open" (`latest_close`), "Highest rated", "Lowest rated",
+  "Cheapest", "Most expensive", "Distance".
+
 ## For the web client
 
 Changes the iOS app has made that the web should copy (not server work):

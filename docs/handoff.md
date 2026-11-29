@@ -75,6 +75,28 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
   the server's search matches OSM's name. **S33** (server). Done: "Graveney" and
   "Meadow" find it (and "Oberon" still does, as a former name).
 
+**Asked 2026-11-29 (third batch), in this order.** Server asks S34–S35 in
+[server-asks.md](server-asks.md); pubdb deploys wait for the user's go-ahead (backup first).
+
+- [ ] **U35 · Fewer filters.** Remove the "Open now" pill (the list already puts open
+  pubs first) and the "Only pubs we know the hours of" toggle in the Hours panel
+  (`openNow` and `hasHours` leave `PubQuery`). App only. Done: neither shows, the
+  package tests pass and the row is checked in the Simulator.
+- [ ] **B10 · The list acts like every pub is loaded.** Today the app asks for 200
+  (`PubDBClient.defaultLimit`) and stops, so zoomed out over London it looks like
+  there are only 200 pubs. **S34** (server: `offset` on `/pubs`; a paged request's
+  `headerLabel` counts every match, "4,123 pubs · 136 open", not "200 of 4,123").
+  App: sends `offset=0`, loads the next page as the last cards come into view, and the
+  footer only says "that's the lot" at the real end. Done: in pubdb's tests, and once
+  S34 is live, scrolling past 200 in the Simulator keeps going.
+- [ ] **U34 · Sort, apart from the filters.** A "Sort ▾" menu beside the filter pills:
+  the default (open first, nearest), Latest open, Highest rated, Lowest rated,
+  Cheapest, Most expensive, Distance. **S35** (server: `sortBy` keys `rating_desc`,
+  `rating_asc`, `price_asc`, `price_desc`, and `meta.sorts` with key and label). App:
+  `PubQuery.latestClose` becomes `sort: String?`, the menu is drawn from `meta.sorts`
+  (a built-in list as the fallback), and "Latest closing first" leaves the Late panel.
+  Done: each sort reorders the list in the Simulator once S35 is live.
+
 **Roadmap from this batch (not now):**
 - **An opening date to come.** Put in "reopens 3 December" for a pub; it shows on the
   pub and, later, notifies people nearby. Builds on S32; needs push.
