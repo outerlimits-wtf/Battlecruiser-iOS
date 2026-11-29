@@ -86,4 +86,12 @@ struct ResponseHandlingTests {
         #expect(error.userMessage == "Slow down a bit.")
         #expect(!error.isOffline)
     }
+
+    @Test func aLongWaitIsSaid() {
+        let detail = APIErrorDetail(code: "rate_limited", message: "That's 10 photos today. Have a pint and try tomorrow.", field: nil)
+        #expect(PubDBError.rateLimited(retryAfter: 5 * 3600, detail).userMessage.hasSuffix("Try again in 5 hours."))
+        let quick = APIErrorDetail(code: "rate_limited", message: "Too many requests. Give it a minute.", field: nil)
+        #expect(PubDBError.rateLimited(retryAfter: 30, quick).userMessage == "Too many requests. Give it a minute.")
+        #expect(PubDBError.rateLimited(retryAfter: 600, nil).userMessage == "That's a lot of requests. Try again in 10 minutes.")
+    }
 }

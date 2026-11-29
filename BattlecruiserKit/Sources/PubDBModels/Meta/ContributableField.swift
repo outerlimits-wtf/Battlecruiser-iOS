@@ -22,19 +22,23 @@ public struct ContributableField: Decodable, Hashable, Sendable, Identifiable {
     public let maxLength: Int?
     /// The pieces of a structured value (`status`, `previous_name`; S5), in order.
     public let parts: [FieldPart]
+    /// Takes `observedOn`, the day it was seen (S23): the Guinness price.
+    /// False from an older server.
+    public let datable: Bool
 
     public var id: String { key }
 
     private enum CodingKeys: String, CodingKey {
-        case key, label, kind, corroborating, min, max, section, order, placeholder, maxLength, parts
+        case key, label, kind, corroborating, min, max, section, order, placeholder, maxLength, parts, datable
     }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         key = try container.decode(String.self, forKey: .key)
-        label = OperatorLabel.label(try container.decode(String.self, forKey: .label), forKey: key, keys: ["brand"])
+        label = try container.decode(String.self, forKey: .label)
         kind = try container.decode(FieldKind.self, forKey: .kind)
         corroborating = try container.decodeIfPresent(Bool.self, forKey: .corroborating) ?? false
+        datable = try container.decodeIfPresent(Bool.self, forKey: .datable) ?? false
         min = try container.decodeIfPresent(Int.self, forKey: .min)
         max = try container.decodeIfPresent(Int.self, forKey: .max)
         section = try? container.decodeIfPresent(FieldSection.self, forKey: .section)

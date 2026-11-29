@@ -13,6 +13,9 @@ struct PanelHeader: View {
         VStack(alignment: .leading, spacing: 6) {
             nameLine
                 .accessibilityAddTraits(.isHeader)
+            if let reopened = summary.reopened {
+                ReopenedBadge(reopened)
+            }
             HStack(spacing: 0) {
                 summaryLine
                     .font(Typography.body)
@@ -46,7 +49,7 @@ struct PanelHeader: View {
     private var summaryLine: Text {
         var line = Text(PanelLines.summary(summary))
         if let rating = summary.rating {
-            line = RatingText.text(rating, reviewCount: summary.reviewCount) + Text(" · ") + line
+            line = RatingText.text(rating, label: summary.ratingLabel, reviewCount: summary.reviewCount) + Text(" · ") + line
         }
         guard let guinness = summary.guinness else { return line }
         return line + Text(" · ") + GuinnessText.text(guinness.formatted)
@@ -63,8 +66,10 @@ enum PanelLines {
         return parts.joined(separator: " · ")
     }
 
-    /// "77 Bedford Hill, London, SW12 9HD". S7 asks for `addressLine`.
+    /// "77 Bedford Hill, London, SW12 9HD": the server's `addressLine` (S7),
+    /// else joined here for a response from an older server.
     static func address(_ pub: PubSummary, city: String?) -> String? {
+        if let line = pub.addressLine, !line.isEmpty { return line }
         let parts = [pub.address, city, pub.postcode].compactMap { $0 }.filter { !$0.isEmpty }
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }

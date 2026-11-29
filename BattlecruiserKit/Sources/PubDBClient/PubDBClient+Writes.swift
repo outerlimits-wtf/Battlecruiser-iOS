@@ -6,8 +6,9 @@ extension PubDBClient {
     /// One fact: `field` is a `/meta` contributable field key, `value` as its
     /// kind takes it. A repeat of a non-corroborating value is `409`.
     /// `location` is for the distances in the updated pub that comes back.
-    public func contribute(to pubID: String, field: String, value: String, near location: Coordinate? = nil) async throws -> WriteResult {
-        try await send(.contribute(to: pubID, field: field, value: value, near: location))
+    /// `observedOn` ("2026-11-27") says when it was seen, on `datable` fields (S23).
+    public func contribute(to pubID: String, field: String, value: String, observedOn: String? = nil, near location: Coordinate? = nil) async throws -> WriteResult {
+        try await send(.contribute(to: pubID, field: field, value: value, observedOn: observedOn, near: location))
     }
 
     public func removeContribution(_ id: Int, from pubID: String) async throws -> WriteResult {

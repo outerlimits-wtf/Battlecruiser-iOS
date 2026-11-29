@@ -11,6 +11,16 @@ public struct PillStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .pillSurface(isActive: isActive)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .accessibilityAddTraits(isActive ? .isSelected : [])
+    }
+}
+
+public extension View {
+    /// The rounded pill look shared by `PillStyle` and pill-shaped `Menu`s.
+    func pillSurface(isActive: Bool = false) -> some View {
+        self
             .font(Typography.pill)
             .lineLimit(1)
             .padding(.horizontal, Metrics.m)
@@ -18,8 +28,6 @@ public struct PillStyle: ButtonStyle {
             .foregroundStyle(isActive ? Palette.onInk : Palette.ink)
             .background(isActive ? Palette.ink : Palette.surface, in: Capsule())
             .elevation(.float)
-            .opacity(configuration.isPressed ? 0.7 : 1)
-            .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }
 

@@ -21,6 +21,19 @@ struct PubListDecodingTests {
         #expect(try Fixture.decode(PubList.self, from: "pubs-list-thu-2230").ignored.isEmpty)
     }
 
+    @Test func theServersHeaderLinesDecode() throws {
+        let cut = try #require(try Fixture.decode(PubList.self, from: "pubs-list-ignored-1128").summary)
+        #expect(cut.truncated)
+        #expect(cut.headerLabel.hasPrefix("3 of "))
+        #expect(cut.scopeLabel == "Across everywhere we know")
+        #expect(cut.counts.map { $0.returned < $0.matched } == true)
+        let near = try #require(try Fixture.decode(PubList.self, from: "pubs-list-thu-2230-1127").summary)
+        #expect(!near.truncated)
+        #expect(near.scopeLabel == "Near you, open ones first")
+        // Captured before S1: no header, so the app counts for itself.
+        #expect(try Fixture.decode(PubList.self, from: "pubs-list-thu-2230").summary == nil)
+    }
+
     @Test func thursdayEveningListCarriesOpenPubs() throws {
         // Balham's pubs all have hours now; the unknown case is covered by the
         // sparse detail fixture (British Legion).

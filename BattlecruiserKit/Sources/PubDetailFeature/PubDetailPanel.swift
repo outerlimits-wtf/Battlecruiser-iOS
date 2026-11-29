@@ -24,6 +24,7 @@ public struct PubDetailPanel: View {
     @State var isFixing = false
     /// At peek only a strip shows: the name goes there, over the photos.
     @Environment(\.sheetIsCollapsed) private var isCollapsed
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         model: PubDetailModel,
@@ -36,6 +37,10 @@ public struct PubDetailPanel: View {
         self.onClose = onClose
         self.onSelectPub = onSelectPub
     }
+
+    /// Half → peek shrinks the photo into the peek bar's thumbnail (U32),
+    /// unless Reduce Motion is on, when the bar just fades in as before.
+    private var morphsPhoto: Bool { !reduceMotion && model.summary != nil }
 
     public var body: some View {
         ScrollViewReader { scroller in
@@ -117,7 +122,19 @@ public struct PubDetailPanel: View {
         }
         .overlay(alignment: .top) {
             if isCollapsed, let name = model.summary?.name ?? model.placeholderName {
-                PeekBar(summary: model.summary, name: name)
+                PeekBar(summary: model.summary, name: name, hidesPhoto: morphsPhoto)
+                    // Over the strip at once, so only the shrinking photo moves.
+                    .transition(morphsPhoto ? .identity : .opacity)
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            if morphsPhoto, let summary = model.summary {
+                ShrinkingPhoto(
+                    photo: model.detail?.photos.first ?? summary.photo,
+                    name: summary.name,
+                    emoji: summary.amenity.symbol.emoji,
+                    isCollapsed: isCollapsed
+                )
             }
         }
         .overlay(alignment: .topTrailing) {
@@ -154,7 +171,9 @@ public struct PubDetailPanel: View {
                     nearby: model.similar,
                     onSelectPub: onSelectPub,
                     writer: factWriter(summary.id),
-                    priceBounds: priceBounds
+                    priceBounds: priceBounds,
+                    priceDatable: priceField?.datable ?? false,
+                    maxObservedDays: context.meta?.limits.maxObservedDays ?? PaidDate.fallbackMaxDays
                 )
             case .reviews:
                 if let detail = model.detail {

@@ -2,24 +2,34 @@ import SwiftUI
 import DesignSystem
 import PubDBModels
 
-/// Tonight, as drinkers reported it: when the bell goes, when you're out, when
-/// the garden shuts. Nothing at all when nobody has said.
+/// Tonight, as drinkers reported it, in sentences (U20): "Last orders at
+/// 11:15pm", "Kicked out at 12:30am", "Garden closes at 9:30pm". The times are
+/// the server's (S27). Nothing at all when nobody has said.
 struct TonightFacts: View {
     let tonight: WeekRow?
     let gardenCloses: String?
+    /// The server's sentence (S27); without it, the raw time is shown.
+    var gardenClosesLabel: String? = nil
 
     var body: some View {
         if tonight?.bell != nil || tonight?.out != nil || gardenCloses != nil {
             VStack(alignment: .leading, spacing: Metrics.s) {
                 SectionHeader("Tonight")
                 if let bell = tonight?.bell {
-                    fact("🔔", "Last orders", ClockLabel.wrapped(bell.label), reports: bell)
+                    fact("🔔", "Last orders at", ClockLabel.wrapped(bell.label), reports: bell)
                 }
                 if let out = tonight?.out {
-                    fact("🚪", "Kicked out", ClockLabel.wrapped(out.label), reports: out)
+                    fact("🚪", "Kicked out at", ClockLabel.wrapped(out.label), reports: out)
                 }
-                if let gardenCloses {
-                    fact("🌳", "Garden shuts", gardenCloses, reports: nil)
+                if let gardenClosesLabel {
+                    HStack(spacing: Metrics.s) {
+                        Text("🌳").accessibilityHidden(true)
+                        Text(gardenClosesLabel).foregroundStyle(Palette.ink)
+                    }
+                    .font(Typography.body)
+                    .accessibilityElement(children: .combine)
+                } else if let gardenCloses {
+                    fact("🌳", "Garden closes at", gardenCloses, reports: nil)
                 }
             }
         }

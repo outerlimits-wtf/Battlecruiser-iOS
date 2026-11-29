@@ -49,24 +49,15 @@ struct ReviewComposer: View {
                  : "Editing your review")
                 .font(Typography.secondary)
                 .foregroundStyle(Palette.inkMuted)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 4) {
-                    ForEach((limits?.minRating ?? 1)...(limits?.maxRating ?? 10), id: \.self) { score in
-                        Button("\(score)") { rating = score }
-                            .font(Typography.body.weight(.semibold))
-                            .frame(width: 32, height: 32)
-                            .foregroundStyle(rating == score ? Palette.onBeer : Palette.ink)
-                            .background(rating == score ? Palette.beer : Palette.surfaceSunken, in: Circle())
-                            .accessibilityLabel(spokenScore(score, max: limits?.maxRating ?? 10))
-                            .accessibilityAddTraits(rating == score ? .isSelected : [])
-                    }
-                }
-            }
+            ScorePicker(
+                range: (limits?.minRating ?? 1)...(limits?.maxRating ?? 10),
+                rating: $rating
+            )
             Text(rating.flatMap(ScoreWord.word(for:)) ?? "Pick a score")
                 .font(Typography.secondary.weight(.semibold))
                 .foregroundStyle(rating == nil ? Palette.inkMuted : Palette.ink)
                 .accessibilityHidden(true)
-            TextField("Great pint, shocking carpet…", text: $text, axis: .vertical)
+            TextField("A few words (optional): great pint, shocking carpet…", text: $text, axis: .vertical)
                 .lineLimit(3...6)
                 .padding(Metrics.m)
                 .background(Palette.surfaceSunken, in: RoundedRectangle(cornerRadius: Metrics.inputRadius))
@@ -78,9 +69,11 @@ struct ReviewComposer: View {
                 Text(error).font(Typography.secondary).foregroundStyle(Palette.bad)
             }
             HStack(spacing: Metrics.s) {
+                // Greyed until there's a score: the words are optional, the score isn't.
                 Button(actionTitle, action: post)
-                    .buttonStyle(ChipStyle(isSelected: true))
-                    .disabled(isPosting)
+                    .buttonStyle(ChipStyle(isSelected: rating != nil))
+                    .disabled(isPosting || rating == nil)
+                    .accessibilityHint(rating == nil ? "Pick a score first." : "")
                 if let onCancel {
                     Button("Cancel", action: onCancel)
                         .buttonStyle(ChipStyle())
@@ -91,12 +84,6 @@ struct ReviewComposer: View {
         .padding(Metrics.l)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius))
         .overlay(RoundedRectangle(cornerRadius: Metrics.cardRadius).stroke(Palette.surfaceSunken))
-    }
-
-    private func spokenScore(_ score: Int, max: Int) -> String {
-        let base = "\(score) out of \(max)"
-        guard let word = ScoreWord.word(for: score) else { return base }
-        return "\(base), \(word)"
     }
 
     private func post() {

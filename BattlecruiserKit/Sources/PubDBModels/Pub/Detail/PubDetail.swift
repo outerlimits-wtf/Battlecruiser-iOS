@@ -14,6 +14,8 @@ public struct PubDetail: Decodable, Hashable, Sendable, Identifiable {
     /// Always seven rows, Monday first. The row with `isTonight` is tonight's session.
     public let weekTable: [WeekRow]
     public let gardenCloses: String?
+    /// "Garden closes at 9:30pm" (S27); nil when unknown, or from an older server.
+    public let gardenClosesLabel: String?
     /// Starts on the current name and runs backwards in time.
     public let timeline: [TimelineStop]
     /// Every feature with its yes/no/unknown answer. `summary.features` keeps only the yeses.
@@ -34,8 +36,15 @@ public struct PubDetail: Decodable, Hashable, Sendable, Identifiable {
     /// When someone last confirmed the details, and when the scrape last ran.
     public let checkedAt: String?
     public let lastScrapedAt: String?
-    /// The raw OpenStreetMap tags, for "Everything else we know".
+    /// "26 Aug 2026" for each (S7); nil when the date is.
+    public let checkedAtLabel: String?
+    public let lastScrapedAtLabel: String?
+    /// "Crowd-sourced by 3 people" (S7).
+    public let contributorLabel: String?
+    /// The raw OpenStreetMap tags; drawn only from an older server without `osmFacts`.
     public let osmTags: [String: String]
+    /// "Everything else we know", ready to list (S7). Nil from an older server.
+    public let osmFacts: [OSMFact]?
     /// Each contributable field's current value, by key, for prefilling the
     /// Fix panel (S4). Empty from an older server.
     public let editable: [String: EditableValue]
@@ -46,9 +55,10 @@ public struct PubDetail: Decodable, Hashable, Sendable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case description, city, `operator`, brewery, contact, hours, weekTable,
-             gardenCloses, timeline, features, reviews, sources, photos, priceHistory,
+             gardenCloses, gardenClosesLabel, timeline, features, reviews, sources, photos, priceHistory,
              heritage, contributions, quizNightDay, karaokeNightDay, checkedAt,
-             lastScrapedAt, osmTags, editable, session
+             lastScrapedAt, osmTags, editable, session, checkedAtLabel,
+             lastScrapedAtLabel, contributorLabel, osmFacts
     }
 
     public init(from decoder: any Decoder) throws {
@@ -61,6 +71,7 @@ public struct PubDetail: Decodable, Hashable, Sendable, Identifiable {
         hours = try container.decode(Hours.self, forKey: .hours)
         weekTable = try container.decode([WeekRow].self, forKey: .weekTable)
         gardenCloses = try container.decodeIfPresent(String.self, forKey: .gardenCloses)
+        gardenClosesLabel = try container.decodeIfPresent(String.self, forKey: .gardenClosesLabel)
         timeline = try container.decode([TimelineStop].self, forKey: .timeline)
         features = try container.decode([FeatureAnswer].self, forKey: .features)
         reviews = try Self.decodeReviews(from: container)
@@ -74,7 +85,11 @@ public struct PubDetail: Decodable, Hashable, Sendable, Identifiable {
         karaokeNightDay = try? container.decodeIfPresent(String.self, forKey: .karaokeNightDay)
         checkedAt = try? container.decodeIfPresent(String.self, forKey: .checkedAt)
         lastScrapedAt = try? container.decodeIfPresent(String.self, forKey: .lastScrapedAt)
+        checkedAtLabel = try? container.decodeIfPresent(String.self, forKey: .checkedAtLabel)
+        lastScrapedAtLabel = try? container.decodeIfPresent(String.self, forKey: .lastScrapedAtLabel)
+        contributorLabel = try? container.decodeIfPresent(String.self, forKey: .contributorLabel)
         osmTags = (try? container.decodeIfPresent([String: String].self, forKey: .osmTags)) ?? [:]
+        osmFacts = try? container.decodeIfPresent([OSMFact].self, forKey: .osmFacts)
         editable = (try? container.decodeIfPresent([String: EditableValue].self, forKey: .editable)) ?? [:]
         session = try? container.decodeIfPresent(NightSession.self, forKey: .session)
 

@@ -15,6 +15,9 @@ struct Endpoint: Sendable {
     var sendsClock = true
     /// Where a successful response is saved, if it is worth saving.
     var cacheKey: String? = nil
+    /// Ask "has it changed?" (`If-None-Match`) when the saved copy under
+    /// `cacheKey` came from this same request, and use it on a `304` (S9).
+    var revalidates = false
 
     /// The full request, or nil if it cannot be built. `now` becomes `at`.
     func request(baseURL: URL, now: Date) -> URLRequest? {

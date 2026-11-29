@@ -31,7 +31,7 @@ public struct MeScreen: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Metrics.xl) {
-                    AccountBlock(session: session, onOpenProfile: { path.append(ProfileLink($0)) })
+                    AccountBlock(session: session, handleRules: meta?.limits.username, onOpenProfile: { path.append(ProfileLink($0)) })
                     if let notifications, session.isSignedIn {
                         PushSettings(model: notifications)
                     }

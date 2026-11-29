@@ -23,6 +23,8 @@ public struct Profile: Decodable, Hashable, Sendable {
         public let pubId: String
         public let pubName: String
         public let rating: Int
+        /// "8/10" (S7). Nil from an older server.
+        public let ratingLabel: String?
         public let body: String?
         public let agoLabel: String
     }

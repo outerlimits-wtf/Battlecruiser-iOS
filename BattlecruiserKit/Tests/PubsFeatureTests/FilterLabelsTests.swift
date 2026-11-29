@@ -29,18 +29,27 @@ struct FilterLabelsTests {
 
     @Test func pillsThatAreSetMoveToTheFront() {
         var query = PubQuery()
-        let afternoon = Calendar.current.date(bySettingHour: 15, minute: 0, second: 0, of: Date())!
-        #expect(Array(FilterPill.ordered(for: query, at: afternoon).prefix(2)) == [.openNow, .panel(.late)])
-        query.latestClose = true
+        #expect(Array(FilterPill.ordered(for: query).prefix(2)) == [.panel(.late), .panel(.kind)])
+        query.closesAfter = "01:00"
         query.minRating = 7
-        #expect(Array(FilterPill.ordered(for: query, at: afternoon).prefix(2)) == [.panel(.late), .panel(.rating)])
+        #expect(Array(FilterPill.ordered(for: query).prefix(2)) == [.panel(.late), .panel(.rating)])
     }
 
-    @Test func openLateComesFirstInTheEvening() {
-        let evening = Calendar.current.date(bySettingHour: 21, minute: 30, second: 0, of: Date())!
-        let smallHours = Calendar.current.date(bySettingHour: 1, minute: 0, second: 0, of: Date())!
-        #expect(FilterPill.ordered(for: PubQuery(), at: evening).first == .panel(.late))
-        #expect(FilterPill.ordered(for: PubQuery(), at: smallHours).first == .panel(.late))
+    @Test func sortIsApartFromTheLateFilterAndFallsBackWithoutMeta() {
+        var query = PubQuery()
+        #expect(FilterLabels.sort(query) == "Sort")
+        #expect(FilterLabels.sortValue(query) == "Open first")
+        query.sort = "latest_close"
+        #expect(FilterLabels.sort(query) == "Latest open")
+        #expect(!FilterLabels.isActive(.late, in: query))
+        query.sort = "price_asc"
+        #expect(FilterLabels.sort(query) == "Cheapest")
+        #expect(FilterLabels.sortValue(query) == "Cheapest")
+        let custom = [SortOption(key: nil, label: "Default"), SortOption(key: "price_asc", label: "Cheapest pint")]
+        #expect(FilterLabels.sort(query, options: custom) == "Cheapest pint")
+        #expect(FilterOptions.sorts(from: nil).map(\.key) == [
+            nil, "latest_close", "rating_desc", "rating_asc", "price_asc", "price_desc", "distance",
+        ])
     }
 
     @Test func openLateSaysTheTimeAsPeopleDo() {
@@ -57,10 +66,10 @@ struct FilterLabelsTests {
     @Test func hoursPicksTheMostSpecificSetting() {
         var query = PubQuery()
         #expect(FilterLabels.hours(query, weekdays: []) == "Hours")
-        query.hasHours = true
-        #expect(FilterLabels.hours(query, weekdays: []) == "Has hours")
         query.closesAfter = "23:00"
-        #expect(FilterLabels.hours(query, weekdays: []) == "Has hours")
+        #expect(FilterLabels.hours(query, weekdays: []) == "Hours")
+        query.openOnDay = 0
+        #expect(FilterLabels.hours(query, weekdays: []) == "Open that day")
     }
 
     @Test func featuresCountsOrNamesTheOne() {
@@ -98,5 +107,14 @@ struct FilterLabelsTests {
         query.amenity = "pub"
         query.kinds = ["taproom"]
         #expect(ResultsHeader.noun(for: query).many == "places")
+    }
+
+    @Test func theHeadersOpenPartIsSplitOffForItsColour() {
+        let open = PubList.Summary(headerLabel: "500 of 912 pubs · 300 open", scopeLabel: nil,
+                                   counts: .init(returned: 500, matched: 912, open: 300), truncated: true)
+        #expect(ResultsHeader.split(open) == ("500 of 912 pubs", "300 open"))
+        let none = PubList.Summary(headerLabel: "3 pubs", scopeLabel: nil,
+                                   counts: .init(returned: 3, matched: 3, open: 0), truncated: false)
+        #expect(ResultsHeader.split(none) == ("3 pubs", nil))
     }
 }

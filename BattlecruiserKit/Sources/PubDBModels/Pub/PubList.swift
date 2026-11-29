@@ -12,11 +12,45 @@ public struct PubList: Decodable, Hashable, Sendable {
     /// Filters the server didn't apply (S8): an unknown name, a bad value, or
     /// `amenity` beside `kinds`. Empty when it applied everything.
     public let ignored: [IgnoredParam]
+    /// The list's header, ready to draw (S1). Nil from `similar` and older servers.
+    public let summary: Summary?
     /// Pubs in the response that could not be decoded. Not part of the JSON.
     public let droppedCount: Int
 
     private enum CodingKeys: String, CodingKey {
-        case pubs, count, ignored
+        case pubs, count, ignored, counts, truncated, headerLabel, scopeLabel
+    }
+
+    /// `headerLabel`, `scopeLabel`, `counts` and `truncated` (S1).
+    public struct Summary: Hashable, Sendable {
+        /// "35 pubs · 12 open", or "500 of 912 pubs · 300 open" when cut.
+        public let headerLabel: String
+        /// "Near you, open ones first", "Across everywhere we know"…
+        public let scopeLabel: String?
+        public let counts: Counts?
+        /// More matched than came back; `headerLabel` already says so.
+        public let truncated: Bool
+
+        public init(headerLabel: String, scopeLabel: String?, counts: Counts?, truncated: Bool) {
+            self.headerLabel = headerLabel
+            self.scopeLabel = scopeLabel
+            self.counts = counts
+            self.truncated = truncated
+        }
+    }
+
+    public struct Counts: Decodable, Hashable, Sendable {
+        public let returned: Int
+        /// Matched before `limit` cut them.
+        public let matched: Int
+        /// Open among the matched.
+        public let open: Int
+
+        public init(returned: Int, matched: Int, open: Int) {
+            self.returned = returned
+            self.matched = matched
+            self.open = open
+        }
     }
 
     /// One entry of `ignored`: the parameter and, where there was one, its value.
@@ -37,6 +71,16 @@ public struct PubList: Decodable, Hashable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         count = try container.decodeIfPresent(Int.self, forKey: .count)
         ignored = (try? container.decodeIfPresent([IgnoredParam].self, forKey: .ignored)) ?? []
+        if let header = try? container.decodeIfPresent(String.self, forKey: .headerLabel) {
+            summary = Summary(
+                headerLabel: header,
+                scopeLabel: try? container.decodeIfPresent(String.self, forKey: .scopeLabel),
+                counts: try? container.decodeIfPresent(Counts.self, forKey: .counts),
+                truncated: (try? container.decodeIfPresent(Bool.self, forKey: .truncated)) ?? false
+            )
+        } else {
+            summary = nil
+        }
 
         var elements = try container.nestedUnkeyedContainer(forKey: .pubs)
         var pubs: [PubSummary] = []

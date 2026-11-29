@@ -5,6 +5,9 @@ public struct TimelineStop: Decodable, Hashable, Sendable {
     public let name: String
     public let fromLabel: String?
     public let untilLabel: String?
+    /// The span ready to draw (S7): "1988–1997", "since 1997", "until 1988",
+    /// "from 1988"; nil when neither end is known or from an older server.
+    public let spanLabel: String?
     public let owner: String?
     public let isCurrent: Bool
     public let attribution: Attribution?

@@ -39,12 +39,27 @@ public enum PubDBError: Error, Equatable, Sendable {
         switch self {
         case .server(_, let detail):
             detail.message
-        case .rateLimited(_, let detail):
-            detail?.message ?? "That's a lot of requests. Give it a minute."
+        case .rateLimited(let retryAfter, let detail):
+            // The server's own line already says "give it a minute"; add the
+            // wait only when it is longer (the photo limit's is hours).
+            if let message = detail?.message {
+                (retryAfter ?? 0) > 60 ? message + " " + Self.waitLine(retryAfter) : message
+            } else {
+                "That's a lot of requests. " + Self.waitLine(retryAfter)
+            }
         case .transport where isOffline:
             "You're offline. Showing what was loaded last."
         case .transport, .http, .unexpectedContent, .decoding:
             "Couldn't reach PubDB just now. Try again in a moment."
         }
+    }
+
+    /// When to try again, from `Retry-After` (the photo limit's is hours).
+    static func waitLine(_ seconds: TimeInterval?) -> String {
+        guard let seconds, seconds > 60 else { return "Give it a minute." }
+        let minutes = Int((seconds / 60).rounded(.up))
+        if minutes < 90 { return "Try again in \(minutes) minutes." }
+        let hours = Int((seconds / 3600).rounded(.up))
+        return "Try again in \(hours) hours."
     }
 }

@@ -1,12 +1,15 @@
 import SwiftUI
 import DesignSystem
-import PubDBClient
 
-/// Under the last card: that's the lot (or that the list was cut short), the
-/// same ways out as the empty state, and the OSM credit (a licence condition
-/// wherever OSM data is shown).
+/// Under the last card: more on the way, or that's the lot (or that the list
+/// was cut short by an older server), the same ways out as the empty state,
+/// and the OSM credit (a licence condition wherever OSM data is shown).
 struct ResultsFooter: View {
     let count: Int
+    /// The next page is on its way (S34): a spinner, nothing else.
+    var hasMore = false
+    /// Cut and not paging: say how to see the rest.
+    var isCut = false
     /// Nil when bars are already included.
     var onIncludeBars: (() -> Void)? = nil
     /// Nil when no filters are set.
@@ -15,6 +18,17 @@ struct ResultsFooter: View {
     var onSearchEverywhere: (() -> Void)? = nil
 
     var body: some View {
+        if hasMore {
+            ProgressView()
+                .padding(Metrics.l)
+                .frame(maxWidth: .infinity)
+                .accessibilityLabel("Loading more pubs")
+        } else {
+            end
+        }
+    }
+
+    private var end: some View {
         VStack(spacing: Metrics.m) {
             Text(message)
                 .font(Typography.secondary)
@@ -42,8 +56,7 @@ struct ResultsFooter: View {
     }
 
     private var message: String {
-        // S1 asks the server for a `truncated` flag instead of this guess.
-        if count >= PubDBClient.defaultLimit {
+        if isCut {
             return "Showing the closest \(count). Zoom in or add a filter to see the rest."
         }
         return Self.lines[count % Self.lines.count]

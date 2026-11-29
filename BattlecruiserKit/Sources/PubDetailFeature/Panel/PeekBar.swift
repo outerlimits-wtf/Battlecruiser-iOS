@@ -9,11 +9,17 @@ import PubDBModels
 struct PeekBar: View {
     let summary: PubSummary?
     let name: String
+    /// The photo is drawn over the bar, shrinking into place (U32).
+    var hidesPhoto = false
+
+    /// Where the photo sits in the bar, from its top-leading corner.
+    static let photoOrigin = CGPoint(x: Metrics.l, y: topPadding)
+    static let topPadding: CGFloat = 26
 
     var body: some View {
         Group {
             if let summary {
-                PubCard(summary, isCompact: true)
+                PubCard(summary, isCompact: true, hidesPhoto: hidesPhoto)
             } else {
                 Text(name)
                     .font(Typography.rowTitle)
@@ -23,7 +29,7 @@ struct PeekBar: View {
             }
         }
         // Just under the grabber, and clear of the close button on the right.
-        .padding(.top, 26)
+        .padding(.top, Self.topPadding)
         .padding(.leading, Metrics.l)
         .padding(.trailing, 60)
         .frame(maxWidth: .infinity, minHeight: SheetDetent.peekHeight, alignment: .topLeading)

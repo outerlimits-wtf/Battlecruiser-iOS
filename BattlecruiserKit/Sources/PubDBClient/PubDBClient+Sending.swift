@@ -5,7 +5,28 @@ import PubDBModels
 extension PubDBClient {
     func send<Response: Decodable>(_ endpoint: Endpoint) async throws -> Response {
         let requestedAt = now()
-        let (data, http) = try await exchange(endpoint, at: requestedAt)
+        // Revalidating (S9): the tag of the saved copy, if it answered this
+        // same request for this same account. The detail's tag depends on who
+        // is asking (`canRemove`, `isFollowing`), so the account is in the key.
+        var revalidation: (cacheKey: String, request: String, tag: String?)?
+        if endpoint.revalidates, cache != nil, let cacheKey = endpoint.cacheKey {
+            let request = endpoint.etagKey + "#" + (await tokens?.accessToken() ?? "-")
+            revalidation = (cacheKey, request, await etags.savedTag(for: cacheKey, request: request))
+        }
+        let headers = revalidation?.tag.map { ["If-None-Match": $0] } ?? [:]
+        let (data, http) = try await exchange(endpoint, at: requestedAt, headers: headers)
+
+        if http.statusCode == 304, let revalidation, let cache,
+           let entry = await cache.load(revalidation.cacheKey),
+           let decoded = try? JSONCoding.decoder.decode(Response.self, from: entry.data) {
+            // Unchanged: the saved copy is the answer, as of now.
+            await cache.store(entry.data, for: revalidation.cacheKey, fetchedAt: requestedAt)
+            return decoded
+        } else if http.statusCode == 304 {
+            // Nothing usable saved after all: ask again in full.
+            if let revalidation { await etags.rememberSaved(nil, for: revalidation.cacheKey, request: revalidation.request) }
+            return try await send(endpoint)
+        }
 
         let decoded: Response
         do {
@@ -18,6 +39,9 @@ extension PubDBClient {
         // response the app cannot read. Stamped with the `at` it describes.
         if let cache, let key = endpoint.cacheKey, http.statusCode == 200 {
             await cache.store(data, for: key, fetchedAt: requestedAt)
+            if let revalidation {
+                await etags.rememberSaved(http.value(forHTTPHeaderField: "ETag"), for: key, request: revalidation.request)
+            }
         }
         return decoded
     }

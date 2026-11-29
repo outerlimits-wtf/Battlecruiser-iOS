@@ -13,160 +13,92 @@ step before committing (from 2026-11-27); each log line says what passed and wha
 needs a person to check. If the last
 log line says a step was started but not committed, check `git status` first.
 
+**Open steps:** None right now — ready for the next batch of requests.
+
 **Roadmapped, not now:**
 - **H1 (block a user) is an App Store blocker**, parked with the others: see
   [App Store blockers](parity-plan.md#app-store-blockers). The app isn't going to the App Store yet,
   so it waits until those are tackled together.
-- **H13 (sources) is low priority.** After everything below.
 - **Replies to reviews.** Reply under a review, shown threaded on the pub's Reviews.
   **Blocked by notifications:** a reply is only useful if the reviewer hears about it,
   so it waits for notifications to work end to end (the reply kind in S15b's feed and
   push, which needs the Push Notifications capability: see App Store blockers). Needs
   a server ask for reply endpoints and a `replies` field on reviews. Added 2026-11-27.
-- **An "Others" group** beside pubs and bars, for social clubs, oddities and kinds
-  like them (asked 2026-11-28). A third `amenity` group in pubdb `src/lib/types.ts`
-  and `/meta`, a third chip in the app's Type panel, and a choice of which kinds move.
-  Best done with S18 (C below), since that reworks the same kind filter.
-- **S21 (status states in `/meta`)** asked 2026-11-27. Until it's deployed, the Fix
-  panel's status editor uses a copy of the web's seven states (`StatusStates` in
-  `PubDetailFeature/Writes/Fix/Editors`). Once it lands: model `meta.statuses`, draw the
-  chips from it, keep the copy only as the fallback for an older server, and add
-  fixtures. Step 16 below.
-
-**Working order** (pub editing first, as asked):
-
-**Asked 2026-11-29, in this order:**
-
-- [x] **T3 · Archive the handoff.** Finished steps and all but the last few log lines
-  move word for word to `handoff-archive.md`. Done: this file holds the rules, open
-  steps and about five log lines.
-- [x] **B1 · Profile opens under the leaderboard.** Opening a profile from the
-  leaderboard (and similar lists) shows the profile, then the leaderboard is pushed on
-  top of it, so Back is needed to see the profile. Done: one tap shows the profile,
-  checked in the Simulator from the Social tab's leaderboard card and the full page.
-- U30 (below): deploy pubdb (the user's go-ahead, 2026-11-29: "do u30"), then check.
-- H12a (below).
-
-**Still open from the UX batches** (the finished ones are in the archive):
-
-- [ ] **U1 · Guinness price "when".** Adding a price has a When row, today by default;
-  tapping it picks an earlier date (never the future). **Blocked on S23** (the server
-  stamps every contribution with its own time and reads no date from the body), so it
-  moves to after the UX build: step 16b.
-- [ ] **U20 · Times read as English.** "Garden closes at 2am", "Last orders at
-  11:15pm", "Kicked out at 12:30am" rather than "02:00" in a labelled cell. Builds on
-  U7's `ClockLabel`; everywhere a closing time is shown and read aloud.
-
-- [x] **U30 · The edit panel, like the web's** (asked 2026-11-28: "kinda sucks"). The
-  Fix panel's rows come in the same order as the web's edit panel (meta's `section` and
-  `order`, as the web draws them; compare with pubdb's edit component), and the pub's
-  reviews preview is hidden while the panel is open. Done: side by side with the web,
-  the sections and rows match, and no reviews show under the panel, checked in the
-  Simulator.
-
-8. [x] **H12a** · the 🎲 random handle (S14) in the handle editor. The limits half of
-   H12 waits (step 14).
-9. [ ] **UX build** · stop here and tell the user it's ready to send. Archiving and
-   uploading need their signing, so that part is theirs.
-
-**After the UX build** (technical; the user sees little or no change):
-
-10. [ ] **H2** · the list from the server.
-11. [ ] **H3** · labels from the server, one area per step.
-12. [ ] **H4** · price graph.
-14. [ ] **H12b** · limits from meta (report note, avatar size, handle rules, page
-    sizes; `Retry-After` on the photo 429).
-15. [ ] **H6** · conditional GETs.
-16. [ ] **S21** · status states from `/meta`, once deployed (see above).
-    **S22** likewise: once `garden_closes` is `kind: time`, drop `FixRow.weekHoursKey`
-    and give `time` the shared `TimeStepPicker`.
-    **S24** likewise: once `brand` is labelled "Operator" with kind `operator`, delete
-    `OperatorLabel` (PubDBModels) and `FixRow.operatorKey`, and pick `OperatorEditor`
-    by kind.
-    **16b. U1** once S23 is deployed: the When row on both price forms (Overview's
-    report and the Fix panel's `PriceEditor`), sending `observedOn`.
-17. [ ] **H13** · sources (low priority).
+- **An opening date to come.** Put in "reopens 3 December" for a pub; it shows on the
+  pub and, later, notifies people nearby. Builds on S32; needs push.
+- **Notifications for your pubs:** a pub you've been to closes, or reopens. Needs push
+  (App Store blockers) and a server notification kind.
+- **Add a pub.** No flow today for a brand-new pub. A server `POST /pubs` proposal
+  (name, kind, position, address), held for review before it shows, and an "Add a pub"
+  entry in the app (from the map's long-press or the end of an empty search).
+- **Other venues** (widens the "Others" group): live music venues and social
+  clubs move out of pubs and bars into an "Other venues" group, with comedy clubs and
+  similar. At the end of the list: "That's all the pubs. These venues are open too",
+  drawn from that group rather than a button to search them, most useful when few
+  pubs match. Needs the server's kind groups (S18 follow-up) and a list footer.
 
 **Time pickers (H9, H10):** closing times are picked in **5-minute steps**. Every
 time picker in the hours editor and the night forms uses the same shared control, so
 the step lives in one place.
 
-Done so far (details in the archive): X1, H0, H7, H8, H10, H9, U2–U19, U21–U29, H5, H11, S18, the S26 and S27 asks, T1, T2.
+Done so far (details in [handoff-archive.md](handoff-archive.md)): X1, T1–T3, R1,
+B1–B10, U1–U35, H0, H2–H12 (H3e and H13 dropped), S18, S21–S24, S27–S35.
 
 **Log** (newest last; one line per step: date, step, what changed, what wasn't verified;
 older lines in the archive):
 
-- 2026-11-28 · U17 app · Your own review (`canEdit`) has an Edit button under it (and
-  "Edit my review" in its menu and VoiceOver actions) that swaps the row for
-  `ReviewComposer` filled in, with Save and Cancel; Save sends `PATCH …/reviews/{id}`
-  (`Endpoint.editReview`, `PubDBClient.editReview`, `PubWriteSource.changeReview`) with
-  both keys, `body: null` clearing the words, plus `at` and the location like a new
-  review. The answer's `pub` is swapped in as for a post. Rows read "11 Sept 2026 ·
-  edited 2h ago" once changed. `Review` gains `canEdit`, `editedAt`, `editedLabel`
-  (optional, so older servers still decode). New endpoint and decoding tests (from the
-  spec; no live fixture yet); package tests pass, app builds. **Not checked in the
-  Simulator:** production doesn't have S28 until pubdb is deployed, and it needs a
-  signed-in session. **Needs a person:** after the deploy, edit a review signed in, and
-  refresh the fixtures to carry the new fields. (U30 was already built, in `a8612c4`
-  and pubdb `0d1c7a2`, and waits on the deploy.) **Next: H11** (history editing).
-- 2026-11-28 · H11a · `TimelineStop` gains `contributionId`, `canRemove` and `hideValue`
-  (S6, live on production: the 1127 fixtures carry them) and `removal`: `.delete` for
-  your own drinker's stop, `.hide(value:)` for an OSM one, nil for the current name or
-  someone else's. New decoding tests; PubDBModels tests pass. Nothing drawn yet.
-  **Next: H11b.**
-- 2026-11-28 · H11b · Fix mode ends on a History section (`HistoryFix`): the former
-  names with Remove where `removal` allows (`FactWriter.remove` deletes the
-  contribution; an OSM stop posts its `hideValue` as `previous_name_removed`, the key
-  the spec names), and "Add a former name" from meta's `previous_name` parts
-  (`PartsForm`: name, year, owner, sent as S5 JSON; the boxes clear once it went).
-  `FactWriter.submit` now says whether a write went. **Built; package tests pass.**
-  **Not checked in the Simulator:** it isn't signed in, so Fix mode can't be opened.
-  **Needs a person:** add, then remove, a former name signed in; hide an OSM stop.
-  **Next: H11c** (edit a stop).
-- 2026-11-28 · H11c · A former name you added (`removal` is `.delete`) has Edit beside
-  Remove: the add form opens in its place, filled in (`HistoryEdit.values`: name, the
-  year from the end of the span, owner), with Save and Cancel. Save sends nothing when
-  unchanged; otherwise it posts the new `previous_name`, then deletes the old row, as
-  the web's `editStop`. New HistoryEditTests; package tests pass; app builds. **Not
-  checked in the Simulator** (not signed in). **Needs a person:** edit a former name
-  signed in. H11 is done. **Next: H12a** (the 🎲 random handle).
-- 2026-11-29 · plan · New asks logged: T3 (archive this file), B1 (a profile opened from
-  the leaderboard gets the leaderboard pushed over it), then U30 (deploy pubdb, the
-  user's go-ahead) and H12a. Docs only. **Next: T3.**
-- 2026-11-29 · T3 · Finished steps (T1–T2, U2–U19 done ones, U21–U29, S26, H5, U20's
-  S27 ask, H11) and 37 log lines up to U17 app's start moved word for word to the archive;
-  this file is 38 KB → 9 KB and keeps the rules, open steps and the last six log lines.
-  Docs only, nothing to build. **Next: B1.**
-- 2026-11-29 · B1 · Cause: the Social tab's stack mixed `NavigationLink(destination:)`
-  ("See all", the boards) with value links (`ProfileLink`); opening a profile from a
-  page pushed by a destination link made SwiftUI push that page again over the profile.
-  Now every push there is a value: `SocialRoute` (notifications, latest, leaderboard,
-  board) with one `navigationDestination` in `SocialScreen`. **Built and checked in the
-  Simulator with AXe:** before, Leaderboard → @garden_otter showed the Leaderboard on
-  top (Back read "@garden_otter"); after, the profile shows and stays, Back returns to
-  the Leaderboard, and Latest updates → a name opens the profile too. Package tests
-  pass. **Needs a person:** the notifications page signed in. **Next: U30** (deploy).
-- 2026-11-29 · U30 · With the user's go-ahead ("do u30"): backup
-  (`pubdb-2026-11-29-0350.sqlite.gz`, 5946 pubs, 96 reviews; the old `mapfile` pruning
-  error again, harmless), the Pi pulled `5f76ddc`, 778 tests passed there, deployed.
-  Production's `/meta` now has `details` in the web's order (name, amenity, status,
-  brand, then hours, website…) and rating steps 1+ to 9+. That also puts S28 (edit a
-  review, U17) live. No iOS change in this step (the app was built in `a8612c4`).
-  **Not checked in the Simulator:** it isn't signed in, so Fix mode can't open.
-  **Needs a person, signed in:** Fix mode side by side with the web; no review quote
-  under it; edit a review (U17); refresh the fixtures with S28's fields. **Next: H12a.**
-- 2026-11-29 · H12a · A 🎲 beside the handle field (`HandleEditor`) fills in a free,
-  pub-shaped handle from `GET /usernames/random` (S14: `RandomHandle`,
-  `Endpoint.randomUsername`, never cached; `SessionSource.randomUsername`,
-  `SessionModel.randomHandle`, its failure in `message`). Save still sends it through
-  `PATCH /me`, so a handle taken meanwhile shows the server's 409 reason. VoiceOver:
-  "Random handle" with a hint. New endpoint and session tests; package tests pass; app
-  builds. Production answers `{"username":"cheap_heron",…}`. **Not checked in the
-  Simulator:** the editor needs a signed-in session. **Needs a person:** roll and save
-  a handle signed in. **Next: UX build** (stop and tell the user).
-- 2026-11-29 · UX build · At the user's request: `feature/ux-feedback-1127` pushed and
-  the Deploy workflow started on it by hand (`gh workflow run deploy.yml`), still
-  version 0.2.0 (fastlane takes the next TestFlight build number). **It failed at once:** the
-  `testflight` environment only lets `main` deploy (run 46189144049). **Waiting on the
-  user:** a release PR to `main` as for 0.2.0 (#17), or `feature/ux-feedback-1127`
-  added to the environment's allowed branches. **Next: H2** once the build is out.
+- 2026-11-29 · U35 · The "Open now" pill and the Hours panel's "Only pubs we know the
+  hours of" toggle are gone; `openNow` and `hasHours` leave `PubQuery`, and "Open late"
+  is always the first pill (the evening reordering went with Open now). Tests updated;
+  package tests pass, app builds; checked in the Simulator (row starts Open late, Pubs,
+  Hours; the Hours panel holds only the days). **Next: B10** (S34 in pubdb first).
+- 2026-11-29 · B10 · **pubdb `713bff7` (S34, not deployed):** `offset` on `/pubs`,
+  `truncated` means more follow this page, and a paged request's `headerLabel` counts
+  the whole match ("439 pubs · 57 open"); spec and tests updated, `bun test` passes.
+  **App:** every `/pubs` sends `offset` (only page 0 is cached for launch);
+  `PubsModel.loadMore()` fetches the next 200 when the card 30 from the end appears
+  (or the footer), with a spinner footer while more remain; a refresh asks for as many
+  as are loaded so a deep list isn't cut back. Against a server without S34 (it lists
+  `offset` in `ignored`) the page is dropped and the footer says "Showing the closest
+  200…", as before; `offset` is never shown as an ignored filter. New paging tests;
+  package tests pass, app builds; the old-server fallback checked in the Simulator
+  against production. **Needs S34 deployed** (the user's go-ahead, backup first), then a
+  person: scroll past 200 zoomed out over London. **Next: U34** (S35 in pubdb first).
+- 2026-11-29 · U34 · **pubdb `9f148e6` (S35, not deployed):** `sortBy` adds `rating_desc`,
+  `rating_asc`, `price_asc`, `price_desc` (unranked/unpriced pubs last either way, not
+  grouped by open state, ties nearest first then by name; `scopeLabel` says "Near you")
+  and `/meta` publishes `sorts [{ key, label }]` in menu order (`src/lib/sorts.ts`);
+  spec, contract, filter, meta and list tests updated; 801 `bun test` pass and web
+  bundle builds. **App:** `SortOption` and `Meta.sorts`; `PubQuery.latestClose` becomes
+  `sort: String?` (excluded from `activeFilterCount` and `/pins`; `PinsModel` ignores
+  sort-only changes); `FilterRow` opens with a `Sort ▾` `Menu` (`Picker`, sharing
+  `pillSurface` with `PillStyle`, hairline-divided from the filter pills, VoiceOver
+  label/value/hint) drawn from `meta.sorts` with `FilterOptions.fallbackSorts`, and
+  Reset/Clear filters preserve the sort; "Latest closing first" leaves `LateFilterPanel`.
+  New model, query, pins and label tests; package tests pass, app builds. **Checked in
+  the Simulator with AXe** against production (without S35): the menu lists all seven
+  sorts with a checkmark on the current one, `Latest open` and `Distance` highlight the
+  pill and reorder the list live, picking a sort closes an open filter panel, and the
+  Late panel no longer has the toggle. **Needs S34 + S35 deployed** (the user's
+  go-ahead, backup first), then check Highest/Lowest rated and Cheapest/Most expensive
+  live. **Next:** H3e (`hours.sourceLabel`), then H13 (sources) last.
+- 2026-11-29 · deploy S34–S35 · With the user's go-ahead: backup
+  `pubdb-2026-11-29-1914.sqlite.gz` (5946 pubs, 97 reviews, 4990 contributions; same
+  harmless macOS `mapfile` pruning error), pushed pubdb `main` (`9f148e6`), 801 tests
+  passed on the Pi, deployed (`GET /api/v1/meta -> 200`). Checked live and in the
+  Simulator with AXe: central London now reads "439 pubs · ● 326 open" (paging header,
+  S34; three live pages verified across `offset=0/200/400`), `meta.sorts` returns all
+  seven sorts, and Highest rated, Lowest rated, Cheapest and Most expensive all reorder
+  the list live with no ignored-filter note. `meta-1129` fixture re-captured with
+  `sorts` and checked in `MetaDecodingTests`. **Needs a person:** scroll past 200 in
+  the list on a phone to check paging feel. **Next:** H3e (`hours.sourceLabel`);
+  checking with the user whether to drop H13 (sources).
+- 2026-11-29 · H13 · Dropped at the user's request (don't care about non-user source
+  licence tags in the per-pub footer; Me → About and photo credits already cover them).
+  Also ticked finished parent items 9 and 16. Docs only. **Next:** H3e
+  (`hours.sourceLabel`), the only unticked item left in the active queue.
+- 2026-11-29 · cleanup · Dropped H3e (`hours.sourceLabel`) at the user's request;
+  documented the small server nits (`contributorLabel` with 0 contributors, single-year
+  timeline span, retired feature key in feed) in `docs/server-asks.md`; updated
+  `docs/release-notes.md` for 0.2.0 UX build 3 (version kept at 0.2.0); archived all
+  finished steps and older log lines into `docs/handoff-archive.md`. Docs only.

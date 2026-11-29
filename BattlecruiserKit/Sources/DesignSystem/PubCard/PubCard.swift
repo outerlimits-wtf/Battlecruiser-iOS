@@ -8,25 +8,33 @@ public struct PubCard: View {
     private let isSelected: Bool
     private let isVisited: Bool
     private let isCompact: Bool
+    private let hidesPhoto: Bool
 
     /// - Parameter isVisited: On the person's Been here list: a tick by the name.
     /// - Parameter isCompact: The small version, for a glance (the pub at the
     ///   sheet's peek): a smaller photo and one line each for the name, the
     ///   summary and whether it's open; no quote, features, padding or divider.
-    public init(_ pub: PubSummary, isSelected: Bool = false, isVisited: Bool = false, isCompact: Bool = false) {
+    /// - Parameter hidesPhoto: Leave the photo's space empty, for a photo drawn
+    ///   over it (the panel's photo shrinking into the peek bar, U32).
+    public init(_ pub: PubSummary, isSelected: Bool = false, isVisited: Bool = false, isCompact: Bool = false, hidesPhoto: Bool = false) {
         self.pub = pub
+        self.hidesPhoto = hidesPhoto
         self.isSelected = isSelected
         self.isVisited = isVisited
         self.isCompact = isCompact
     }
 
-    private var photoSize: CGFloat { isCompact ? 52 : 72 }
+    private var photoSize: CGFloat { isCompact ? Self.compactPhotoSize : 72 }
+
+    /// The compact card's photo, a square this many points across.
+    public static let compactPhotoSize: CGFloat = 52
 
     public var body: some View {
         HStack(alignment: .top, spacing: Metrics.m) {
             PubPhoto(pub.photo, name: pub.name, emoji: pub.amenity.symbol.emoji, size: .thumbnail)
                 .frame(width: photoSize, height: photoSize)
                 .clipShape(RoundedRectangle(cornerRadius: Metrics.thumbRadius))
+                .opacity(hidesPhoto ? 0 : 1)
             VStack(alignment: .leading, spacing: isCompact ? 1 : 3) {
                 HStack(spacing: 4) {
                     nameLine
@@ -37,6 +45,9 @@ public struct PubCard: View {
                             .foregroundStyle(Palette.good.opacity(0.7))
                             .accessibilityLabel("Been here")
                     }
+                }
+                if !isCompact, let reopened = pub.reopened {
+                    ReopenedBadge(reopened)
                 }
                 summaryLine
                     .font(isCompact ? Typography.secondary : Typography.body)
@@ -82,7 +93,7 @@ public struct PubCard: View {
     private var summaryLine: Text {
         var line = Text(PubCardLines.summary(pub))
         if let rating = pub.rating {
-            line = RatingText.text(rating, reviewCount: pub.reviewCount) + Text(PubCardLines.separator) + line
+            line = RatingText.text(rating, label: pub.ratingLabel, reviewCount: pub.reviewCount) + Text(PubCardLines.separator) + line
         }
         guard let guinness = pub.guinness else { return line }
         return line + Text(PubCardLines.separator) + GuinnessText.text(guinness.formatted)

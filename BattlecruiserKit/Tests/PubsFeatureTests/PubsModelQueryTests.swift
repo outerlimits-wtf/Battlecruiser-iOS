@@ -17,12 +17,12 @@ struct PubsModelQueryTests {
         await model.loadTask?.value
 
         var open = PubQuery()
-        open.openNow = true
+        open.minRating = 7
         model.queryChanged(open)
         await model.loadTask?.value
 
         #expect(source.requests.map(\.area) == [balham, balham])
-        #expect(source.receivedQueries.last?.openNow == true)
+        #expect(source.receivedQueries.last?.minRating == 7)
     }
 
     @Test func aSearchIsSentWithoutAnAreaAndMovingTheMapDoesNotRefetchIt() async {

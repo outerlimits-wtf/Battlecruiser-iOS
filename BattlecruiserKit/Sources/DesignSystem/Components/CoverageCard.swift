@@ -2,7 +2,7 @@ import SwiftUI
 import PubDBModels
 
 /// How much of London someone has drunk in, overall and by area, as the web's
-/// card. (S7 asks the server for ready-made percentage labels.)
+/// card. The percentages are the server's `percentLabel` (S7).
 public struct CoverageCard: View {
     private let coverage: Coverage
     @State private var showsAllAreas = false
@@ -13,12 +13,12 @@ public struct CoverageCard: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Metrics.m) {
-            row(title: "London", visited: coverage.visited, total: coverage.total, percent: coverage.percent,
+            row(title: "London", visited: coverage.visited, total: coverage.total, percent: coverage.percent, percentLabel: coverage.percentLabel,
                 color: Palette.good, minimum: 0.02, font: Typography.rowTitle)
             if !coverage.areas.isEmpty {
                 SectionHeader("By area")
                 ForEach(showsAllAreas ? coverage.areas : Array(coverage.areas.prefix(5))) { area in
-                    row(title: area.code, visited: area.visited, total: area.total, percent: area.percent,
+                    row(title: area.code, visited: area.visited, total: area.total, percent: area.percent, percentLabel: area.percentLabel,
                         color: Palette.beer, minimum: 0.03, font: Typography.body)
                 }
                 if coverage.areas.count > 5 {
@@ -34,12 +34,12 @@ public struct CoverageCard: View {
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius))
     }
 
-    private func row(title: String, visited: Int, total: Int, percent: Double, color: Color, minimum: Double, font: Font) -> some View {
+    private func row(title: String, visited: Int, total: Int, percent: Double, percentLabel: String?, color: Color, minimum: Double, font: Font) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(title).font(font).foregroundStyle(Palette.ink)
                 Spacer()
-                Text("\(visited) / \(total) · \(percent.formatted())%")
+                Text("\(visited) / \(total) · \(percentLabel ?? "\(percent.formatted())%")")
                     .font(Typography.secondary)
                     .foregroundStyle(Palette.inkMuted)
             }

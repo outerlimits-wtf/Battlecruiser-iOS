@@ -11,17 +11,20 @@ extension Endpoint {
     }
 
     /// The list. `area` is left out when the query searches or looks everywhere.
-    static func pubs(matching query: PubQuery, in area: BoundingBox?, near location: Coordinate?, limit: Int) -> Endpoint {
+    /// `offset` is always sent, so the server knows the app pages (S34) and the
+    /// header counts every match; only the first page is saved for launch.
+    static func pubs(matching query: PubQuery, in area: BoundingBox?, near location: Coordinate?, offset: Int = 0, limit: Int) -> Endpoint {
         let areaItems = query.usesArea ? area.map { [URLQueryItem(name: "bbox", value: $0.queryValue)] } ?? [] : []
+        let page = [URLQueryItem(name: "offset", value: String(offset)), URLQueryItem(name: "limit", value: String(limit))]
         return Endpoint(
             path: ["pubs"],
-            query: areaItems + query.items() + [URLQueryItem(name: "limit", value: String(limit))] + QueryItems.location(location),
-            cacheKey: lastPubsCacheKey
+            query: areaItems + query.items() + page + QueryItems.location(location),
+            cacheKey: offset == 0 ? lastPubsCacheKey : nil
         )
     }
 
     static func pub(id: String, near location: Coordinate?) -> Endpoint {
-        Endpoint(path: ["pubs", id], query: QueryItems.location(location), cacheKey: pubCacheKey(id))
+        Endpoint(path: ["pubs", id], query: QueryItems.location(location), cacheKey: pubCacheKey(id), revalidates: true)
     }
 
     static func similar(to id: String, near location: Coordinate?) -> Endpoint {

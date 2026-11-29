@@ -13,8 +13,18 @@ struct PubQueryTests {
     @Test func theDefaultIsPubsInTheAreaWithNoFilters() {
         let sent = items(.pubs(matching: PubQuery(), in: area, near: nil, limit: 200))
 
-        #expect(Set(sent.keys) == ["bbox", "amenity", "limit"])
+        #expect(Set(sent.keys) == ["bbox", "amenity", "offset", "limit"])
         #expect(sent["amenity"] == "pub")
+    }
+
+    @Test func pagesSendTheirOffsetAndOnlyTheFirstIsSaved() {
+        let first = Endpoint.pubs(matching: PubQuery(), in: area, near: nil, limit: 200)
+        let next = Endpoint.pubs(matching: PubQuery(), in: area, near: nil, offset: 200, limit: 200)
+
+        #expect(items(first)["offset"] == "0")
+        #expect(items(next)["offset"] == "200")
+        #expect(first.cacheKey != nil)
+        #expect(next.cacheKey == nil)
     }
 
     @Test func kindsReplaceTheAmenityGroup() {
@@ -31,33 +41,31 @@ struct PubQueryTests {
     @Test func everyFilterIsSentUnderTheServersName() {
         var query = PubQuery()
         query.amenity = nil
-        query.openNow = true
         query.openOnDay = 4
         query.opensBefore = "18:00"
         query.closesAfter = "23:30"
         query.features = ["garden", "darts"]
         query.minRating = 7
-        query.hasHours = true
         query.hasPhoto = true
         query.listed = true
         query.maxGuinnessPence = 600
         query.includeClosed = true
-        query.latestClose = true
+        query.sort = "rating_desc"
 
         let sent = items(.pubs(matching: query, in: area, near: nil, limit: 200))
 
         #expect(sent["amenity"] == nil)
-        #expect(sent["openNow"] == "1")
+        #expect(sent["openNow"] == nil)
         #expect(sent["openOnDay"] == "4")
         #expect(sent["opensBefore"] == "18:00")
         #expect(sent["closesAfter"] == "23:30")
         #expect(sent["features"] == "darts,garden")
         #expect(sent["minRating"] == "7")
-        #expect(sent["hasHours"] == "1" && sent["hasPhoto"] == "1" && sent["listed"] == "1")
+        #expect(sent["hasHours"] == nil && sent["hasPhoto"] == "1" && sent["listed"] == "1")
         #expect(sent["maxGuinnessPrice"] == "600")
         #expect(sent["status"] == "any")
-        #expect(sent["sortBy"] == "latest_close")
-        #expect(query.activeFilterCount == 14)
+        #expect(sent["sortBy"] == "rating_desc")
+        #expect(query.activeFilterCount == 11)
     }
 
     @Test func stillOpenAtMeansTonightUnlessADayIsPicked() {
@@ -88,13 +96,14 @@ struct PubQueryTests {
         #expect(items(.pubs(matching: everywhere, in: area, near: nil, limit: 200))["bbox"] == nil)
     }
 
-    @Test func pinsCarryTheFiltersButNeverAnAreaOrLimit() {
+    @Test func pinsCarryTheFiltersButNeverAnAreaLimitOrSort() {
         var query = PubQuery()
-        query.openNow = true
+        query.minRating = 7
+        query.sort = "price_asc"
 
         let sent = items(.pins(matching: query))
 
-        #expect(sent["openNow"] == "1")
-        #expect(sent["bbox"] == nil && sent["limit"] == nil)
+        #expect(sent["minRating"] == "7")
+        #expect(sent["bbox"] == nil && sent["limit"] == nil && sent["sortBy"] == nil)
     }
 }

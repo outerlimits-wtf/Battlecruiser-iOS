@@ -2,11 +2,13 @@ import SwiftUI
 import DesignSystem
 import PubDBModels
 
-/// The fine print: where the data came from (a licence condition, decision
-/// P4), and the pub's id. The server picks which sources are shown (S15).
+/// The fine print, as the web's: where the data came from (a licence
+/// condition, decision P4), when it was last checked, who added to it, and
+/// the pub's id. The server picks the sources (S15) and writes the lines (S7).
 struct AboutFooter: View {
-    let sources: [DataSource]
-    let id: String
+    let detail: PubDetail
+
+    private var sources: [DataSource] { detail.sources }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -22,7 +24,15 @@ struct AboutFooter: View {
                 }
                 if sources.isEmpty { Text("OpenStreetMap") }
             }
-            Text(id).monospaced()
+            if let checked = detail.checkedAtLabel {
+                Text("Last verified \(checked)")
+            } else if let scraped = detail.lastScrapedAtLabel {
+                Text("Last scraped \(scraped)")
+            }
+            if let contributors = detail.contributorLabel {
+                Text(contributors)
+            }
+            Text(detail.id).monospaced()
         }
         .font(Typography.micro)
         .foregroundStyle(Palette.inkFaint)

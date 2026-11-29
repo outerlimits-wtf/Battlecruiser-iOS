@@ -39,7 +39,7 @@ struct ProfileTabContent: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(review.pubName).font(Typography.rowTitle).foregroundStyle(Palette.ink)
-                Text("\(review.rating)/10").font(Typography.body.weight(.semibold)).foregroundStyle(Palette.beer)
+                Text(review.ratingLabel ?? "\(review.rating)/10").font(Typography.body.weight(.semibold)).foregroundStyle(Palette.beer)
                 Spacer()
                 Text(review.agoLabel).font(Typography.secondary).foregroundStyle(Palette.inkFaint)
             }

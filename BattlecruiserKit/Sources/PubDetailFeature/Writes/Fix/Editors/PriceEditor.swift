@@ -8,10 +8,14 @@ import PubDBModels
 struct PriceEditor: View {
     let field: ContributableField
     let current: EditableValue?
-    let send: (String) -> Void
+    /// `/meta`'s `limits.maxObservedDays`, for the When row of a `datable` field (S23).
+    var maxDays = PaidDate.fallbackMaxDays
+    /// The value, and the day it was seen ("2026-11-27"; nil for today).
+    let send: (String, String?) -> Void
 
     @State private var input = ""
     @State private var error: String?
+    @State private var paidOn = Date.now
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.xs) {
@@ -27,6 +31,9 @@ struct PriceEditor: View {
             }
             .padding(Metrics.s)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.inputRadius))
+            if field.datable {
+                WhenRow(date: $paidOn, maxDays: maxDays)
+            }
             if let error {
                 Text(error).font(Typography.secondary).foregroundStyle(Palette.bad)
             }
@@ -43,7 +50,8 @@ struct PriceEditor: View {
             return
         }
         error = nil
-        send(String(pence))
+        send(String(pence), field.datable ? PaidDate.observedOn(paidOn, now: .now) : nil)
+        paidOn = .now
     }
 
     /// The box's starting text from `editable`'s pence ("730" → "7.30").
