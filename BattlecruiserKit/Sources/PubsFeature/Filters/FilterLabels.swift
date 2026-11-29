@@ -18,12 +18,11 @@ enum FilterLabels {
         }
     }
 
-    /// "Open Mon", "Has hours", else "Hours".
+    /// "Open Mon", else "Hours".
     static func hours(_ query: PubQuery, weekdays: [Weekday]) -> String {
         if let day = query.openOnDay {
             return "Open \(weekdays.first { $0.day == day }?.short ?? "that day")"
         }
-        if query.hasHours { return "Has hours" }
         return "Hours"
     }
 
@@ -57,7 +56,7 @@ enum FilterLabels {
         switch panel {
         case .kind: query.amenity != PubQuery.defaultAmenity || !query.kinds.isEmpty
         case .late: query.closesAfter != nil || query.latestClose
-        case .hours: query.openOnDay != nil || query.hasHours
+        case .hours: query.openOnDay != nil
         case .features: !query.features.isEmpty
         case .rating: query.minRating != nil
         case .guinness: query.maxGuinnessPence != nil

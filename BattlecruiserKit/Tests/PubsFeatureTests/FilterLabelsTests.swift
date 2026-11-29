@@ -29,18 +29,10 @@ struct FilterLabelsTests {
 
     @Test func pillsThatAreSetMoveToTheFront() {
         var query = PubQuery()
-        let afternoon = Calendar.current.date(bySettingHour: 15, minute: 0, second: 0, of: Date())!
-        #expect(Array(FilterPill.ordered(for: query, at: afternoon).prefix(2)) == [.openNow, .panel(.late)])
+        #expect(Array(FilterPill.ordered(for: query).prefix(2)) == [.panel(.late), .panel(.kind)])
         query.latestClose = true
         query.minRating = 7
-        #expect(Array(FilterPill.ordered(for: query, at: afternoon).prefix(2)) == [.panel(.late), .panel(.rating)])
-    }
-
-    @Test func openLateComesFirstInTheEvening() {
-        let evening = Calendar.current.date(bySettingHour: 21, minute: 30, second: 0, of: Date())!
-        let smallHours = Calendar.current.date(bySettingHour: 1, minute: 0, second: 0, of: Date())!
-        #expect(FilterPill.ordered(for: PubQuery(), at: evening).first == .panel(.late))
-        #expect(FilterPill.ordered(for: PubQuery(), at: smallHours).first == .panel(.late))
+        #expect(Array(FilterPill.ordered(for: query).prefix(2)) == [.panel(.late), .panel(.rating)])
     }
 
     @Test func openLateSaysTheTimeAsPeopleDo() {
@@ -57,10 +49,10 @@ struct FilterLabelsTests {
     @Test func hoursPicksTheMostSpecificSetting() {
         var query = PubQuery()
         #expect(FilterLabels.hours(query, weekdays: []) == "Hours")
-        query.hasHours = true
-        #expect(FilterLabels.hours(query, weekdays: []) == "Has hours")
         query.closesAfter = "23:00"
-        #expect(FilterLabels.hours(query, weekdays: []) == "Has hours")
+        #expect(FilterLabels.hours(query, weekdays: []) == "Hours")
+        query.openOnDay = 0
+        #expect(FilterLabels.hours(query, weekdays: []) == "Open that day")
     }
 
     @Test func featuresCountsOrNamesTheOne() {

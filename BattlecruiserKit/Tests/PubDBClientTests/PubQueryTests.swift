@@ -31,13 +31,11 @@ struct PubQueryTests {
     @Test func everyFilterIsSentUnderTheServersName() {
         var query = PubQuery()
         query.amenity = nil
-        query.openNow = true
         query.openOnDay = 4
         query.opensBefore = "18:00"
         query.closesAfter = "23:30"
         query.features = ["garden", "darts"]
         query.minRating = 7
-        query.hasHours = true
         query.hasPhoto = true
         query.listed = true
         query.maxGuinnessPence = 600
@@ -47,17 +45,17 @@ struct PubQueryTests {
         let sent = items(.pubs(matching: query, in: area, near: nil, limit: 200))
 
         #expect(sent["amenity"] == nil)
-        #expect(sent["openNow"] == "1")
+        #expect(sent["openNow"] == nil)
         #expect(sent["openOnDay"] == "4")
         #expect(sent["opensBefore"] == "18:00")
         #expect(sent["closesAfter"] == "23:30")
         #expect(sent["features"] == "darts,garden")
         #expect(sent["minRating"] == "7")
-        #expect(sent["hasHours"] == "1" && sent["hasPhoto"] == "1" && sent["listed"] == "1")
+        #expect(sent["hasHours"] == nil && sent["hasPhoto"] == "1" && sent["listed"] == "1")
         #expect(sent["maxGuinnessPrice"] == "600")
         #expect(sent["status"] == "any")
         #expect(sent["sortBy"] == "latest_close")
-        #expect(query.activeFilterCount == 14)
+        #expect(query.activeFilterCount == 12)
     }
 
     @Test func stillOpenAtMeansTonightUnlessADayIsPicked() {
@@ -90,11 +88,11 @@ struct PubQueryTests {
 
     @Test func pinsCarryTheFiltersButNeverAnAreaOrLimit() {
         var query = PubQuery()
-        query.openNow = true
+        query.minRating = 7
 
         let sent = items(.pins(matching: query))
 
-        #expect(sent["openNow"] == "1")
+        #expect(sent["minRating"] == "7")
         #expect(sent["bbox"] == nil && sent["limit"] == nil)
     }
 }

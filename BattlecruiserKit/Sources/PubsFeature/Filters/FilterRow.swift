@@ -39,13 +39,6 @@ struct FilterRow: View {
     @ViewBuilder
     private func view(for pill: FilterPill) -> some View {
         switch pill {
-        case .openNow:
-            toggle(isOn: $query.openNow) {
-                HStack(spacing: 4) {
-                    Circle().fill(Palette.good).frame(width: 7, height: 7)
-                    Text("Open now")
-                }
-            }
         case .panel(let panel):
             panelPill(panel, title(of: panel))
         case .includeClosed:
@@ -83,32 +76,22 @@ struct FilterRow: View {
 
 /// One pill in the row, so the row can put the ones that are set first.
 enum FilterPill: Hashable, Identifiable {
-    case openNow
     case panel(FilterPanel)
     case includeClosed
 
     var id: Self { self }
 
-    /// The web's order, with "Open late" second, or first of all in the
-    /// evening, and whatever is set moved to the front (in that same order
-    /// among themselves).
-    static func ordered(for query: PubQuery, at now: Date = Date()) -> [FilterPill] {
+    /// The web's order, "Open late" first, with whatever is set moved to the
+    /// front (in that same order among themselves).
+    static func ordered(for query: PubQuery) -> [FilterPill] {
         let others = FilterPanel.allCases.filter { $0 != .late }.map { FilterPill.panel($0) }
-        let start: [FilterPill] = isEvening(now) ? [.panel(.late), .openNow] : [.openNow, .panel(.late)]
-        let all = start + others + [.includeClosed]
+        let all = [FilterPill.panel(.late)] + others + [.includeClosed]
         let set = all.filter { $0.isActive(in: query) }
         return set + all.filter { !$0.isActive(in: query) }
     }
 
-    /// From 9pm until the small hours end at 6am, on the device's clock.
-    static func isEvening(_ now: Date) -> Bool {
-        let hour = Calendar.current.component(.hour, from: now)
-        return hour >= 21 || hour < 6
-    }
-
     func isActive(in query: PubQuery) -> Bool {
         switch self {
-        case .openNow: query.openNow
         case .panel(let panel): FilterLabels.isActive(panel, in: query)
         case .includeClosed: query.includeClosed
         }

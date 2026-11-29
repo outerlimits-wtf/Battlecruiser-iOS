@@ -78,7 +78,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
 **Asked 2026-11-29 (third batch), in this order.** Server asks S34–S35 in
 [server-asks.md](server-asks.md); pubdb deploys wait for the user's go-ahead (backup first).
 
-- [ ] **U35 · Fewer filters.** Remove the "Open now" pill (the list already puts open
+- [x] **U35 · Fewer filters.** Remove the "Open now" pill (the list already puts open
   pubs first) and the "Only pubs we know the hours of" toggle in the Hours panel
   (`openNow` and `hasHours` leave `PubQuery`). App only. Done: neither shows, the
   package tests pass and the row is checked in the Simulator.
@@ -524,3 +524,8 @@ older lines in the archive):
   **Needs a person:** the Overview's Tonight lines on a pub with reports, in the evening.
   **Stopped here at the user's request.** **Next:** H3e (`hours.sourceLabel`, already
   sent by the server), then H13 (sources) last.
+- 2026-11-29 · U35 · The "Open now" pill and the Hours panel's "Only pubs we know the
+  hours of" toggle are gone; `openNow` and `hasHours` leave `PubQuery`, and "Open late"
+  is always the first pill (the evening reordering went with Open now). Tests updated;
+  package tests pass, app builds; checked in the Simulator (row starts Open late, Pubs,
+  Hours; the Hours panel holds only the days). **Next: B10** (S34 in pubdb first).

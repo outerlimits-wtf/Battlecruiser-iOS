@@ -14,7 +14,6 @@ public struct PubQuery: Hashable, Sendable {
     /// do. Kinds cross the pub and bar groups, so they replace `amenity`.
     /// Needs server ask S18; until then the server ignores it.
     public var kinds: Set<String> = []
-    public var openNow = false
     /// 0 = Monday.
     public var openOnDay: Int?
     /// "HH:MM": open by this time.
@@ -25,7 +24,6 @@ public struct PubQuery: Hashable, Sendable {
     /// Feature keys, all of which must be "yes".
     public var features: Set<String> = []
     public var minRating: Int?
-    public var hasHours = false
     public var hasPhoto = false
     public var listed = false
     public var maxGuinnessPence: Int?
@@ -53,7 +51,7 @@ public struct PubQuery: Hashable, Sendable {
         var count = features.count + kinds.count
         if !trimmedSearch.isEmpty { count += 1 }
         if amenity != Self.defaultAmenity { count += 1 }
-        for flag in [openNow, hasHours, hasPhoto, listed, includeClosed, latestClose] where flag { count += 1 }
+        for flag in [hasPhoto, listed, includeClosed, latestClose] where flag { count += 1 }
         for value in [openOnDay, minRating, maxGuinnessPence] as [Int?] where value != nil { count += 1 }
         for value in [opensBefore, closesAfter] where value != nil { count += 1 }
         return count
@@ -78,13 +76,11 @@ public struct PubQuery: Hashable, Sendable {
         add("q", trimmedSearch.isEmpty ? nil : trimmedSearch)
         add("amenity", kinds.isEmpty ? amenity : nil)
         add("kinds", kinds.isEmpty ? nil : kinds.sorted().joined(separator: ","))
-        add("openNow", openNow ? "1" : nil)
         add("openOnDay", (openOnDay ?? (closesAfter == nil ? nil : Self.sessionDay(at: now))).map(String.init))
         add("opensBefore", opensBefore)
         add("closesAfter", closesAfter)
         add("features", features.isEmpty ? nil : features.sorted().joined(separator: ","))
         add("minRating", minRating.map(String.init))
-        add("hasHours", hasHours ? "1" : nil)
         add("hasPhoto", hasPhoto ? "1" : nil)
         add("listed", listed ? "1" : nil)
         add("maxGuinnessPrice", maxGuinnessPence.map(String.init))
