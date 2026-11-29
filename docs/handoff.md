@@ -43,11 +43,11 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
   search only offer places where we have pubs (near a pin from `/pins`), so "Brixton"
   is south London, never South Hams. App only. Done: searching Brixton in the
   Simulator offers only the London one, and tapping it goes there.
-- [ ] **B4 · Anyone can delete other people's reviews** (an admin sees Delete on every
+- [x] **B4 · Anyone can delete other people's reviews** (an admin sees Delete on every
   review). Nobody should, admins included. **S30** (server: `canRemove` and the
   `DELETE` only for the author). App: the menu reads "Delete my review". Done: S30 live,
   and Delete only on your own.
-- [ ] **B5 · A rename back to a former name loses the current one.** Oberon (formerly
+- [x] **B5 · A rename back to a former name loses the current one.** Oberon (formerly
   Graveney And Meadow, before that A Bar Too Far) renamed back to Graveney And Meadow:
   Oberon vanished from the history. Cause (pubdb `src/db/index.ts`
   `mergePreviousNames`): a `name` contribution only overrides the name; the old name is
@@ -57,7 +57,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
   (now), Oberon's end year blank unless known.
 - [x] **B7 · The review form doesn't fit on an iPhone 13** (the score numbers need a
   scroll). Done: 1–10 fit on one screen at 390 pt wide, and stack at accessibility sizes.
-- [ ] **U31 · The review form says what's needed.** Post is greyed until a score is
+- [x] **U31 · The review form says what's needed.** Post is greyed until a score is
   picked; the words field says "(optional)"; your own review has Delete beside Edit;
   dates read "2 days ago" (**S31**, server `createdAtLabel` relative while recent).
   Done: each seen in the Simulator (Delete and dates signed in, by a person).
@@ -381,3 +381,16 @@ older lines in the archive):
   package tests pass; app builds. **Not seen:** needs sign-in and the deploy. **Waiting
   on the go-ahead to deploy S29–S31** (backup first); box stays open until then.
   **Next: B6** (carousel swipe at half).
+- 2026-11-29 · deploy S29–S31 · With the user's go-ahead ("feel free to deploy if it's
+  tested"): backup `pubdb-2026-11-29-1459.sqlite.gz` (5946 pubs, 97 reviews; the old
+  `mapfile` error again), pushed pubdb `main`, 783 tests passed on the Pi, deployed.
+  Live, Graveney and Meadow showed Oberon twice: the derived rename stop plus the
+  "Oberon | 2026" the user had added by hand after the rename. Fixed in pubdb
+  `4b2b244` (a `previous_name` naming the old name written since the rename stands
+  in for the derived stop; new test, 784 pass, on the Pi too) and redeployed. Live now:
+  A Bar Too Far → Graveney and Meadow (until 2025, the user's) → Graveney and Meadow
+  (2025–2026, OSM's edit date) → Oberon (2026) → Graveney and Meadow (since 2026).
+  **Needs the user:** in Fix mode, Remove the OSM "Graveney and Meadow 2025–2026"
+  stop (it repeats theirs). Reviews now carry `agoLabel`; `canRemove` is false on
+  others' reviews. B4, B5, U31 ticked. **Server note:** "2026–2026" should read "2026".
+  **Next: B6** (code built, being tested).
