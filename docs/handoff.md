@@ -352,3 +352,13 @@ older lines in the archive):
   no change: it already draws "Delete my review" only off `canRemove`, which an admin
   got on every review. **Waiting on the user's go-ahead to deploy** (batched with S29,
   with a backup first). Box stays open until it's live. **Next: B5** (S29 in pubdb).
+- 2026-11-29 · B5 · Built **S29** in pubdb (`a900e66` on `main`, not deployed): each real
+  rename by a `name` contribution leaves the old name as an undated former stop
+  (source `rename`, "a drinker", hideable by `hideValue` like an OSM stop), drawn as
+  the newest spell before today; a spelling fix (`isTagEdit`) leaves none; the
+  tag-edit filter on OSM's history now compares against OSM's name, so the scraped
+  Graveney and Meadow spell stays. Spec updated; new db and timeline tests; 782 bun
+  tests pass (no local `tsc`). The app needs no change (it draws `timeline[]`).
+  **Waiting on the user's go-ahead to deploy S29 + S30** (backup first). After the
+  deploy, Graveney And Meadow should read A Bar Too Far → Graveney and Meadow (until
+  2025) → Oberon → Graveney And Meadow (now). **Next: B7.**
