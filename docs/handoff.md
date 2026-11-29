@@ -61,10 +61,14 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
   picked; the words field says "(optional)"; your own review has Delete beside Edit;
   dates read "2 days ago" (**S31**, server `createdAtLabel` relative while recent).
   Done: each seen in the Simulator (Delete and dates signed in, by a person).
-- [ ] **B6 · Swiping the photo carousel at half barely works.** The tap-vs-drag fix
+- [x] **B6 · Swiping the photo carousel at half barely works.** The tap-vs-drag fix
   (a vertical drag no longer counts as a tap) also eats horizontal swipes. Done: a
   horizontal swipe at half pages the photos; a vertical one still moves the sheet and
   opens nothing.
+- [ ] **B8 · Swiping half → full also scrolls the content** (found 2026-11-29 testing
+  B6; the build before B6 does it too): the sheet reaches full with the pub's panel
+  already scrolled down to its hours. Done: half → full arrives with the panel at
+  its top.
 - [ ] **U32 · Half → peek shrinks the photo into the thumbnail** instead of fading to a
   new layout (matched geometry between the panel's photo and the peek row's thumb).
   Done: recorded in the Simulator and looked at frame by frame; Reduce Motion fades.
@@ -394,3 +398,15 @@ older lines in the archive):
   stop (it repeats theirs). Reviews now carry `agoLabel`; `canRemove` is false on
   others' reviews. B4, B5, U31 ticked. **Server note:** "2026–2026" should read "2026".
   **Next: B6** (code built, being tested).
+- 2026-11-29 · B6 · Below full, the sheet's drag was a high-priority SwiftUI
+  `DragGesture` over all its content, so any 6 pt move, sideways too, went to the
+  sheet and the photo strip couldn't scroll. Now `VerticalPan` (DesignSystem/Sheet, a
+  `UIGestureRecognizerRepresentable` pan, iOS 18) only begins when the drag is more up
+  or down than sideways; once it begins it cancels the touch for the buttons under
+  it, as before. Off at full (the pull gesture is unchanged). **Checked in the
+  Simulator with AXe:** The Sanctuary House at half, a sideways swipe pages to its
+  second photo with the sheet still; a swipe up starting on Directions moves the
+  sheet and doesn't open Directions; a still tap on Reviews at half opens it. Found
+  **B8** (logged): half → full also scrolls the content, and the build before this
+  change does the same. Package tests pass; app builds. **Needs a person:** the feel
+  on a phone, especially near-diagonal swipes. **Next: B8**, then U32.
