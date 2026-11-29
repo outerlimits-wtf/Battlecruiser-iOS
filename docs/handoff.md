@@ -65,10 +65,9 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
   (a vertical drag no longer counts as a tap) also eats horizontal swipes. Done: a
   horizontal swipe at half pages the photos; a vertical one still moves the sheet and
   opens nothing.
-- [ ] **B8 · Swiping half → full also scrolls the content** (found 2026-11-29 testing
-  B6; the build before B6 does it too): the sheet reaches full with the pub's panel
-  already scrolled down to its hours. Done: half → full arrives with the panel at
-  its top.
+- [x] **B8 · ~~Swiping half → full also scrolls the content~~** Not a bug: the
+  sheet was already at full (a pub opened from a search opens at full), so the swipe
+  scrolled the content as it should. See the B8 log line.
 - [ ] **U32 · Half → peek shrinks the photo into the thumbnail** instead of fading to a
   new layout (matched geometry between the panel's photo and the peek row's thumb).
   Done: recorded in the Simulator and looked at frame by frame; Reduce Motion fades.
@@ -410,3 +409,10 @@ older lines in the archive):
   **B8** (logged): half → full also scrolls the content, and the build before this
   change does the same. Package tests pass; app builds. **Needs a person:** the feel
   on a phone, especially near-diagonal swipes. **Next: B8**, then U32.
+- 2026-11-29 · B8 · Not a bug. A recording frame by frame showed the sheet's top never
+  moved: a pub opened from a search opens at **full**, so B6's "at half" checks and B8's
+  swipe were at full, scrolling the content as they should. Redone at a real half
+  (The Sanctuary House dragged down from full): a sideways swipe on the strip pages
+  to the second photo with the sheet still at half; a swipe up from the strip takes
+  the sheet to full with the content at its top. So B6 holds at half too. Docs only.
+  **Next: U32.**
