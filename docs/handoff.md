@@ -17,7 +17,6 @@ log line says a step was started but not committed, check `git status` first.
 - **H1 (block a user) is an App Store blocker**, parked with the others: see
   [App Store blockers](parity-plan.md#app-store-blockers). The app isn't going to the App Store yet,
   so it waits until those are tackled together.
-- **H13 (sources) is low priority.** After everything below.
 - **Replies to reviews.** Reply under a review, shown threaded on the pub's Reviews.
   **Blocked by notifications:** a reply is only useful if the reviewer hears about it,
   so it waits for notifications to work end to end (the reply kind in S15b's feed and
@@ -143,8 +142,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
 
 8. [x] **H12a** · the 🎲 random handle (S14) in the handle editor. The limits half of
    H12 waits (step 14).
-9. [ ] **UX build** · stop here and tell the user it's ready to send. Archiving and
-   uploading need their signing, so that part is theirs.
+9. [x] **UX build** · shipped via R1 (PR #20).
 
 **After the UX build** (technical; the user sees little or no change). Asked
 2026-11-29: "go through all of them apart from sources", sources last of all.
@@ -175,7 +173,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
 14. [x] **H12b** · limits from meta (report note, avatar size, handle rules, page
     sizes; `Retry-After` on the photo 429).
 15. [x] **H6** · conditional GETs for `/pubs/{id}` and `/meta`, keyed by account.
-16. [ ] **Server asks, built in pubdb then the app** (2026-11-29: pubdb's checkout is
+16. [x] **Server asks, built in pubdb then the app** (2026-11-29: pubdb's checkout is
     on the user's `feat/map-clusters`, so asked the user before touching it; H3e waits
     with S27) (a commit in each repo; pubdb's
     deploys wait for the user's go-ahead, batched, with a backup first):
@@ -190,7 +188,8 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
       row on both price forms (Overview's report and `PriceEditor`).
     - [x] **S27 + U20** · times as English labels from the server; the app draws them
       (with H3's hours area).
-17. [ ] **H13** · sources. **Last of all**, after everything above (2026-11-29).
+17. [x] **H13** · ~~sources~~ Dropped 2026-11-29 at the user's request (licences are
+    already on Me → About and under photos).
 
 **Time pickers (H9, H10):** closing times are picked in **5-minute steps**. Every
 time picker in the hours editor and the night forms uses the same shared control, so
@@ -570,3 +569,7 @@ older lines in the archive):
   `sorts` and checked in `MetaDecodingTests`. **Needs a person:** scroll past 200 in
   the list on a phone to check paging feel. **Next:** H3e (`hours.sourceLabel`);
   checking with the user whether to drop H13 (sources).
+- 2026-11-29 · H13 · Dropped at the user's request (don't care about non-user source
+  licence tags in the per-pub footer; Me → About and photo credits already cover them).
+  Also ticked finished parent items 9 and 16. Docs only. **Next:** H3e
+  (`hours.sourceLabel`), the only unticked item left in the active queue.
