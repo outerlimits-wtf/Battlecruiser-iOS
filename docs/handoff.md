@@ -345,3 +345,10 @@ older lines in the archive):
   London", and tapping it shows Brixton, Stockwell and Herne Hill with 75 pubs.
   **Needs a person:** a few other names that exist twice (Richmond, Kingston).
   **Next: B4** (needs S30 in pubdb, then the go-ahead to deploy).
+- 2026-11-29 · B4 · Built **S30** in pubdb (`ac1d39f` on `main`, not deployed):
+  `mayRemoveReview` (author only, admins included; imported reviews can't be deleted
+  through the API) for a review's `canRemove` and its `DELETE` (403 otherwise);
+  contributions keep the admin rule. Spec updated; 779 bun tests pass. The app needs
+  no change: it already draws "Delete my review" only off `canRemove`, which an admin
+  got on every review. **Waiting on the user's go-ahead to deploy** (batched with S29,
+  with a backup first). Box stays open until it's live. **Next: B5** (S29 in pubdb).
