@@ -55,7 +55,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
   dropped by `isTagEdit` as matching the current name. **S29** (server). Done: the
   timeline reads A Bar Too Far → Graveney And Meadow → Oberon → Graveney And Meadow
   (now), Oberon's end year blank unless known.
-- [ ] **B7 · The review form doesn't fit on an iPhone 13** (the score numbers need a
+- [x] **B7 · The review form doesn't fit on an iPhone 13** (the score numbers need a
   scroll). Done: 1–10 fit on one screen at 390 pt wide, and stack at accessibility sizes.
 - [ ] **U31 · The review form says what's needed.** Post is greyed until a score is
   picked; the words field says "(optional)"; your own review has Delete beside Edit;
@@ -362,3 +362,11 @@ older lines in the archive):
   **Waiting on the user's go-ahead to deploy S29 + S30** (backup first). After the
   deploy, Graveney And Meadow should read A Bar Too Far → Graveney and Meadow (until
   2025) → Oberon → Graveney And Meadow (now). **Next: B7.**
+- 2026-11-29 · B7 · The scores were a horizontal scroll of ten 32 pt circles (~356 pt),
+  wider than the form's 326 pt on an iPhone 13. New `ScorePicker`: the scores share
+  the width (circles up to 36 pt, the tap target the full slot, 36 pt tall); at
+  accessibility sizes, two rows of five. **Checked** by rendering it at 326 pt with
+  `ImageRenderer` (throwaway test, not kept): one row, 1–10 all showing; two rows at
+  AX2. PubDetailFeature tests pass; app builds. **Not seen in the app:** the form
+  needs a signed-in session. **Needs a person:** open the review form on a phone.
+  **Next: U31.**
