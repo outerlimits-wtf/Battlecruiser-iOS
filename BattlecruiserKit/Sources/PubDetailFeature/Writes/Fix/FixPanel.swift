@@ -47,12 +47,7 @@ struct FixPanel: View {
 /// One field: its label, and its editor, picked by `kind` (never by key, with
 /// one exception below).
 struct FixRow: View {
-    /// **Temporary exception to "never by key":** `kind: hours` covers both the
-    /// week (`opening_hours`) and a single time (`garden_closes`), so the week
-    /// editor is chosen by key until the server gives single times their own
-    /// kind (server ask S22).
-    static let weekHoursKey = "opening_hours"
-    /// **Temporary, as above:** the operator (`brand`) is `kind: text`, so its
+    /// **Temporary exception to "never by key":** the operator (`brand`) is `kind: text`, so its
     /// picker is chosen by key until the server gives it a kind (server ask S24).
     static let operatorKey = "brand"
 
@@ -92,10 +87,9 @@ struct FixRow: View {
             WeekdayEditor(field: field, current: current, weekdays: meta?.weekdays ?? [], send: send)
         case .status:
             StatusEditor(field: field, status: detail.summary.status, states: StatusState.states(from: meta), send: send)
-        case .hours where field.key == Self.weekHoursKey:
-            WeekHoursEditor(field: field, current: current, weekTable: detail.weekTable, send: send)
         case .hours:
-            // A single time (`garden_closes`).
+            WeekHoursEditor(field: field, current: current, weekTable: detail.weekTable, send: send)
+        case .time:
             SingleTimeEditor(field: field, current: current, send: send)
         case .night:
             NightEditor(field: field, weekdays: meta?.weekdays ?? [], session: detail.session, send: send)

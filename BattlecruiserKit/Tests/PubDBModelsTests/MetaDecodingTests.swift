@@ -31,6 +31,16 @@ struct MetaDecodingTests {
         #expect(meta.filters == nil, "The older fixture predates S8's filters")
     }
 
+    /// S21 and S22, live.
+    @Test func statusesAndSingleTimesComeFromMeta() throws {
+        let newer = try Fixture.decode(Meta.self, from: "meta-1129")
+        #expect(newer.statuses?.first?.key == "open")
+        #expect(newer.statuses?.filter(\.listingError).map(\.key) == ["duplicate", "broken"])
+        let kinds = Dictionary(uniqueKeysWithValues: newer.contributableFields.map { ($0.key, $0.kind) })
+        #expect(kinds["garden_closes"] == .time)
+        #expect(kinds["opening_hours"] == .hours)
+    }
+
     @Test func sevenWeekdaysMondayFirst() {
         #expect(meta.weekdays.map(\.day) == Array(0...6))
         #expect(meta.weekdays.first?.short == "Mon")

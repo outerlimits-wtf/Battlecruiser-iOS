@@ -159,7 +159,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
     deploys wait for the user's go-ahead, batched, with a backup first):
     - [x] **S21** · status states in `/meta`; the app draws the chips from them and
       keeps `StatusStates` only as the fallback.
-    - [ ] **S22** · `garden_closes` as `kind: time`; drop `FixRow.weekHoursKey` and
+    - [x] **S22** · `garden_closes` as `kind: time`; drop `FixRow.weekHoursKey` and
       give `time` the shared `TimeStepPicker`.
     - [ ] **S24** · `brand` labelled "Operator" with kind `operator`; delete
       `OperatorLabel` (PubDBModels) and `FixRow.operatorKey`, pick `OperatorEditor`
@@ -454,3 +454,10 @@ older lines in the archive):
   web's seven kept only as `fallback`. New live fixture `meta-1129` and tests; package
   tests pass; app builds. **Not seen:** Fix mode needs sign-in; the chips look as before.
   **Next: S22** (a `time` kind).
+- 2026-11-29 · S22 · pubdb `bdfb922`: `garden_closes` is `kind: time` (`FieldKind` gains
+  `time`; spec and test; 790 pass; **deployed**, backup `pubdb-2026-11-29-1630`, 790 on
+  the Pi; live meta says `time`). App: `FieldKind.time`; the Fix panel picks
+  `SingleTimeEditor` (the shared 5-minute `TimeStepPicker`) for `time` and the week
+  editor for `hours`, and `FixRow.weekHoursKey` is gone. `meta-1129` re-captured with
+  S21+S22; new decoding test; package tests pass; app builds. **Not seen:** Fix mode
+  needs sign-in. **Next: S24** (the operator field).

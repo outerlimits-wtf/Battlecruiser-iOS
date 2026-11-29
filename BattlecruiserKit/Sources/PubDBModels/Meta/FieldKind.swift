@@ -9,7 +9,10 @@ public enum FieldKind: Hashable, Sendable, Decodable {
     case phone
     /// Pence, between the field's `min` and `max`.
     case price
+    /// A whole week (`opening_hours`).
     case hours
+    /// One time of day, "HH:MM" (`garden_closes`, S22).
+    case time
     /// A night's last orders or kicked-out time.
     case night
     /// A venue kind key.
@@ -30,6 +33,7 @@ public enum FieldKind: Hashable, Sendable, Decodable {
         case "phone": .phone
         case "price": .price
         case "hours": .hours
+        case "time": .time
         case "night": .night
         case "amenity": .amenity
         case "previous_name": .previousName
