@@ -54,7 +54,8 @@ own `name` and `emoji`, never from a table in the app.
 **Still open:** S11 (no Apple team id yet), S17 and S18 (not asked for in that run),
 the new S19 and S20 (levels in more places, below), S21 (the status states in
 `/meta`), S22 (a `time` kind), S23 (a date on a reported price) and S24 (the
-operator field), all asked 2026-11-27.
+operator field), all asked 2026-11-27; S29–S32 (rename history, review deletion,
+relative dates, reopened), asked 2026-11-29.
 Retractions are the only stub left in the spec. S17 and S18 have no stub there yet.
 
 **Not checked yet:** the web client's use of S10, S12 and S16 (levels, the `pub` a
@@ -434,6 +435,54 @@ its place in the feed and its date.
 - XP follows what the review is now: adding words earns the words XP, emptying the
   body takes it back (as a deletion would).
 - Web: an Edit link beside Delete on your own review, opening the review form filled in.
+
+### S29. A rename keeps the old name [B5, new]
+
+Seen 2026-11-29 on the pub OSM calls Oberon: it was A Bar Too Far, then Graveney And
+Meadow for years, then Oberon for a year, and has just gone back to Graveney And
+Meadow. A `name` contribution set it back, and Oberon disappeared from the timeline,
+which then read as if the pub had only ever been Graveney And Meadow.
+- Cause (`src/db/index.ts`): a `name` contribution only overrides the name.
+  `mergePreviousNames` never adds the name it replaced as a former name, and its first
+  filter, `isTagEdit(entry.name, currentName)`, then drops the scraped "Graveney And
+  Meadow" stop because it matches the new current name.
+- Ask: when a `name` contribution changes the name, the name it replaces becomes a
+  former-name stop with **no end year** (the change may be old news, so not today's
+  date), editable and removable like any drinker's stop. Write it as a
+  `previous_name` row in the same transaction, or derive it on read from the `name`
+  rows; either way it shows in `timeline[]` with `canRemove`/`contributionId`.
+- `isTagEdit` against the current name applies only to the **newest** former name
+  (the spell just before today). An older stop matching today's name is a revert, not
+  a tag edit, and stays.
+- Fix the data for this pub, and test the revert: A Bar Too Far → Graveney And Meadow
+  → Oberon → Graveney And Meadow (now).
+
+### S30. Only the author deletes a review [B4, new]
+
+Today `mayRemove` lets an admin delete anyone's review, and the app shows Delete on
+every review for an admin. The user wants nobody able to delete someone else's
+review, admins included (reporting stays).
+- Reviews: `canRemove` true only for the author; `DELETE …/reviews/{id}` answers `403`
+  for anyone else. Contributions and photos keep today's rule unless asked.
+- Web: no ✕ on other people's reviews.
+
+### S31. Recent review dates as "2 days ago" [U31, new]
+
+Reviews read "11 Sept 2026"; the user wants "2 days ago". `editedLabel` is already
+relative.
+- `createdAtLabel` on reviews (in `PubDetail.reviews`, profiles and the feed): relative
+  while under four weeks ("just now", "5 min ago", "3h ago", "yesterday", "2 days
+  ago", "3 weeks ago"), the date after that. Same rule for `editedLabel`.
+- It ages, so it follows the ETag rule S7 set for the other clock-dependent labels.
+
+### S32. A pub that has reopened [U33, new]
+
+Graveney And Meadow is the first pub to reopen. The user wants a badge on it.
+- On `PubSummary` and `PubDetail`: `reopened { at, label } | null`, set when the
+  status went from a closed state to open within the last 60 days (`label`
+  "Reopened Nov 2026"; `at` the date of that change). Null otherwise.
+- Later (roadmap, not now): a future opening date (`opens_on`, a date field in the Fix
+  panel) shown as "Opens 3 Dec", then notifying people nearby.
 
 ## For the web client
 

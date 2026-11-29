@@ -35,6 +35,58 @@ log line says a step was started but not committed, check `git status` first.
 
 **Working order** (pub editing first, as asked):
 
+**Asked 2026-11-29 (second batch), in priority order.** Bugs first, then the review
+form, then feel. Server asks are S29–S32 in [server-asks.md](server-asks.md); pubdb is
+on `main` again, but deploys still wait for the user's go-ahead (with a backup first).
+
+- [ ] **B3 · "Take me there" goes to the wrong Brixton.** Place suggestions from the
+  search only offer places where we have pubs (near a pin from `/pins`), so "Brixton"
+  is south London, never South Hams. App only. Done: searching Brixton in the
+  Simulator offers only the London one, and tapping it goes there.
+- [ ] **B4 · Anyone can delete other people's reviews** (an admin sees Delete on every
+  review). Nobody should, admins included. **S30** (server: `canRemove` and the
+  `DELETE` only for the author). App: the menu reads "Delete my review". Done: S30 live,
+  and Delete only on your own.
+- [ ] **B5 · A rename back to a former name loses the current one.** Oberon (formerly
+  Graveney And Meadow, before that A Bar Too Far) renamed back to Graveney And Meadow:
+  Oberon vanished from the history. Cause (pubdb `src/db/index.ts`
+  `mergePreviousNames`): a `name` contribution only overrides the name; the old name is
+  never added as a former name, and the scraped "Graveney And Meadow" stop is then
+  dropped by `isTagEdit` as matching the current name. **S29** (server). Done: the
+  timeline reads A Bar Too Far → Graveney And Meadow → Oberon → Graveney And Meadow
+  (now), Oberon's end year blank unless known.
+- [ ] **B7 · The review form doesn't fit on an iPhone 13** (the score numbers need a
+  scroll). Done: 1–10 fit on one screen at 390 pt wide, and stack at accessibility sizes.
+- [ ] **U31 · The review form says what's needed.** Post is greyed until a score is
+  picked; the words field says "(optional)"; your own review has Delete beside Edit;
+  dates read "2 days ago" (**S31**, server `createdAtLabel` relative while recent).
+  Done: each seen in the Simulator (Delete and dates signed in, by a person).
+- [ ] **B6 · Swiping the photo carousel at half barely works.** The tap-vs-drag fix
+  (a vertical drag no longer counts as a tap) also eats horizontal swipes. Done: a
+  horizontal swipe at half pages the photos; a vertical one still moves the sheet and
+  opens nothing.
+- [ ] **U32 · Half → peek shrinks the photo into the thumbnail** instead of fading to a
+  new layout (matched geometry between the panel's photo and the peek row's thumb).
+  Done: recorded in the Simulator and looked at frame by frame; Reduce Motion fades.
+- [ ] **U33 · A "Reopened" badge** on a pub that went from closed to open in the last
+  two months ("Reopened Nov 2026"), on cards and the panel header. **S32** (server says
+  so, and the label). Done: S32 live and the badge on Graveney And Meadow.
+
+**Roadmap from this batch (not now):**
+- **An opening date to come.** Put in "reopens 3 December" for a pub; it shows on the
+  pub and, later, notifies people nearby. Builds on S32; needs push.
+- **Notifications for your pubs:** a pub you've been to closes, or reopens. Needs push
+  (App Store blockers) and a server notification kind.
+- **Add a pub.** No flow today for a brand-new pub. A server `POST /pubs` proposal
+  (name, kind, position, address), held for review before it shows, and an "Add a pub"
+  entry in the app (from the map's long-press or the end of an empty search).
+- **Other venues** (widens the "Others" group above): live music venues and social
+  clubs move out of pubs and bars into an "Other venues" group, with comedy clubs and
+  similar. At the end of the list: "That's all the pubs. These venues are open too",
+  drawn from that group rather than a button to search them, most useful when few
+  pubs match. Needs the server's kind groups (S18 follow-up) and a list footer.
+
+
 **Asked 2026-11-29, in this order:**
 
 - [x] **T3 · Archive the handoff.** Finished steps and all but the last few log lines
@@ -278,3 +330,8 @@ older lines in the archive):
   countdowns, so a 304 there mostly comes on a quick reopen; `/meta` gets one on most
   launches after the first. **Next:** the server asks (step 16), which wait on the
   user: pubdb is on their `feat/map-clusters`.
+- 2026-11-29 · plan · Second batch logged in priority order: B3 (Brixton), B4 + S30
+  (deleting others' reviews), B5 + S29 (rename history; cause found in pubdb's
+  `mergePreviousNames`), B7, U31 + S31, B6, U32, U33 + S32, and four roadmap items
+  (opening dates, notifications for your pubs, add a pub, other venues). Server asks
+  S29–S32 written up. Docs only. **Next: B3.**
