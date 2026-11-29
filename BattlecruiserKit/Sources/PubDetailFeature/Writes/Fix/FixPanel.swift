@@ -44,13 +44,8 @@ struct FixPanel: View {
     }
 }
 
-/// One field: its label, and its editor, picked by `kind` (never by key, with
-/// one exception below).
+/// One field: its label, and its editor, picked by `kind`, never by key.
 struct FixRow: View {
-    /// **Temporary exception to "never by key":** the operator (`brand`) is `kind: text`, so its
-    /// picker is chosen by key until the server gives it a kind (server ask S24).
-    static let operatorKey = "brand"
-
     let item: FixLayout.Item
     let detail: PubDetail
     let meta: Meta?
@@ -73,7 +68,7 @@ struct FixRow: View {
         let field = item.field
         let current = item.current
         switch field.kind {
-        case .text where field.key == Self.operatorKey:
+        case .operator:
             OperatorEditor(field: field, current: current, loadBrands: loadBrands, send: send)
         case .tri:
             TriEditor(field: field, current: current, send: send)

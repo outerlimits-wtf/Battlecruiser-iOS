@@ -161,7 +161,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
       keeps `StatusStates` only as the fallback.
     - [x] **S22** · `garden_closes` as `kind: time`; drop `FixRow.weekHoursKey` and
       give `time` the shared `TimeStepPicker`.
-    - [ ] **S24** · `brand` labelled "Operator" with kind `operator`; delete
+    - [x] **S24** · `brand` labelled "Operator" with kind `operator`; delete
       `OperatorLabel` (PubDBModels) and `FixRow.operatorKey`, pick `OperatorEditor`
       by kind.
     - [ ] **S23 + U1** · when a price was paid: `observedOn` on price writes; the When
@@ -461,3 +461,13 @@ older lines in the archive):
   editor for `hours`, and `FixRow.weekHoursKey` is gone. `meta-1129` re-captured with
   S21+S22; new decoding test; package tests pass; app builds. **Not seen:** Fix mode
   needs sign-in. **Next: S24** (the operator field).
+- 2026-11-29 · S24 · pubdb `166e3a2`: `brand` is labelled "Operator" (and `previous_name`'s
+  `owner` part) with `kind: operator`; the web's picker is `OperatorPicker` and reads
+  `/brands` as `{ brands }` (its chips never showed before); the unused
+  `KNOWN_OPERATORS` is gone. Spec and test; 791 pass; web bundle builds; **deployed**
+  (backup `pubdb-2026-11-29-1633`, 791 on the Pi; live meta says Operator/operator).
+  App: `FieldKind.operator` picks `OperatorEditor`; `OperatorLabel`, its tests and
+  `FixRow.operatorKey` are gone, so every editor is chosen by kind. `meta-1129`
+  re-captured; `OperatorFieldTests`; package tests pass; app builds. **Not seen:** Fix
+  mode needs sign-in; on the web, the operator chips (signed in). **Next: S23 + U1**
+  (when a price was paid).

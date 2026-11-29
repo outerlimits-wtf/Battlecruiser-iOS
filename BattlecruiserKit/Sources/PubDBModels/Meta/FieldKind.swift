@@ -21,6 +21,8 @@ public enum FieldKind: Hashable, Sendable, Decodable {
     case status
     /// A short weekday from meta's `weekdays` ("Tue"): quiz and karaoke night.
     case weekday
+    /// The company that runs it: a free name, suggested from `/brands` (S24).
+    case `operator`
     /// A kind this build doesn't know. The spec says to edit it as plain text.
     case other(String)
 
@@ -39,6 +41,7 @@ public enum FieldKind: Hashable, Sendable, Decodable {
         case "previous_name": .previousName
         case "status": .status
         case "weekday": .weekday
+        case "operator": .operator
         default: .other(raw)
         }
     }
