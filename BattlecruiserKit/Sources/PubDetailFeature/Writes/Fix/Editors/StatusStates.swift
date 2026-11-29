@@ -1,10 +1,9 @@
 import Foundation
 import PubDBModels
 
-/// The states a pub can be in, copied from the web (`src/lib/types.ts`)
-/// because `/meta` doesn't list them yet. **Temporary:** server ask S21 adds
-/// `meta.statuses`; once it's deployed, draw from that and keep this only for
-/// an older server (parity-plan.md, Phase H step 15).
+/// The states a pub can be in, for the "Still there?" chips: `/meta`'s
+/// `statuses` (S21), or, from a server older than that, `fallback`, a copy of
+/// the web's seven.
 struct StatusState: Identifiable, Hashable {
     let key: String
     let label: String
@@ -14,7 +13,16 @@ struct StatusState: Identifiable, Hashable {
 
     var id: String { key }
 
-    static let all: [StatusState] = [
+    /// Meta's states, in its order; the copy below for an older server.
+    static func states(from meta: Meta?) -> [StatusState] {
+        guard let statuses = meta?.statuses, !statuses.isEmpty else { return fallback }
+        return statuses.map {
+            StatusState(key: $0.key, label: $0.label, emoji: $0.symbol.emoji, isListingError: $0.listingError)
+        }
+    }
+
+    /// The web's seven, as of November 2026, for a server without S21.
+    static let fallback: [StatusState] = [
         StatusState(key: "open", label: "Open", emoji: "🍺", isListingError: false),
         StatusState(key: "temporarily_closed", label: "Shut for now", emoji: "🚧", isListingError: false),
         StatusState(key: "closed", label: "Closed down", emoji: "🪦", isListingError: false),
@@ -24,8 +32,8 @@ struct StatusState: Identifiable, Hashable {
         StatusState(key: "broken", label: "Broken listing", emoji: "🚫", isListingError: true),
     ]
 
-    static func isListingError(_ key: String) -> Bool {
-        all.first { $0.key == key }?.isListingError ?? false
+    static func isListingError(_ key: String, in states: [StatusState]) -> Bool {
+        states.first { $0.key == key }?.isListingError ?? false
     }
 }
 

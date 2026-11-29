@@ -91,7 +91,7 @@ struct FixRow: View {
         case .weekday:
             WeekdayEditor(field: field, current: current, weekdays: meta?.weekdays ?? [], send: send)
         case .status:
-            StatusEditor(field: field, status: detail.summary.status, send: send)
+            StatusEditor(field: field, status: detail.summary.status, states: StatusState.states(from: meta), send: send)
         case .hours where field.key == Self.weekHoursKey:
             WeekHoursEditor(field: field, current: current, weekTable: detail.weekTable, send: send)
         case .hours:

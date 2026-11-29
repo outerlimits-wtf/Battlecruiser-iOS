@@ -27,11 +27,6 @@ log line says a step was started but not committed, check `git status` first.
   like them (asked 2026-11-28). A third `amenity` group in pubdb `src/lib/types.ts`
   and `/meta`, a third chip in the app's Type panel, and a choice of which kinds move.
   Best done with S18 (C below), since that reworks the same kind filter.
-- **S21 (status states in `/meta`)** asked 2026-11-27. Until it's deployed, the Fix
-  panel's status editor uses a copy of the web's seven states (`StatusStates` in
-  `PubDetailFeature/Writes/Fix/Editors`). Once it lands: model `meta.statuses`, draw the
-  chips from it, keep the copy only as the fallback for an older server, and add
-  fixtures. Step 16 below.
 
 **Working order** (pub editing first, as asked):
 
@@ -162,7 +157,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
     on the user's `feat/map-clusters`, so asked the user before touching it; H3e waits
     with S27) (a commit in each repo; pubdb's
     deploys wait for the user's go-ahead, batched, with a backup first):
-    - [ ] **S21** · status states in `/meta`; the app draws the chips from them and
+    - [x] **S21** · status states in `/meta`; the app draws the chips from them and
       keeps `StatusStates` only as the fallback.
     - [ ] **S22** · `garden_closes` as `kind: time`; drop `FixRow.weekHoursKey` and
       give `time` the shared `TimeStepPicker`.
@@ -451,3 +446,11 @@ older lines in the archive):
   `pubdb-2026-11-29-1600.sqlite.gz`, 788 pass on the Pi. Live, "graveney" now returns
   Graveney Gin and Graveney and Meadow. No app change. **Next:** the batch is done;
   older open steps remain (U1, U20, H3e and the server asks S21–S24, S27; H13 last).
+- 2026-11-29 · S21 · pubdb `6894e2b`: `/meta` gains `statuses [{ key, label, symbol, serving,
+  permanent, listingError }]` in picker order (the web reads the same lists from
+  source, so nothing to delete there). Spec and test; 789 pass; **deployed** (backup
+  `pubdb-2026-11-29-1627.sqlite.gz`, 789 pass on the Pi). App: `Meta.statuses`
+  (`StatusOption`); the Fix panel's chips come from `StatusState.states(from:)`, the
+  web's seven kept only as `fallback`. New live fixture `meta-1129` and tests; package
+  tests pass; app builds. **Not seen:** Fix mode needs sign-in; the chips look as before.
+  **Next: S22** (a `time` kind).
