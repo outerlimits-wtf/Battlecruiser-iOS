@@ -3,7 +3,7 @@ import DesignSystem
 import PubDBClient
 import PubDBModels
 
-/// "WHEN ARE YOU DRINKING": known hours only, and a day. How late is its own
+/// "WHEN ARE YOU DRINKING": a day. How late is its own
 /// pill (`LateFilterPanel`).
 struct HoursFilterPanel: View {
     @Binding var query: PubQuery
@@ -11,9 +11,6 @@ struct HoursFilterPanel: View {
 
     var body: some View {
         SectionHeader("When are you drinking")
-        Toggle("Only pubs we know the hours of", isOn: $query.hasHours)
-            .font(Typography.body)
-            .tint(Palette.good)
         Text("Open on a day").font(Typography.secondary).foregroundStyle(Palette.inkMuted)
         ChipFlow {
             ForEach(weekdays) { weekday in

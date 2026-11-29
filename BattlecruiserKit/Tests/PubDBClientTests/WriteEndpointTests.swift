@@ -19,6 +19,14 @@ struct WriteEndpointTests {
         #expect(sent["value"] as? String == "620")
     }
 
+    /// S23: a dated report says the day; an undated one leaves the key out.
+    @Test func aDatedPriceSendsObservedOn() throws {
+        let dated = try body(.contribute(to: "node/1", field: "guinness_price", value: "620", observedOn: "2026-11-27"))
+        #expect(dated["observedOn"] as? String == "2026-11-27")
+        let undated = try body(.contribute(to: "node/1", field: "guinness_price", value: "620"))
+        #expect(undated["observedOn"] == nil)
+    }
+
     @Test func aReviewPostsTheRatingAsANumber() throws {
         let sent = try body(.review("node/1", rating: 8, body: "Proper"))
         #expect(sent["rating"] as? Int == 8)

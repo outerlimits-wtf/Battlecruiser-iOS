@@ -10,19 +10,21 @@ import PubDBModels
 struct StatusEditor: View {
     let field: ContributableField
     let status: PubStatus?
+    /// From `/meta` (S21), else the copy (`StatusState.states(from:)`).
+    let states: [StatusState]
     let send: (String) -> Void
 
     @State private var values: [String: String] = [:]
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.s) {
-            chips(StatusState.all.filter { !$0.isListingError })
+            chips(states.filter { !$0.isListingError })
             Text("Listing problem")
                 .font(Typography.secondary.weight(.medium))
                 .foregroundStyle(Palette.inkMuted)
                 .accessibilityAddTraits(.isHeader)
-            chips(StatusState.all.filter(\.isListingError))
-            if let status, !status.serving, !StatusState.isListingError(status.key), !detailParts.isEmpty {
+            chips(states.filter(\.isListingError))
+            if let status, !status.serving, !StatusState.isListingError(status.key, in: states), !detailParts.isEmpty {
                 details(state: status.key)
             }
         }

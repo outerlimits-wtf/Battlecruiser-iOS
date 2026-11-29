@@ -31,7 +31,20 @@ struct StructuredValueTests {
     }
 
     @Test func listingErrorsAreTheTwoAboutTheRecord() {
-        #expect(StatusState.all.filter(\.isListingError).map(\.key) == ["duplicate", "broken"])
-        #expect(!StatusState.isListingError("a_state_added_later"))
+        let states = StatusState.states(from: nil)
+        #expect(states.filter(\.isListingError).map(\.key) == ["duplicate", "broken"])
+        #expect(!StatusState.isListingError("a_state_added_later", in: states))
+    }
+
+    /// S21, live: the chips come from `/meta`'s `statuses`.
+    @Test func statesComeFromMeta() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("PubDBModelsTests/Fixtures/meta-1129.json")
+        let meta = try JSONDecoder().decode(Meta.self, from: Data(contentsOf: url))
+        let states = StatusState.states(from: meta)
+        #expect(states.map(\.key) == meta.statuses?.map(\.key))
+        #expect(states.first?.label == "Open")
+        #expect(states.filter(\.isListingError).map(\.key) == ["duplicate", "broken"])
     }
 }

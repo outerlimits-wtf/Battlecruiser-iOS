@@ -7,6 +7,8 @@ public struct Coverage: Decodable, Hashable, Sendable {
         public let visited: Int
         public let total: Int
         public let percent: Double
+        /// "40%" (S7). Nil from an older server.
+        public let percentLabel: String?
 
         public var id: String { code }
     }
@@ -14,5 +16,7 @@ public struct Coverage: Decodable, Hashable, Sendable {
     public let visited: Int
     public let total: Int
     public let percent: Double
+    /// "0.84%" (S7). Nil from an older server.
+    public let percentLabel: String?
     public let areas: [Area]
 }

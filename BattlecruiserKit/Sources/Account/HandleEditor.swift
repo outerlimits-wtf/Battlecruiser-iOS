@@ -1,18 +1,26 @@
 import SwiftUI
 import AppEnvironment
 import DesignSystem
+import PubDBModels
 
 /// Change the handle. The server decides what's allowed and says why not.
 struct HandleEditor: View {
     let session: SessionModel
     @State private var handle: String
     @Environment(\.dismiss) private var dismiss
+    /// The server's (`meta.limits.username`, S13); the checks it makes on save.
+    private let rules: Limits.UsernameRules?
 
-    /// The longest handle the server takes (S13 asks for this in /meta).
-    static let maxLength = 22
+    /// Before `/meta` loads: the limits as published on 2026-11-29.
+    static let fallbackLength = 2...22
 
-    init(session: SessionModel, current: String) {
+    private var length: ClosedRange<Int> {
+        rules.map { $0.min...max($0.min, $0.max) } ?? Self.fallbackLength
+    }
+
+    init(session: SessionModel, current: String, rules: Limits.UsernameRules? = nil) {
         self.session = session
+        self.rules = rules
         _handle = State(initialValue: current)
     }
 
@@ -25,7 +33,7 @@ struct HandleEditor: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .onChange(of: handle) { _, value in
-                        if value.count > Self.maxLength { handle = String(value.prefix(Self.maxLength)) }
+                        if value.count > length.upperBound { handle = String(value.prefix(length.upperBound)) }
                     }
                 Button {
                     Task {
@@ -57,7 +65,7 @@ struct HandleEditor: View {
                     }
                 }
                 .buttonStyle(ChipStyle(isSelected: true))
-                .disabled(session.isWorking || handle.isEmpty)
+                .disabled(session.isWorking || handle.count < length.lowerBound)
             }
         }
         .padding(Metrics.xl)

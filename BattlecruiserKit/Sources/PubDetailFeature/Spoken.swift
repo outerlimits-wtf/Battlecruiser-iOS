@@ -7,6 +7,14 @@ import PubDBModels
 /// rephrase them for speech: a grid of times read cell by cell means nothing,
 /// "1h 24m" is read as letters, and an en dash is read as "dash".
 public nonisolated enum Spoken {
+    /// The price graph's change as said aloud: "▲ £0.40" is "up £0.40",
+    /// "▼ £0.20" is "down £0.20"; anything else ("No change") as sent.
+    public static func priceChange(_ label: String) -> String {
+        if label.hasPrefix("▲") { return "up " + label.dropFirst().trimmingCharacters(in: .whitespaces) }
+        if label.hasPrefix("▼") { return "down " + label.dropFirst().trimmingCharacters(in: .whitespaces) }
+        return label
+    }
+
     /// One night of the week table as a sentence:
     /// "Thursday, tonight: open 16:00 to 23:00, last orders 22:45, out not reported".
     public static func weekRow(_ row: WeekRow) -> String {

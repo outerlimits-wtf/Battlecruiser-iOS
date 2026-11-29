@@ -12,11 +12,14 @@ struct OverviewTab: View {
     /// Signed in: answering features and reporting prices.
     let writer: FactWriter?
     let priceBounds: ClosedRange<Int>
+    /// The price form's When row (S23): whether the field takes a date, and how far back.
+    var priceDatable = false
+    var maxObservedDays = PaidDate.fallbackMaxDays
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.xl) {
             if let detail {
-                TonightFacts(tonight: detail.weekTable.first(where: \.isTonight), gardenCloses: detail.gardenCloses)
+                TonightFacts(tonight: detail.weekTable.first(where: \.isTonight), gardenCloses: detail.gardenCloses, gardenClosesLabel: detail.gardenClosesLabel)
                 WhatsThere(features: detail.features, quizNightDay: detail.quizNightDay, karaokeNightDay: detail.karaokeNightDay)
                 if let writer {
                     FeatureAnswers(features: detail.features, writer: writer)
@@ -30,6 +33,8 @@ struct OverviewTab: View {
                     title: summary.guinness == nil ? "Add the price of a Guinness" : "Report the price you paid",
                     min: priceBounds.lowerBound,
                     max: priceBounds.upperBound,
+                    datable: priceDatable,
+                    maxDays: maxObservedDays,
                     writer: writer
                 )
             }

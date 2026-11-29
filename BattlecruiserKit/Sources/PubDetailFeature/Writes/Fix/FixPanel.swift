@@ -26,7 +26,7 @@ struct FixPanel: View {
                     SectionHeader(group.title)
                     ForEach(group.items) { item in
                         FixRow(item: item, detail: detail, meta: meta, loadBrands: writer.context.writer.brands) {
-                            writer.send(item.field.key, $0)
+                            writer.send(item.field.key, $0, observedOn: $1)
                         }
                     }
                 }
@@ -44,23 +44,16 @@ struct FixPanel: View {
     }
 }
 
-/// One field: its label, and its editor, picked by `kind` (never by key, with
-/// one exception below).
+/// One field: its label, and its editor, picked by `kind`, never by key.
 struct FixRow: View {
-    /// **Temporary exception to "never by key":** `kind: hours` covers both the
-    /// week (`opening_hours`) and a single time (`garden_closes`), so the week
-    /// editor is chosen by key until the server gives single times their own
-    /// kind (server ask S22).
-    static let weekHoursKey = "opening_hours"
-    /// **Temporary, as above:** the operator (`brand`) is `kind: text`, so its
-    /// picker is chosen by key until the server gives it a kind (server ask S24).
-    static let operatorKey = "brand"
-
     let item: FixLayout.Item
     let detail: PubDetail
     let meta: Meta?
     let loadBrands: () async throws -> [Brand]
-    let send: (String) -> Void
+    /// The value, and the day it was seen for a `datable` field (S23).
+    let sendDated: (String, String?) -> Void
+
+    private func send(_ value: String) { sendDated(value, nil) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.xs) {
@@ -78,24 +71,23 @@ struct FixRow: View {
         let field = item.field
         let current = item.current
         switch field.kind {
-        case .text where field.key == Self.operatorKey:
+        case .operator:
             OperatorEditor(field: field, current: current, loadBrands: loadBrands, send: send)
         case .tri:
             TriEditor(field: field, current: current, send: send)
         case .text, .url, .phone, .other:
             TextValueEditor(field: field, current: current, send: send)
         case .price:
-            PriceEditor(field: field, current: current, send: send)
+            PriceEditor(field: field, current: current, maxDays: meta?.limits.maxObservedDays ?? PaidDate.fallbackMaxDays, send: sendDated)
         case .amenity:
             AmenityEditor(field: field, current: current, kinds: meta?.venueKinds ?? [], send: send)
         case .weekday:
             WeekdayEditor(field: field, current: current, weekdays: meta?.weekdays ?? [], send: send)
         case .status:
-            StatusEditor(field: field, status: detail.summary.status, send: send)
-        case .hours where field.key == Self.weekHoursKey:
-            WeekHoursEditor(field: field, current: current, weekTable: detail.weekTable, send: send)
+            StatusEditor(field: field, status: detail.summary.status, states: StatusState.states(from: meta), send: send)
         case .hours:
-            // A single time (`garden_closes`).
+            WeekHoursEditor(field: field, current: current, weekTable: detail.weekTable, send: send)
+        case .time:
             SingleTimeEditor(field: field, current: current, send: send)
         case .night:
             NightEditor(field: field, weekdays: meta?.weekdays ?? [], session: detail.session, send: send)

@@ -11,7 +11,7 @@ struct PubsModelTests {
     private let user = Coordinate(latitude: 51.4431, longitude: -0.1525)
     private let fixedNow = Date(timeIntervalSince1970: 1_760_560_200)
 
-    @Test func anAreaChangeFetchesThatAreaAndPublishesPubsInDisplayOrder() async {
+    @Test func anAreaChangeFetchesThatAreaAndPublishesPubsInTheServersOrder() async {
         let source = FakePubSource { _ in
             PubFixtures.list([("closed", "closed", 10), ("open", "open", 50)])
         }
@@ -22,8 +22,8 @@ struct PubsModelTests {
 
         #expect(source.requests == [.init(area: balham, location: nil)])
         let ids = model.pubs.map { $0.id }
-        #expect(ids == ["open", "closed"])
-        #expect(model.openCount == 1)
+        // The server orders the list (S1); the app no longer re-sorts it.
+        #expect(ids == ["closed", "open"])
         #expect(model.fetchedAt == fixedNow)
         #expect(!model.isLoading)
         #expect(model.lastError == nil)

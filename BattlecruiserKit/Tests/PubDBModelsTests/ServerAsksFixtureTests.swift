@@ -18,6 +18,45 @@ struct ServerAsksFixtureTests {
         #expect(detail.weekTable.count == 7)
     }
 
+    @Test func summariesCarryTheirRatingAndAddressLines() throws {
+        let bedford = try Fixture.decode(PubDetail.self, from: "pub-detail-the-bedford-1127").summary
+        #expect(bedford.ratingLabel == "5.5")
+        #expect(bedford.addressLine == "77 Bedford Hill, London, SW12 9HD")
+    }
+
+    @Test func aboutCarriesItsLines() throws {
+        let bedford = try Fixture.decode(PubDetail.self, from: "pub-detail-the-bedford-1127")
+        #expect(bedford.contributorLabel == "Crowd-sourced by 3 people")
+        let facts = try #require(bedford.osmFacts)
+        #expect(facts.contains { $0.key == "addr:street" && $0.label == "Street" })
+        #expect(!facts.contains { $0.key == "name" || $0.key == "amenity" })
+        #expect(try Fixture.decode(PubDetail.self, from: "pub-detail-sparse-british-legion-1127").osmFacts == [])
+    }
+
+    @Test func profilesCarryPercentAndScoreLabels() throws {
+        let profile = try Fixture.decode(Profile.self, from: "profile-1127")
+        let coverage = try #require(profile.coverage)
+        #expect(coverage.percentLabel?.hasSuffix("%") == true)
+        #expect(coverage.areas.first?.percentLabel?.hasSuffix("%") == true)
+        #expect(profile.reviews.first?.ratingLabel?.hasSuffix("/10") == true)
+    }
+
+    @Test func priceHistoryCarriesTheGraphsFrame() throws {
+        let history = try #require(try Fixture.decode(PubDetail.self, from: "pub-detail-the-bedford-1127").priceHistory)
+        let band = try #require(history.band)
+        #expect(band.minPence <= 400 && band.maxPence >= 800)
+        #expect(band.ticks.first?.pence == band.minPence && band.ticks.last?.pence == band.maxPence)
+        #expect(history.window?.years.isEmpty == false)
+        #expect(history.summaryLabel == "4 reports since 1 Aug 2025")
+        #expect(history.change == .init(pence: 20, label: "▲ £0.20"))
+    }
+
+    @Test func metaCarriesHandleRulesAndPageSizes() throws {
+        let limits = try Fixture.decode(Meta.self, from: "meta-1127").limits
+        #expect(limits.username?.max == 22)
+        #expect(limits.feed?.defaultLimit ?? 0 > 0)
+    }
+
     @Test func newListDecodes() throws {
         let list = try Fixture.decode(PubList.self, from: "pubs-list-thu-2230-1127")
         #expect(!list.pubs.isEmpty)

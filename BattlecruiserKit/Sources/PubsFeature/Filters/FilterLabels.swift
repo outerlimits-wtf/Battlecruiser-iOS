@@ -18,12 +18,11 @@ enum FilterLabels {
         }
     }
 
-    /// "Open Mon", "Has hours", else "Hours".
+    /// "Open Mon", else "Hours".
     static func hours(_ query: PubQuery, weekdays: [Weekday]) -> String {
         if let day = query.openOnDay {
             return "Open \(weekdays.first { $0.day == day }?.short ?? "that day")"
         }
-        if query.hasHours { return "Has hours" }
         return "Hours"
     }
 
@@ -52,12 +51,23 @@ enum FilterLabels {
         return "Under \(label)"
     }
 
+    /// The picked sort's label ("Cheapest"), else "Sort".
+    static func sort(_ query: PubQuery, options: [SortOption] = FilterOptions.fallbackSorts) -> String {
+        guard let key = query.sort else { return "Sort" }
+        return options.first { $0.key == key }?.label ?? "Sort"
+    }
+
+    /// The current sort's label for VoiceOver ("Open first", "Cheapest"…).
+    static func sortValue(_ query: PubQuery, options: [SortOption] = FilterOptions.fallbackSorts) -> String {
+        options.first { $0.key == query.sort }?.label ?? "Open first"
+    }
+
     /// Whether a panel's pill shows as set.
     static func isActive(_ panel: FilterPanel, in query: PubQuery) -> Bool {
         switch panel {
         case .kind: query.amenity != PubQuery.defaultAmenity || !query.kinds.isEmpty
-        case .late: query.closesAfter != nil || query.latestClose
-        case .hours: query.openOnDay != nil || query.hasHours
+        case .late: query.closesAfter != nil
+        case .hours: query.openOnDay != nil
         case .features: !query.features.isEmpty
         case .rating: query.minRating != nil
         case .guinness: query.maxGuinnessPence != nil

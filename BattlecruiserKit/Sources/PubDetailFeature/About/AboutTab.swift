@@ -21,8 +21,8 @@ struct AboutTab: View {
             if let onRemove {
                 AddedByDrinkers(contributions: detail.contributions, onRemove: onRemove)
             }
-            EverythingElse(tags: detail.osmTags)
-            AboutFooter(sources: detail.sources, id: detail.id)
+            EverythingElse(facts: EverythingElse.facts(from: detail))
+            AboutFooter(detail: detail)
         }
     }
 }

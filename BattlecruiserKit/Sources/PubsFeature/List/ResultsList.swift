@@ -44,18 +44,24 @@ struct ResultsList: View {
                 if pubs.pubs.isEmpty {
                     placeholder
                 } else {
+                    let prefetchID = pubs.pubs[max(0, pubs.pubs.count - Self.prefetchDistance)].id
                     ForEach(pubs.pubs) { pub in
                         Button { onSelect(pub) } label: {
                             PubCard(pub, isSelected: pub.id == selectedID, isVisited: visitedIDs.contains(pub.id))
                         }
                         .buttonStyle(.plain)
+                        .onAppear { if pub.id == prefetchID { pubs.loadMore() } }
                     }
                     ResultsFooter(
                         count: pubs.pubs.count,
+                        hasMore: pubs.hasMore,
+                        isCut: pubs.isCut,
                         onIncludeBars: onIncludeBars,
                         onClearFilters: onClearFilters,
                         onSearchEverywhere: onSearchEverywhere
                     )
+                    // Reaching the end retries a page that failed.
+                    .onAppear { pubs.loadMore() }
                 }
             }
             .scrollTargetLayout()
@@ -66,6 +72,10 @@ struct ResultsList: View {
         // list refreshes itself as it goes stale.
         .sheetScrollable()
     }
+
+    /// How many cards before the end the next page starts loading, so
+    /// scrolling rarely meets the spinner.
+    static let prefetchDistance = 30
 
     private var emptyMessage: String {
         pubs.query.activeFilterCount > 0

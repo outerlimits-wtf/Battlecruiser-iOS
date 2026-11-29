@@ -20,7 +20,7 @@ public struct FieldPart: Decodable, Hashable, Sendable, Identifiable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         key = try container.decode(String.self, forKey: .key)
-        label = OperatorLabel.label(try container.decode(String.self, forKey: .label), forKey: key, keys: ["owner"])
+        label = try container.decode(String.self, forKey: .label)
         kind = try container.decode(String.self, forKey: .kind)
         optional = try container.decodeIfPresent(Bool.self, forKey: .optional) ?? true
     }

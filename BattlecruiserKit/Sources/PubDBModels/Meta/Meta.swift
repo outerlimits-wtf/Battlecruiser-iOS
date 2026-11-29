@@ -23,4 +23,21 @@ public struct Meta: Decodable, Hashable, Sendable {
     /// The levels and what earns XP (S16); nil until the server sends them.
     public let levels: [LevelInfo]?
     public let xpRules: [XPRule]?
+    /// Every state a pub can be in, in picker order (S21); nil from an older server.
+    public let statuses: [StatusOption]?
+    /// The sort menu for `/pubs`, default (`key == nil`) first (S35); nil from an older server.
+    public let sorts: [SortOption]?
+}
+
+/// One state a pub can be in, as the "Still there?" picker offers it (S21).
+public struct StatusOption: Decodable, Hashable, Sendable, Identifiable {
+    public let key: String
+    public let label: String
+    public let symbol: Symbol
+    public let serving: Bool
+    public let permanent: Bool
+    /// About the record, not the pub (a duplicate, never a pub).
+    public let listingError: Bool
+
+    public var id: String { key }
 }

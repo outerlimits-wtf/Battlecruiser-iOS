@@ -9,7 +9,7 @@ public protocol PubWriteSource: Sendable {
     func deleteReview(_ id: Int, from pubID: String) async throws -> WriteResult
     func sendReport(type: String, id: String, reason: String) async throws -> WriteResult
     func like(_ reviewID: Int, on pubID: String, _ on: Bool) async throws -> LikeChange
-    func addFact(to pubID: String, field: String, value: String, near location: Coordinate?) async throws -> WriteResult
+    func addFact(to pubID: String, field: String, value: String, observedOn: String?, near location: Coordinate?) async throws -> WriteResult
     func deleteFact(_ id: Int, from pubID: String) async throws -> WriteResult
     func sendPhoto(to pubID: String, jpeg: Data, kind: String, caption: String?) async throws -> PhotoUploadResult
     /// Every known operator with its pub count, for the operator picker.
@@ -37,8 +37,8 @@ extension PubDBClient: PubWriteSource {
         try await setLike(reviewID, on: pubID, on)
     }
 
-    public nonisolated func addFact(to pubID: String, field: String, value: String, near location: Coordinate?) async throws -> WriteResult {
-        try await contribute(to: pubID, field: field, value: value, near: location)
+    public nonisolated func addFact(to pubID: String, field: String, value: String, observedOn: String?, near location: Coordinate?) async throws -> WriteResult {
+        try await contribute(to: pubID, field: field, value: value, observedOn: observedOn, near: location)
     }
 
     public nonisolated func deleteFact(_ id: Int, from pubID: String) async throws -> WriteResult {

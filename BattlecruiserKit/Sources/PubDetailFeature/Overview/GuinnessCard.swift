@@ -42,7 +42,7 @@ struct GuinnessCard: View {
             .disabled(!canExpand)
             .accessibilityHint(canExpand ? "Shows every price reported" : "")
             if isExpanded, let history {
-                PriceGraph(points: history.points)
+                PriceGraph(history: history)
             }
         }
         .padding(Metrics.l)

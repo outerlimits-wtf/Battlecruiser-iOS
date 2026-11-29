@@ -97,6 +97,20 @@ struct PubDetailDecodingTests {
         // Fixtures from before S28 carry no edit fields.
         #expect(review.canEdit == nil)
         #expect(review.editedLabel == nil)
+        // Before S31: no "ago" label, so the date shows.
+        #expect(review.whenLabel == "11 Sept 2026")
+    }
+
+    /// S31, written from the spec until a live fixture exists.
+    @Test func aRecentReviewSaysHowLongAgo() throws {
+        let json = Data("""
+        { "id": 1, "rating": 7, "body": "Good", "createdAt": "2026-11-27T12:00:00.000Z",
+          "createdAtLabel": "27 Nov 2026", "agoLabel": "2 days ago",
+          "attribution": { "kind": "user", "label": "@someone", "sourceKey": null } }
+        """.utf8)
+        let review = try JSONDecoder().decode(Review.self, from: json)
+
+        #expect(review.whenLabel == "2 days ago")
     }
 
     /// S28, written from the spec until a live fixture exists.
@@ -112,6 +126,27 @@ struct PubDetailDecodingTests {
 
         #expect(review.canEdit == true)
         #expect(review.editedLabel == "edited 2h ago")
+    }
+
+    /// S32, live: Graveney and Meadow reopened on 29 Nov 2026.
+    @Test func aReopenedPubSaysSo() throws {
+        let detail = try Fixture.decode(PubDetail.self, from: "pub-detail-graveney-1129")
+        #expect(detail.summary.reopened?.label == "Reopened Nov 2026")
+        #expect(detail.reviews.allSatisfy { $0.agoLabel != nil })
+        #expect(detail.timeline.contains { $0.name == "Oberon" })
+    }
+
+    /// S27, live: times read as people say them.
+    @Test func timesReadAsPeopleSayThem() throws {
+        let detail = try Fixture.decode(PubDetail.self, from: "pub-detail-graveney-1129")
+        #expect(detail.summary.open.label == "Closes at 12:30am")
+        #expect(detail.weekTable.contains { $0.doorSays == "noon–12:30am" })
+        #expect(detail.gardenClosesLabel == nil, "Nobody has said when its garden shuts")
+    }
+
+    @Test func anOlderPubSummaryHasNoReopened() throws {
+        let detail = try Fixture.decode(PubDetail.self, from: "pub-detail-the-bedford-1127")
+        #expect(detail.summary.reopened == nil)
     }
 
     @Test func timelineStartsOnTheCurrentName() throws {

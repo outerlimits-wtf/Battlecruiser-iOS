@@ -5,13 +5,15 @@ import PubDBModels
 extension PubDBClient {
     /// Pubs matching `query`, inside `area` unless the query searches or
     /// looks everywhere. Pass the user's `location` to get a distance on each.
+    /// `offset` skips into the server's order, for the next page (S34).
     public func pubs(
         matching query: PubQuery = PubQuery(),
         in area: BoundingBox?,
         near location: Coordinate? = nil,
+        offset: Int = 0,
         limit: Int = PubDBClient.defaultLimit
     ) async throws -> PubList {
-        try await send(.pubs(matching: query, in: area, near: location, limit: limit))
+        try await send(.pubs(matching: query, in: area, near: location, offset: offset, limit: limit))
     }
 
     /// One pub in full.

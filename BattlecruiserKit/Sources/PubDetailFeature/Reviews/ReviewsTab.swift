@@ -51,7 +51,8 @@ struct ReviewsTab: View {
                         )
                     } else {
                         ReviewRow(review: review, pubID: pubID, context: context,
-                                  onEdit: review.canEdit == true ? { editingID = review.id } : nil)
+                                  onEdit: review.canEdit == true ? { editingID = review.id } : nil,
+                                  onDelete: review.canRemove == true ? { delete(review) } : nil)
                     }
                 }
                     .padding(Metrics.s)
@@ -82,16 +83,18 @@ struct ReviewsTab: View {
             Button("Edit my review", systemImage: "pencil") { editingID = review.id }
         }
         if review.canRemove == true {
-            Button("Delete my review", systemImage: "trash", role: .destructive) {
-                Task {
-                    if let result = try? await context.writer.deleteReview(review.id, from: pubID) {
-                        onChanged(result)
-                    }
-                }
-            }
+            Button("Delete my review", systemImage: "trash", role: .destructive) { delete(review) }
         } else if context.session.isSignedIn {
             Button("Report", systemImage: "flag") {
                 reporting = ReportTarget(type: "review", id: String(review.id))
+            }
+        }
+    }
+
+    private func delete(_ review: Review) {
+        Task {
+            if let result = try? await context.writer.deleteReview(review.id, from: pubID) {
+                onChanged(result)
             }
         }
     }

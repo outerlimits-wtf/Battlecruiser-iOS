@@ -10,10 +10,14 @@ extension PubDetailPanel {
         return FactWriter(context: context, pubID: pubID, onChanged: changed) { toast = ToastMessage($0, tone: .bad) }
     }
 
+    /// The Guinness price field, from `/meta`.
+    var priceField: ContributableField? {
+        context.meta?.contributableFields.first { $0.key == "guinness_price" }
+    }
+
     /// The Guinness price field's bounds, from `/meta`.
     var priceBounds: ClosedRange<Int> {
-        let field = context.meta?.contributableFields.first { $0.key == "guinness_price" }
-        return (field?.min ?? 200)...(field?.max ?? 1500)
+        (priceField?.min ?? 200)...(priceField?.max ?? 1500)
     }
 
     func removeFact(_ contribution: Contribution, from pubID: String) {

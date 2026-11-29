@@ -8,6 +8,7 @@ import PubDBModels
 struct SignedInCard: View {
     let session: SessionModel
     let user: MeUser
+    var handleRules: Limits.UsernameRules? = nil
     let onOpenProfile: (String) -> Void
 
     @State private var isEditingHandle = false
@@ -48,7 +49,7 @@ struct SignedInCard: View {
         .padding(Metrics.l)
         .background(Palette.beerSoft, in: RoundedRectangle(cornerRadius: Metrics.cardRadius))
         .sheet(isPresented: $isEditingHandle) {
-            HandleEditor(session: session, current: user.username)
+            HandleEditor(session: session, current: user.username, rules: handleRules)
         }
         .confirmationDialog("Delete your account?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
             Button("Delete my account", role: .destructive) {

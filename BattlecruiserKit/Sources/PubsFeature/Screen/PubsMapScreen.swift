@@ -130,6 +130,10 @@ public struct PubsMapScreen<Panel: View>: View {
                 }
             }
         }
+        // Place suggestions only near pubs we know (B3).
+        .onChange(of: pins.pins, initial: true) { _, pins in
+            places.add(pins)
+        }
         .onChange(of: query) { _, query in
             listScrolledID = nil
             pubs.queryChanged(query)

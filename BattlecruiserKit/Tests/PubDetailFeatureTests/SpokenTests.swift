@@ -58,4 +58,10 @@ struct SpokenTests {
         """#
         return try! JSONDecoder().decode(WeekRow.self, from: Data(json.utf8))
     }
+
+    @Test func aPriceChangeIsSaidAsUpOrDown() {
+        #expect(Spoken.priceChange("▲ £0.40") == "up £0.40")
+        #expect(Spoken.priceChange("▼ £0.20") == "down £0.20")
+        #expect(Spoken.priceChange("No change") == "No change")
+    }
 }
