@@ -82,7 +82,7 @@ on `main` again, but deploys still wait for the user's go-ahead (with a backup f
   pubs first) and the "Only pubs we know the hours of" toggle in the Hours panel
   (`openNow` and `hasHours` leave `PubQuery`). App only. Done: neither shows, the
   package tests pass and the row is checked in the Simulator.
-- [ ] **B10 · The list acts like every pub is loaded.** Today the app asks for 200
+- [x] **B10 · The list acts like every pub is loaded.** Today the app asks for 200
   (`PubDBClient.defaultLimit`) and stops, so zoomed out over London it looks like
   there are only 200 pubs. **S34** (server: `offset` on `/pubs`; a paged request's
   `headerLabel` counts every match, "4,123 pubs · 136 open", not "200 of 4,123").
@@ -529,3 +529,15 @@ older lines in the archive):
   is always the first pill (the evening reordering went with Open now). Tests updated;
   package tests pass, app builds; checked in the Simulator (row starts Open late, Pubs,
   Hours; the Hours panel holds only the days). **Next: B10** (S34 in pubdb first).
+- 2026-11-29 · B10 · **pubdb `713bff7` (S34, not deployed):** `offset` on `/pubs`,
+  `truncated` means more follow this page, and a paged request's `headerLabel` counts
+  the whole match ("439 pubs · 57 open"); spec and tests updated, `bun test` passes.
+  **App:** every `/pubs` sends `offset` (only page 0 is cached for launch);
+  `PubsModel.loadMore()` fetches the next 200 when the card 30 from the end appears
+  (or the footer), with a spinner footer while more remain; a refresh asks for as many
+  as are loaded so a deep list isn't cut back. Against a server without S34 (it lists
+  `offset` in `ignored`) the page is dropped and the footer says "Showing the closest
+  200…", as before; `offset` is never shown as an ignored filter. New paging tests;
+  package tests pass, app builds; the old-server fallback checked in the Simulator
+  against production. **Needs S34 deployed** (the user's go-ahead, backup first), then a
+  person: scroll past 200 zoomed out over London. **Next: U34** (S35 in pubdb first).

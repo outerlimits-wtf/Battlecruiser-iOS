@@ -26,6 +26,21 @@ public final class PubsModel {
 
     /// The server's header lines for `pubs` (S1), nil from an older server.
     public internal(set) var summary: PubList.Summary? = nil
+    /// Fetching the next page of the same list (S34).
+    public internal(set) var isLoadingMore = false
+    /// A page brought nothing new: the server doesn't page (no S34), so the
+    /// list stops where it is, cut.
+    public internal(set) var pagingEnded = false
+
+    /// More of the list waits on the server: scrolling near the end loads it.
+    public var hasMore: Bool {
+        (summary?.truncated ?? false) && !pagingEnded && !isShowingCached && fetched != nil
+    }
+
+    /// The list was cut and won't load more (an older server).
+    public var isCut: Bool {
+        (summary?.truncated ?? false) && !hasMore
+    }
 
     /// What, if anything, the screen should tell the user about these pubs.
     public var notice: PubsNotice? {
@@ -48,6 +63,18 @@ public final class PubsModel {
     @ObservationIgnored var userLocation: Coordinate?
     /// The pending or running load. Internal so tests can await it.
     @ObservationIgnored var loadTask: Task<Void, Never>?
+    /// The running next-page load. Internal so tests can await it.
+    @ObservationIgnored var moreTask: Task<Void, Never>?
+    /// What the list on show was fetched with, so the next page matches it.
+    @ObservationIgnored var fetched: Fetch?
+    /// Pubs per page.
+    @ObservationIgnored var pageSize = PubDBClient.defaultLimit
+
+    struct Fetch {
+        let query: PubQuery
+        let area: BoundingBox?
+        let location: Coordinate?
+    }
 
     public convenience init(source: any PubSource, debounce: Duration = .milliseconds(300)) {
         self.init(
@@ -123,7 +150,7 @@ public final class PubsModel {
         guard requestedArea != nil || !query.usesArea else {
             return
         }
-        load(requestedArea, debounced: false)
+        load(requestedArea, debounced: false, keepingLoaded: true)
     }
 
     /// The user's position changed. The first fix refetches, so distances appear.

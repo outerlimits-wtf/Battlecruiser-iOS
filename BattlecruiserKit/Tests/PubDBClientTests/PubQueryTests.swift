@@ -13,8 +13,18 @@ struct PubQueryTests {
     @Test func theDefaultIsPubsInTheAreaWithNoFilters() {
         let sent = items(.pubs(matching: PubQuery(), in: area, near: nil, limit: 200))
 
-        #expect(Set(sent.keys) == ["bbox", "amenity", "limit"])
+        #expect(Set(sent.keys) == ["bbox", "amenity", "offset", "limit"])
         #expect(sent["amenity"] == "pub")
+    }
+
+    @Test func pagesSendTheirOffsetAndOnlyTheFirstIsSaved() {
+        let first = Endpoint.pubs(matching: PubQuery(), in: area, near: nil, limit: 200)
+        let next = Endpoint.pubs(matching: PubQuery(), in: area, near: nil, offset: 200, limit: 200)
+
+        #expect(items(first)["offset"] == "0")
+        #expect(items(next)["offset"] == "200")
+        #expect(first.cacheKey != nil)
+        #expect(next.cacheKey == nil)
     }
 
     @Test func kindsReplaceTheAmenityGroup() {
