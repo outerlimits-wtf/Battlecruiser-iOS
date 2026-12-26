@@ -107,12 +107,14 @@ let package = Package(
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
 
-        /// The Me tab: the account, appearance, and About.
+        /// The Me tab: the account, appearance, the app icon, and About.
         .target(
             name: "Me",
             dependencies: ["Account", "AppEnvironment", "DesignSystem"],
+            resources: [.process("Resources")],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
+        .testTarget(name: "MeTests", dependencies: ["Me"]),
 
         /// The Social tab: latest updates, the leaderboard, the boards.
         .target(

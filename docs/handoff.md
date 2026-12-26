@@ -15,10 +15,10 @@ log line says a step was started but not committed, check `git status` first.
 
 **Open steps** (asked for 2026-12-26, branch `feature/app-icons`):
 
-- [ ] **I1 · Centre the ring stains.** The pint-ring versions of the three icons have the ring
+- [x] **I1 · Centre the ring stains.** The pint-ring versions of the three icons have the ring
   way off to one side. Done: on each, the ring sits in the middle with a slight offset.
   Artwork and its story: Nextcloud `projects/pubdb/battlecruiser-logos/` (README there).
-- [ ] **I2 · New app icon and an icon picker.** Plain Broadside becomes the app's icon. Me gets
+- [x] **I2 · New app icon and an icon picker.** Plain Broadside becomes the app's icon. Me gets
   an "App icon" picker with it and the other five (The Sketch, Bow On, and a ring version of
   each), all free to choose for now; unlocking some may come later. Done: picking one
   changes the Home Screen icon, the current one is marked, and it works with VoiceOver and
@@ -120,3 +120,14 @@ older lines in the archive):
   timeline span, retired feature key in feed) in `docs/server-asks.md`; updated
   `docs/release-notes.md` for 0.2.0 UX build 3 (version kept at 0.2.0); archived all
   finished steps and older log lines into `docs/handoff-archive.md`. Docs only.
+- 2026-12-26 · I1 + I2 · **Icons:** the rings were redrawn in Photoshop, in the middle with a
+  slight offset (files in Nextcloud). Broadside is the app icon; five alternates are icon
+  sets in the asset catalog, compiled in through `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`
+  (a build setting the picker can't work without). **Picker:** Me → App icon
+  (`AppIconPage`, `AppIconModel`, `AppIcon`), with small previews in Me's resources because
+  icon sets can't be loaded as images. iOS remembers the choice, so nothing is stored. To
+  add an icon: an `AppIcon-…` set, its name in the build setting, a preview, an `AppIcon` case.
+  New `MeTests` (6); all package tests pass, app builds. Checked in the Simulator: choosing
+  Bow On brings up iOS's own "You have changed the icon" alert with the new icon, the tick
+  moves, and dark mode and accessibility text sizes lay out properly. **Needs a person:**
+  the icons on a real Home Screen, and VoiceOver by ear. **Next: T1.**
