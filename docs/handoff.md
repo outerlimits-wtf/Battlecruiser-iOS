@@ -13,12 +13,30 @@ step before committing (from 2026-11-27); each log line says what passed and wha
 needs a person to check. If the last
 log line says a step was started but not committed, check `git status` first.
 
-**Open steps:** None right now — ready for the next batch of requests.
+**Open steps** (asked for 2026-12-26, branch `feature/app-icons`):
+
+- [ ] **I1 · Centre the ring stains.** The pint-ring versions of the three icons have the ring
+  way off to one side. Done: on each, the ring sits in the middle with a slight offset.
+  Artwork and its story: Nextcloud `projects/pubdb/battlecruiser-logos/` (README there).
+- [ ] **I2 · New app icon and an icon picker.** Plain Broadside becomes the app's icon. Me gets
+  an "App icon" picker with it and the other five (The Sketch, Bow On, and a ring version of
+  each), all free to choose for now; unlocking some may come later. Done: picking one
+  changes the Home Screen icon, the current one is marked, and it works with VoiceOver and
+  large text.
+- [ ] **T1 · TestFlight on Zach's own account.** Builds go to Dylan's team (`CT75TQXWJP`) today.
+  Zach wants them on Outer Limits Computers Limited (`46VLMN4R78`), so mates can install the
+  app and get updates. Done: a build from that team is in TestFlight with a link to share,
+  and there's a repeatable way to push the next one. Needs Zach for the App Store Connect
+  steps.
 
 **Roadmapped, not now:**
 - **H1 (block a user) is an App Store blocker**, parked with the others: see
   [App Store blockers](parity-plan.md#app-store-blockers). The app isn't going to the App Store yet,
   so it waits until those are tackled together.
+- **Social as one feed.** The Social tab is a disparate list of lists today (latest updates,
+  leaderboard, boards, notifications). It should be more of a feed: one stream to scroll,
+  with the boards and leaderboard worked into it or a tap away. Needs a design pass first,
+  and perhaps server work on `/feed`. Added 2026-12-26.
 - **Replies to reviews.** Reply under a review, shown threaded on the pub's Reviews.
   **Blocked by notifications:** a reply is only useful if the reviewer hears about it,
   so it waits for notifications to work end to end (the reply kind in S15b's feed and
