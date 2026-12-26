@@ -131,3 +131,10 @@ older lines in the archive):
   Bow On brings up iOS's own "You have changed the icon" alert with the new icon, the tick
   moves, and dark mode and accessibility text sizes lay out properly. **Needs a person:**
   the icons on a real Home Screen, and VoiceOver by ear. **Next: T1.**
+- 2026-12-26 · T1 · **Started, waiting on Zach.** `scripts/testflight.sh` builds a temporary
+  copy on Outer Limits Computers Limited as `com.outerlimits.battlecruiser` (registered with
+  Apple by the first signed build); `--check` built and signed an App Store build, nothing
+  uploaded. The repo's own team, bundle identifier and Dylan's pipeline are unchanged.
+  **Zach to do:** create the app in App Store Connect with that bundle identifier.
+  **Then:** run `scripts/testflight.sh`, add an external tester group with a public link and
+  send the first build for Apple's beta review. Branch `feature/app-icons` isn't pushed.
