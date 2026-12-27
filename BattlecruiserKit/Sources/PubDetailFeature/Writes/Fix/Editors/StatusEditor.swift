@@ -3,10 +3,8 @@ import UIKit
 import DesignSystem
 import PubDBModels
 
-/// `status`: "Still there?" and "Listing problem" chips, the pub's own state
-/// picked; tapping another sends that state. Once it has stopped serving
-/// (and isn't a listing error), the rest of meta's `parts` (the year, what it
-/// became) are asked for and sent with it as one JSON object (S5).
+/// Temporary closures wait for an optional reopening date before submission.
+/// Other status chips send immediately.
 struct StatusEditor: View {
     let field: ContributableField
     let status: PubStatus?
@@ -16,6 +14,12 @@ struct StatusEditor: View {
 
     @State private var values: [String: String] = [:]
 
+    @State private var selectingClosure = false
+    @State private var includesDate = false
+    @State private var reopening = Date.now
+
+    private var temporary: Bool { selectingClosure || status?.key == "temporarily_closed" }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.s) {
             chips(states.filter { !$0.isListingError })
@@ -24,19 +28,35 @@ struct StatusEditor: View {
                 .foregroundStyle(Palette.inkMuted)
                 .accessibilityAddTraits(.isHeader)
             chips(states.filter(\.isListingError))
-            if let status, !status.serving, !StatusState.isListingError(status.key, in: states), !detailParts.isEmpty {
+            if temporary {
+                Toggle("Reopening date known", isOn: $includesDate)
+                if includesDate {
+                    DatePicker("Reopens", selection: $reopening, displayedComponents: .date)
+                }
+                details(state: "temporarily_closed")
+            } else if let status, !status.serving, !StatusState.isListingError(status.key, in: states), !detailParts.isEmpty {
                 details(state: status.key)
             }
         }
-        .onChange(of: status?.key) { values = [:] }
+        .onChange(of: status?.key) {
+            values = [:]
+            selectingClosure = false
+            includesDate = false
+        }
     }
 
     private func chips(_ states: [StatusState]) -> some View {
         ChipFlow {
             ForEach(states) { state in
-                let isOn = status?.key == state.key
+                let isOn = selectingClosure ? state.key == "temporarily_closed" : status?.key == state.key
                 Button {
-                    if !isOn { send(state.key) }
+                    if state.key == "temporarily_closed" {
+                        selectingClosure.toggle()
+                    } else if !isOn {
+                        selectingClosure = false
+                        includesDate = false
+                        if status?.key != state.key { send(state.key) }
+                    }
                 } label: {
                     Emoji.label(state.emoji, state.label)
                 }
@@ -47,13 +67,16 @@ struct StatusEditor: View {
     }
 
     /// The parts other than the state itself, which the chips already hold.
-    private var detailParts: [FieldPart] { field.parts.filter { $0.kind != "status" } }
+    private var detailParts: [FieldPart] { field.parts.filter { $0.kind != "status" && $0.key != "reopens" } }
 
     private func details(state: String) -> some View {
         let stateParts = field.parts.filter { $0.kind == "status" }
         var all = values
         for part in stateParts { all[part.key] = state }
-        let value = StructuredValue.json(field.parts, values: all)
+        if stateParts.isEmpty { all["state"] = state }
+        let date = temporary && includesDate ? reopening : nil
+        let value = StructuredValue.json(field.parts, values: all, reopening: date)
+        let canSend = value != nil && (hasAnyDetail || date != nil || (selectingClosure && status?.key != state))
         return VStack(alignment: .leading, spacing: Metrics.s) {
             ForEach(detailParts) { part in
                 TextField(part.optional ? part.label : "\(part.label) (needed)", text: binding(part))
@@ -63,12 +86,12 @@ struct StatusEditor: View {
                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.inputRadius))
                     .accessibilityLabel(part.label)
             }
-            Button("Add") {
+            Button(temporary ? "Save temporary closure" : "Add") {
                 if let value { send(value) }
             }
-            .buttonStyle(ChipStyle(isSelected: value != nil && hasAnyDetail))
-            .disabled(value == nil || !hasAnyDetail)
-            .accessibilityHint("Adds when it went and what it became")
+            .buttonStyle(ChipStyle(isSelected: canSend))
+            .disabled(!canSend)
+            .accessibilityHint("Submits the status details")
         }
     }
 

@@ -3,6 +3,34 @@ import PubDBModels
 
 /// Adding to a pub, and taking your own additions back. All need sign-in.
 extension PubDBClient {
+    private struct Proposal: Encodable, Sendable {
+        let name, amenity: String
+        let lat, lon: Double
+        let address, postcode, notes: String?
+    }
+
+    public func postReply(reviewID: Int, on pubID: String, body: String, near location: Coordinate?) async throws -> WriteResult {
+        try await send(Endpoint(
+            method: .post, path: ["pubs", pubID, "reviews", String(reviewID), "replies"],
+            query: QueryItems.location(location), body: .json(["body": body])
+        ))
+    }
+
+    public func deleteReply(_ replyID: Int, on reviewID: Int, pubID: String, near location: Coordinate?) async throws -> WriteResult {
+        try await send(Endpoint(
+            method: .delete, path: ["pubs", pubID, "reviews", String(reviewID), "replies", String(replyID)],
+            query: QueryItems.location(location)
+        ))
+    }
+
+    public func proposePub(name: String, amenity: String, lat: Double, lon: Double, address: String?, postcode: String?, notes: String?) async throws -> WriteResult {
+        try await send(Endpoint(
+            method: .post, path: ["pubs"],
+            body: .json(Proposal(name: name, amenity: amenity, lat: lat, lon: lon,
+                                 address: address, postcode: postcode, notes: notes)), sendsClock: false
+        ))
+    }
+
     /// One fact: `field` is a `/meta` contributable field key, `value` as its
     /// kind takes it. A repeat of a non-corroborating value is `409`.
     /// `location` is for the distances in the updated pub that comes back.

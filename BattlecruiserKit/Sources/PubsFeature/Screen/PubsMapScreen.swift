@@ -25,6 +25,8 @@ public struct PubsMapScreen<Panel: View>: View {
     let meta: Meta?
     /// Pubs on the person's Been here list, ticked in the results.
     let visitedIDs: Set<String>
+    let onAddPub: (Coordinate) -> Void
+    @State var mapCentre = MapPlaces.london
     /// Typing a search: close the open pub, so the results show (as the web).
     let onSearch: () -> Void
 
@@ -60,6 +62,7 @@ public struct PubsMapScreen<Panel: View>: View {
         panel: Panel?,
         meta: Meta?,
         visitedIDs: Set<String> = [],
+        onAddPub: @escaping (Coordinate) -> Void = { _ in },
         onSearch: @escaping () -> Void = {}
     ) {
         self.pubs = pubs
@@ -72,6 +75,7 @@ public struct PubsMapScreen<Panel: View>: View {
         self.panel = panel
         self.meta = meta
         self.visitedIDs = visitedIDs
+        self.onAddPub = onAddPub
         self.onSearch = onSearch
     }
 
@@ -83,6 +87,7 @@ public struct PubsMapScreen<Panel: View>: View {
                 cameraRequest: $cameraRequest,
                 onViewportChange: { viewport in
                     if viewport.movedByUser { userHasMovedMap = true }
+                    mapCentre = viewport.area.center
                     pubs.areaChanged(to: viewport.area)
                 },
                 onSelect: onSelectPin

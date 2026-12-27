@@ -14,6 +14,12 @@ struct StructuredValueTests {
     ]
     """.utf8))
 
+    @Test func temporaryClosureWithLocalReopeningDay() throws {
+        let date = try #require(Calendar(identifier: .gregorian).date(from: DateComponents(year: 2027, month: 1, day: 3)))
+        let json = StructuredValue.json(parts, values: ["state": "temporarily_closed"], reopening: date)
+        #expect(json == #"{"became":null,"reopens":"2027-01-03","state":"temporarily_closed","year":null}"#)
+    }
+
     @Test func sendsEachPartWithTheYearAsANumber() {
         let json = StructuredValue.json(parts, values: ["state": "converted", "year": "2019", "became": " a Tesco "])
         #expect(json == #"{"became":"a Tesco","state":"converted","year":2019}"#)

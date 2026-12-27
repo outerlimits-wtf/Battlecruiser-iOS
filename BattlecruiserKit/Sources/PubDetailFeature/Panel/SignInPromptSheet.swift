@@ -5,13 +5,13 @@ import Auth
 import DesignSystem
 
 /// Why a signed-out visitor was asked to sign in, and what to run once they do.
-struct SignInPrompt: Identifiable {
-    let id = UUID()
+package struct SignInPrompt: Identifiable {
+    package let id = UUID()
     let title: String
     let message: String
     let onSignedIn: (() -> Void)?
 
-    init(title: String, message: String, onSignedIn: (() -> Void)? = nil) {
+    package init(title: String, message: String, onSignedIn: (() -> Void)? = nil) {
         self.title = title
         self.message = message
         self.onSignedIn = onSignedIn
@@ -20,13 +20,18 @@ struct SignInPrompt: Identifiable {
 
 /// Shown when a signed-out user taps an edit, save, photo, price or review
 /// action: explains why and opens WorkOS sign-in right from the pub sheet.
-struct SignInPromptSheet: View {
+package struct SignInPromptSheet: View {
     let prompt: SignInPrompt
     let session: SessionModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
-    var body: some View {
+    package init(prompt: SignInPrompt, session: SessionModel) {
+        self.prompt = prompt
+        self.session = session
+    }
+
+    package var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: Metrics.l) {
                 VStack(alignment: .leading, spacing: Metrics.s) {

@@ -14,6 +14,7 @@ struct ResultsList: View {
     let places: [PlaceSearch.Suggestion]
     let onGoToPlace: (PlaceSearch.Suggestion) -> Void
     let onGoToLondon: () -> Void
+    let onAddPub: () -> Void
     let onSelect: (PubSummary) -> Void
     /// Nil when already searching everywhere.
     let onSearchEverywhere: (() -> Void)?
@@ -62,6 +63,11 @@ struct ResultsList: View {
                     )
                     // Reaching the end retries a page that failed.
                     .onAppear { pubs.loadMore() }
+                }
+                if !pubs.isLoading {
+                    Button("Add a pub", systemImage: "plus.circle", action: onAddPub)
+                        .padding()
+                        .accessibilityHint("Suggest a missing venue near the centre of the map")
                 }
             }
             .scrollTargetLayout()

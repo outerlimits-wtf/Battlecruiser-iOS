@@ -72,8 +72,27 @@ extension RootView {
             ),
             meta: meta.meta,
             visitedIDs: marks.visited,
+            onAddPub: { centre in
+                proposalLocation = centre
+                if !session.isSignedIn {
+                    proposalPrompt = SignInPrompt(title: "Add a pub", message: "Sign in to suggest a missing venue.")
+                }
+            },
             onSearch: detail.deselect
         )
+        .sheet(item: $proposalPrompt, onDismiss: {
+            if !session.isSignedIn { proposalLocation = nil }
+        }) { prompt in
+            SignInPromptSheet(prompt: prompt, session: session)
+        }
+        .sheet(isPresented: Binding(
+            get: { proposalLocation != nil && proposalPrompt == nil && session.isSignedIn },
+            set: { if !$0 { proposalLocation = nil } }
+        )) {
+            if let proposalLocation {
+                AddPubSheet(client: client, centre: proposalLocation)
+            }
+        }
         .sheet(item: $presentedProfile) { link in
             NavigationStack {
                 profile(link)

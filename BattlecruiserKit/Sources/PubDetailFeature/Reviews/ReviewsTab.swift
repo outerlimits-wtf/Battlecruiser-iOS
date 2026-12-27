@@ -70,7 +70,7 @@ struct ReviewsTab: View {
                         ReviewRow(review: review, pubID: pubID, context: context,
                                   onEdit: review.canEdit == true ? { editingID = review.id } : nil,
                                   onDelete: review.canRemove == true ? { delete(review) } : nil,
-                                  onRequireSignIn: requireSignIn)
+                                  onRequireSignIn: requireSignIn, onChanged: onChanged)
                     }
                 }
                     .padding(Metrics.s)
