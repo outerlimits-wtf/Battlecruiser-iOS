@@ -41,6 +41,12 @@ public struct MeScreen: View {
                             ForEach(ThemePreference.allCases) { Text($0.label).tag($0) }
                         }
                         .pickerStyle(.segmented)
+                        NavigationLink {
+                            AppIconPage()
+                        } label: {
+                            MenuRow(emoji: "🎨", title: "App icon", blurb: "Pick your beer mat")
+                        }
+                        .buttonStyle(.plain)
                     }
                     if let levels = meta?.levels, !levels.isEmpty {
                         NavigationLink {

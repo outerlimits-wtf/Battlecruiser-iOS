@@ -13,12 +13,57 @@ step before committing (from 2026-11-27); each log line says what passed and wha
 needs a person to check. If the last
 log line says a step was started but not committed, check `git status` first.
 
-**Open steps:** None right now — ready for the next batch of requests.
+**Open steps** (asked for 2026-12-26, branch `feature/app-icons`):
+
+- [x] **I1 · Centre the ring stains.** The pint-ring versions of the three icons have the ring
+  way off to one side. Done: on each, the ring sits in the middle with a slight offset.
+  Artwork and its story: Nextcloud `projects/pubdb/battlecruiser-logos/` (README there).
+- [x] **I2 · New app icon and an icon picker.** Plain Broadside becomes the app's icon. Me gets
+  an "App icon" picker with it and the other five (The Sketch, Bow On, and a ring version of
+  each), all free to choose for now; unlocking some may come later. Done: picking one
+  changes the Home Screen icon, the current one is marked, and it works with VoiceOver and
+  large text.
+- [x] **I3 · Bow On default and pint cleanup.** Make Bow On the default app icon (Broadside
+  moves to an alternate), straighten Bow On's pint glass sides, drop the three dot bubbles,
+  nudge it a touch lower, and add slightly richer printed texture; leave the other icons as
+  they are. Done: Bow On is primary in the asset catalog and picker, artwork synced to
+  Nextcloud, tests and app build pass.
+- [ ] **T1 · TestFlight on Zach's own account.** Builds go to Dylan's team (`CT75TQXWJP`) today.
+  Zach wants them on Outer Limits Computers Limited (`46VLMN4R78`), so mates can install the
+  app and get updates. Done: a build from that team is in TestFlight with a link to share,
+  and there's a repeatable way to push the next one. Needs Zach for the App Store Connect
+  steps.
+- [x] **U36 · Signed-out actions & sign-in prompt.** Keep `+ Add a photo`, `Save`, `Been here`,
+  `Fix`, feature answers, and review/like buttons visible when signed out; tapping any of them
+  opens an inline sign-in prompt sheet instead of hiding buttons or sending users to Me. Done:
+  all edit/action buttons stay visible when signed out, prompt sign-in on tap, and package
+  tests + app build pass.
+- [x] **U37 · Opening hours redesign.** Replace the raw grid with a clean card collapsed to
+  Today by default (tap to expand the full week), continuous row highlight on today, and no
+  empty Bell/Out columns when there is no night-report data (only show Bell/Out subtly where
+  data exists). Done: collapsed Today summary, clean full-week expansion, VoiceOver and large
+  text verified.
+- [x] **U38 · Overview review CTA & signed-out Reviews prompt.** Add an inviting "Rate or
+  review" button on Overview that opens the full Reviews panel, and replace the signed-out
+  grey text on Reviews with an actionable sign-in/review button. Done: Overview opens Reviews,
+  Reviews prompts sign-in cleanly when signed out.
+- [x] **U39 · Guinness card redesign & freshness colours.** Never grey out the Guinness card,
+  colour `"n x ago"` green within the last month and orange over 8 months old, make adding or
+  updating a Guinness price quick right from the card, and show a compact "Add the price of a
+  Guinness" card when unpriced (prompting sign-in if signed out). Done: freshness helper unit
+  tested, card never dimmed, inline add/update works.
+- [x] **T2 · TestFlight build (same marketing version).** Upload a fresh `0.2.0` build via
+  `scripts/testflight.sh` (incrementing build number only, keeping `MARKETING_VERSION = 0.2.0`
+  so external testers don't wait for a new Beta App Review). Done: upload succeeds.
 
 **Roadmapped, not now:**
 - **H1 (block a user) is an App Store blocker**, parked with the others: see
   [App Store blockers](parity-plan.md#app-store-blockers). The app isn't going to the App Store yet,
   so it waits until those are tackled together.
+- **Social as one feed.** The Social tab is a disparate list of lists today (latest updates,
+  leaderboard, boards, notifications). It should be more of a feed: one stream to scroll,
+  with the boards and leaderboard worked into it or a tap away. Needs a design pass first,
+  and perhaps server work on `/feed`. Added 2026-12-26.
 - **Replies to reviews.** Reply under a review, shown threaded on the pub's Reviews.
   **Blocked by notifications:** a reply is only useful if the reviewer hears about it,
   so it waits for notifications to work end to end (the reply kind in S15b's feed and
@@ -102,3 +147,58 @@ older lines in the archive):
   timeline span, retired feature key in feed) in `docs/server-asks.md`; updated
   `docs/release-notes.md` for 0.2.0 UX build 3 (version kept at 0.2.0); archived all
   finished steps and older log lines into `docs/handoff-archive.md`. Docs only.
+- 2026-12-26 · I1 + I2 · **Icons:** the rings were redrawn in Photoshop, in the middle with a
+  slight offset (files in Nextcloud). Broadside is the app icon; five alternates are icon
+  sets in the asset catalog, compiled in through `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`
+  (a build setting the picker can't work without). **Picker:** Me → App icon
+  (`AppIconPage`, `AppIconModel`, `AppIcon`), with small previews in Me's resources because
+  icon sets can't be loaded as images. iOS remembers the choice, so nothing is stored. To
+  add an icon: an `AppIcon-…` set, its name in the build setting, a preview, an `AppIcon` case.
+  New `MeTests` (6); all package tests pass, app builds. Checked in the Simulator: choosing
+  Bow On brings up iOS's own "You have changed the icon" alert with the new icon, the tick
+  moves, and dark mode and accessibility text sizes lay out properly. **Needs a person:**
+  the icons on a real Home Screen, and VoiceOver by ear. **Next: T1.**
+- 2026-12-26 · T1 · **Started, waiting on Zach.** `scripts/testflight.sh` builds a temporary
+  copy on Outer Limits Computers Limited as `com.outerlimits.battlecruiser` (registered with
+  Apple by the first signed build); `--check` built and signed an App Store build, nothing
+  uploaded. The repo's own team, bundle identifier and Dylan's pipeline are unchanged.
+  **Zach to do:** create the app in App Store Connect with that bundle identifier.
+  **Then:** run `scripts/testflight.sh`, add an external tester group with a public link and
+  send the first build for Apple's beta review. Branch `feature/app-icons` isn't pushed.
+- 2026-12-27 · I3 · **Bow On default + pint cleanup:** updated `i3.py` (straight-tapered pint
+  glass, no three dot bubbles, pint & ship nudged slightly lower), re-rendered in Photoshop
+  with richer pulpboard/ink texture (`3.png`, `3-ring.png`, `3.psd`, `3.svg`, `sheet.png`
+  synced to Nextcloud `projects/pubdb/battlecruiser-logos/opus/round2/`). Swapped Bow On into
+  `AppIcon.appiconset`, moved Broadside to `AppIcon-Broadside.appiconset`, updated
+  `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`, regenerated 300 px previews for Bow On,
+  and updated `AppIcon` / `AppIconTests` (Bow On default and first in picker). `MeTests`
+  (6/6) passed, `Battlecruiser` app built for `iPhone 17` Simulator, and compiled `Info.plist`
+  verified with primary `AppIcon` and all five alternates. **Needs a person:** check Bow On
+  on a real Home Screen once TestFlight goes out. **Next: T1.**
+- 2026-12-27 · U36 · **Signed-out actions & sign-in prompt:** added `SignInPromptSheet`
+  (inline WorkOS sign-in sheet with pending action callback), kept `+ Add a photo`, `Save`,
+  `Been here`, `Fix`, `FeatureAnswers`, and review `LikeButton` visible when signed out, and
+  removed the plain "Sign in from the Me tab" footer in `ActionsRow`. `PubDetailFeatureTests`
+  (57/57) passed. **Needs a person:** test tapping an action while signed out and completing
+  WorkOS sign-in on device. **Next: U37.**
+- 2026-12-27 · U37 · **Opening hours redesign:** replaced `WeekTable`'s grid with a rounded
+  card collapsed to Today by default with tap-to-expand for the full week, continuous rounded
+  row highlight on today, bell/out shown quietly only on days with real reports (no empty `.`
+  columns), and an "Edit opening hours" entry when expanded; added `Spoken.openingHoursRow`
+  and test. `PubDetailFeatureTests` (58/58) passed. **Next: U38.**
+- 2026-12-27 · U38 · **Overview review CTA & signed-out Reviews prompt:** added
+  `ReviewCalloutCard` to `OverviewTab` opening the Reviews tab, and replaced the signed-out
+  plain text in `ReviewsTab` with a "Rate or review this pub" card and "Write a review"
+  button that opens `SignInPromptSheet`. `PubDetailFeatureTests` (58/58) passed. **Next: U39.**
+- 2026-12-27 · U39 · **Guinness card redesign & freshness colours:** removed `.disabled`
+  dimming on `GuinnessCard` so the card and pint icon are never greyed out, added
+  `GuinnessFreshness` (green ≤ 1 month, orange > 8 months, neutral in between) with unit
+  tests (`GuinnessFreshnessTests`), added inline `+ Update` / `+ Add` price reporting right
+  inside the card (prompting sign-in when signed out), and collapsed the unpriced state into
+  a compact "Add the price of a Guinness" card. Full `BattlecruiserKit-Package` test suite
+  passed, `Battlecruiser` app built, and all U36–U39 states visually verified in the iPhone 17
+  Simulator with AXe. **Next: T2.**
+- 2026-12-27 · T2 · **TestFlight upload:** archived and uploaded `0.2.0` build `518918`
+  (from `2863fc5`) via `scripts/testflight.sh` on team `46VLMN4R78`
+  (`com.outerlimits.battlecruiser`), keeping `MARKETING_VERSION = 0.2.0` so no new Beta App
+  Review is needed. Branch `feature/app-icons` still unpushed.

@@ -11,6 +11,11 @@ struct OverviewTab: View {
     let onSelectPub: (PubSummary) -> Void
     /// Signed in: answering features and reporting prices.
     let writer: FactWriter?
+    var offersSignIn = false
+    var requireSignIn: (String, String, @escaping () -> Void) -> Void = { _, _, action in action() }
+    var sendFact: (String, String, String?) -> Void = { _, _, _ in }
+    var onEditHours: (() -> Void)? = nil
+    var onOpenReviews: () -> Void = {}
     let priceBounds: ClosedRange<Int>
     /// The price form's When row (S23): whether the field takes a date, and how far back.
     var priceDatable = false
@@ -21,25 +26,37 @@ struct OverviewTab: View {
             if let detail {
                 TonightFacts(tonight: detail.weekTable.first(where: \.isTonight), gardenCloses: detail.gardenCloses, gardenClosesLabel: detail.gardenClosesLabel)
                 WhatsThere(features: detail.features, quizNightDay: detail.quizNightDay, karaokeNightDay: detail.karaokeNightDay)
-                if let writer {
-                    FeatureAnswers(features: detail.features, writer: writer)
+                if writer != nil || offersSignIn {
+                    FeatureAnswers(features: detail.features) { key, value in
+                        requireSignIn("Answer what's here", "Sign in to share what \(summary.name) has.") {
+                            sendFact(key, value, nil)
+                        }
+                    }
                 }
             }
-            if let guinness = summary.guinness {
-                GuinnessCard(guinness: guinness, history: detail?.priceHistory)
-            }
-            if let writer {
-                PriceReport(
-                    title: summary.guinness == nil ? "Add the price of a Guinness" : "Report the price you paid",
-                    min: priceBounds.lowerBound,
-                    max: priceBounds.upperBound,
-                    datable: priceDatable,
-                    maxDays: maxObservedDays,
-                    writer: writer
-                )
-            }
+            GuinnessCard(
+                pubName: summary.name,
+                guinness: summary.guinness,
+                history: detail?.priceHistory,
+                priceBounds: priceBounds,
+                priceDatable: priceDatable,
+                maxObservedDays: maxObservedDays,
+                canReport: writer != nil || offersSignIn,
+                requireSignIn: requireSignIn,
+                sendPrice: { pence, observedOn in
+                    sendFact("guinness_price", pence, observedOn)
+                }
+            )
             if let detail {
-                WeekTable(rows: detail.weekTable)
+                WeekTable(rows: detail.weekTable, onEditHours: onEditHours)
+            }
+            ReviewCalloutCard(
+                pubName: summary.name,
+                ratingLabel: summary.ratingLabel,
+                reviewCount: detail?.reviews.count ?? summary.reviewCount,
+                onOpenReviews: onOpenReviews
+            )
+            if let detail {
                 ContactPills(contact: detail.contact)
             }
             NearbyStrip(pubs: nearby, onSelect: onSelectPub)

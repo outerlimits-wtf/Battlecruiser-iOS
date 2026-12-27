@@ -94,7 +94,7 @@ let package = Package(
         /// One pub in full: the selected pub's state, then the detail sheet.
         .target(
             name: "PubDetailFeature",
-            dependencies: ["PubDBClient", "PubDBModels", "AppEnvironment", "DesignSystem"],
+            dependencies: ["Auth", "PubDBClient", "PubDBModels", "AppEnvironment", "DesignSystem"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(name: "PubDetailFeatureTests", dependencies: ["PubDetailFeature", "PubDBClient", "PubDBModels"]),
@@ -107,12 +107,14 @@ let package = Package(
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
 
-        /// The Me tab: the account, appearance, and About.
+        /// The Me tab: the account, appearance, the app icon, and About.
         .target(
             name: "Me",
             dependencies: ["Account", "AppEnvironment", "DesignSystem"],
+            resources: [.process("Resources")],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
+        .testTarget(name: "MeTests", dependencies: ["Me"]),
 
         /// The Social tab: latest updates, the leaderboard, the boards.
         .target(

@@ -60,6 +60,23 @@ git push -u origin feature/my-thing
 Every push to `main` uploads a new TestFlight build, so merge into `main` only when you
 mean to produce one.
 
+## Zach's TestFlight
+
+The Deploy workflow above uploads to Dylan's Apple team (`CT75TQXWJP`,
+`wtf.outerlimits.Battlecruiser`). Zach's testers get a separate app on his company's team,
+Outer Limits Computers Limited (`46VLMN4R78`, `com.outerlimits.battlecruiser`): a bundle
+identifier belongs to one team, so the two can't share one. Testers with both see two apps.
+
+From Zach's MacBook, with Xcode signed in to that team and everything committed:
+
+```bash
+scripts/testflight.sh --check   # build and sign, upload nothing
+scripts/testflight.sh           # build, sign and upload
+```
+
+It works on a temporary copy, so the project's team, bundle identifier and pipeline stay as
+they are.
+
 ## Hotfix
 
 1. Cut `hotfix/X.Y.Z` from `main` (the patch version is `X.Y.Z`, one above the broken release).

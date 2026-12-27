@@ -18,6 +18,7 @@ public struct PubDetailPanel: View {
     @State var toast: ToastMessage?
     @State var isAddingPhoto = false
     @State var reporting: ReportTarget?
+    @State var signInPrompt: SignInPrompt?
     /// The review the quote asked for, brought into view on the Reviews tab.
     @State var focusReview: Int?
     /// Fix mode: the Fix panel in place of the tabs.
@@ -51,7 +52,11 @@ public struct PubDetailPanel: View {
                         photos: model.detail?.photos ?? summary.photo.map { [$0] } ?? [],
                         name: summary.name,
                         emoji: summary.amenity.symbol.emoji,
-                        onAdd: context.session.isSignedIn ? { isAddingPhoto = true } : nil,
+                        onAdd: (context.session.isSignedIn || context.session.offersSignIn) ? {
+                            requireSignIn("Add a photo", "Sign in to add a photo of \(summary.name).") {
+                                isAddingPhoto = true
+                            }
+                        } : nil,
                         onReport: context.session.isSignedIn ? { photo in
                             reporting = photo.id.map { ReportTarget(type: "photo", id: $0) }
                         } : nil
@@ -64,7 +69,8 @@ public struct PubDetailPanel: View {
                         ActionsRow(
                             summary: summary,
                             context: context,
-                            isFixing: context.session.isSignedIn && model.detail != nil ? $isFixing : nil
+                            isFixing: model.detail != nil ? $isFixing : nil,
+                            requireSignIn: requireSignIn
                         )
                         // Above the tabs, so it shows whichever tab is open;
                         // not while fixing, where it only pushes the fields down.
@@ -150,6 +156,9 @@ public struct PubDetailPanel: View {
             }
         }
         .sheet(item: $reporting) { ReportSheet(target: $0, context: context) }
+        .sheet(item: $signInPrompt) { prompt in
+            SignInPromptSheet(prompt: prompt, session: context.session)
+        }
         .onChange(of: model.selectedID) {
             tab = .overview
             focusReview = nil
@@ -171,13 +180,24 @@ public struct PubDetailPanel: View {
                     nearby: model.similar,
                     onSelectPub: onSelectPub,
                     writer: factWriter(summary.id),
+                    offersSignIn: context.session.offersSignIn,
+                    requireSignIn: requireSignIn,
+                    sendFact: { key, value, observedOn in
+                        factWriter(summary.id)?.send(key, value, observedOn: observedOn)
+                    },
+                    onEditHours: (context.session.isSignedIn || context.session.offersSignIn) && model.detail != nil ? {
+                        requireSignIn("Update opening hours", "Sign in to edit opening hours for \(summary.name).") {
+                            isFixing = true
+                        }
+                    } : nil,
+                    onOpenReviews: { openReviews(at: nil) },
                     priceBounds: priceBounds,
                     priceDatable: priceField?.datable ?? false,
                     maxObservedDays: context.meta?.limits.maxObservedDays ?? PaidDate.fallbackMaxDays
                 )
             case .reviews:
                 if let detail = model.detail {
-                    ReviewsTab(pubID: detail.id, reviews: detail.reviews, context: context, focusID: focusReview, onChanged: changed)
+                    ReviewsTab(pubID: detail.id, reviews: detail.reviews, context: context, focusID: focusReview, onChanged: changed, requireSignIn: requireSignIn)
                         .id(detail.id)
                 }
             case .about:
@@ -185,6 +205,16 @@ public struct PubDetailPanel: View {
                     AboutTab(detail: detail, onRemove: context.session.isSignedIn ? { removeFact($0, from: detail.id) } : nil)
                 }
             }
+        }
+    }
+
+    /// Runs `action` straight away when signed in, or asks the visitor to sign
+    /// in first and runs `action` once they return.
+    private func requireSignIn(_ title: String, _ message: String, then action: @escaping () -> Void) {
+        if context.session.isSignedIn {
+            action()
+        } else if context.session.offersSignIn {
+            signInPrompt = SignInPrompt(title: title, message: message, onSignedIn: action)
         }
     }
 
