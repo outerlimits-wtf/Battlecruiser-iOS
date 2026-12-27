@@ -33,6 +33,28 @@ log line says a step was started but not committed, check `git status` first.
   app and get updates. Done: a build from that team is in TestFlight with a link to share,
   and there's a repeatable way to push the next one. Needs Zach for the App Store Connect
   steps.
+- [ ] **U36 · Signed-out actions & sign-in prompt.** Keep `+ Add a photo`, `Save`, `Been here`,
+  `Fix`, feature answers, and review/like buttons visible when signed out; tapping any of them
+  opens an inline sign-in prompt sheet instead of hiding buttons or sending users to Me. Done:
+  all edit/action buttons stay visible when signed out, prompt sign-in on tap, and package
+  tests + app build pass.
+- [ ] **U37 · Opening hours redesign.** Replace the raw grid with a clean card collapsed to
+  Today by default (tap to expand the full week), continuous row highlight on today, and no
+  empty Bell/Out columns when there is no night-report data (only show Bell/Out subtly where
+  data exists). Done: collapsed Today summary, clean full-week expansion, VoiceOver and large
+  text verified.
+- [ ] **U38 · Overview review CTA & signed-out Reviews prompt.** Add an inviting "Rate or
+  review" button on Overview that opens the full Reviews panel, and replace the signed-out
+  grey text on Reviews with an actionable sign-in/review button. Done: Overview opens Reviews,
+  Reviews prompts sign-in cleanly when signed out.
+- [ ] **U39 · Guinness card redesign & freshness colours.** Never grey out the Guinness card,
+  colour `"n x ago"` green within the last month and orange over 8 months old, make adding or
+  updating a Guinness price quick right from the card, and show a compact "Add the price of a
+  Guinness" card when unpriced (prompting sign-in if signed out). Done: freshness helper unit
+  tested, card never dimmed, inline add/update works.
+- [ ] **T2 · TestFlight build (same marketing version).** Upload a fresh `0.2.0` build via
+  `scripts/testflight.sh` (incrementing build number only, keeping `MARKETING_VERSION = 0.2.0`
+  so external testers don't wait for a new Beta App Review). Done: upload succeeds.
 
 **Roadmapped, not now:**
 - **H1 (block a user) is an App Store blocker**, parked with the others: see
