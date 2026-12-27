@@ -34,7 +34,7 @@ enum NotificationDigest {
         switch notification.type {
         case "review_liked":
             "\(notification.type)/review/\(notification.reviewId.map(String.init) ?? "\(notification.id)")"
-        case "following_review", "following_photo":
+        case "following_review", "following_photo", "following_price":
             "\(notification.type)/pub/\(notification.pub?.id ?? "\(notification.id)")"
         default:
             "single/\(notification.id)"
