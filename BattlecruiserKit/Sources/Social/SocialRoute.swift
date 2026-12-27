@@ -5,7 +5,7 @@ import PubDBModels
 /// links made SwiftUI push the page again over a profile opened from it.
 enum SocialRoute: Hashable {
     case notifications
-    case latest
+    case boards
     case leaderboard
     case board(BoardInfo)
 }

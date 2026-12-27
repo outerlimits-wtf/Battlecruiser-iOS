@@ -9,11 +9,19 @@ struct FeedRow: View {
     let entry: FeedEntry
     let onOpenPub: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var size
+
+    private var layout: AnyLayout {
+        size.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Metrics.xs))
+            : AnyLayout(HStackLayout(spacing: Metrics.s))
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: Metrics.s) {
+        VStack(alignment: .leading, spacing: Metrics.xs) {
+            layout {
                 author
-                Spacer()
+                if !size.isAccessibilitySize { Spacer() }
                 Text(entry.agoLabel).font(Typography.secondary).foregroundStyle(Palette.inkFaint)
             }
             Button(action: onOpenPub) { update }
@@ -49,21 +57,21 @@ struct FeedRow: View {
     }
 
     private var update: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Metrics.xs) {
             Text(entry.pub.name).font(Typography.rowTitle).foregroundStyle(Palette.ink)
             if entry.isReview {
-                HStack(alignment: .firstTextBaseline, spacing: Metrics.s) {
+                layout {
                     if let rating = entry.rating {
                         Text("\(rating)/10").font(Typography.body.weight(.semibold)).foregroundStyle(Palette.beer)
                     }
                     if let body = entry.body, !body.isEmpty {
-                        Text("“\(body)”").font(Typography.body).foregroundStyle(Palette.inkMuted).lineLimit(2)
+                        Text("“\(body)”").font(Typography.body).foregroundStyle(Palette.inkMuted).lineLimit(size.isAccessibilitySize ? nil : 2)
                     }
                 }
             } else if let label = entry.fieldLabel, let value = entry.displayValue {
-                HStack(alignment: .firstTextBaseline, spacing: Metrics.s) {
+                layout {
                     Text(label.uppercased()).font(Typography.sectionHeader).foregroundStyle(Palette.inkMuted)
-                    Text(value).font(Typography.body).foregroundStyle(Palette.ink).lineLimit(2)
+                    Text(value).font(Typography.body).foregroundStyle(Palette.ink).lineLimit(size.isAccessibilitySize ? nil : 2)
                 }
             }
         }
