@@ -23,6 +23,11 @@ log line says a step was started but not committed, check `git status` first.
   each), all free to choose for now; unlocking some may come later. Done: picking one
   changes the Home Screen icon, the current one is marked, and it works with VoiceOver and
   large text.
+- [x] **I3 · Bow On default and pint cleanup.** Make Bow On the default app icon (Broadside
+  moves to an alternate), straighten Bow On's pint glass sides, drop the three dot bubbles,
+  nudge it a touch lower, and add slightly richer printed texture; leave the other icons as
+  they are. Done: Bow On is primary in the asset catalog and picker, artwork synced to
+  Nextcloud, tests and app build pass.
 - [ ] **T1 · TestFlight on Zach's own account.** Builds go to Dylan's team (`CT75TQXWJP`) today.
   Zach wants them on Outer Limits Computers Limited (`46VLMN4R78`), so mates can install the
   app and get updates. Done: a build from that team is in TestFlight with a link to share,
@@ -138,3 +143,13 @@ older lines in the archive):
   **Zach to do:** create the app in App Store Connect with that bundle identifier.
   **Then:** run `scripts/testflight.sh`, add an external tester group with a public link and
   send the first build for Apple's beta review. Branch `feature/app-icons` isn't pushed.
+- 2026-12-27 · I3 · **Bow On default + pint cleanup:** updated `i3.py` (straight-tapered pint
+  glass, no three dot bubbles, pint & ship nudged slightly lower), re-rendered in Photoshop
+  with richer pulpboard/ink texture (`3.png`, `3-ring.png`, `3.psd`, `3.svg`, `sheet.png`
+  synced to Nextcloud `projects/pubdb/battlecruiser-logos/opus/round2/`). Swapped Bow On into
+  `AppIcon.appiconset`, moved Broadside to `AppIcon-Broadside.appiconset`, updated
+  `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`, regenerated 300 px previews for Bow On,
+  and updated `AppIcon` / `AppIconTests` (Bow On default and first in picker). `MeTests`
+  (6/6) passed, `Battlecruiser` app built for `iPhone 17` Simulator, and compiled `Info.plist`
+  verified with primary `AppIcon` and all five alternates. **Needs a person:** check Bow On
+  on a real Home Screen once TestFlight goes out. **Next: T1.**

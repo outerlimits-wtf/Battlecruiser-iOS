@@ -12,8 +12,8 @@ struct AppIconTests {
         }
     }
 
-    @Test func onlyBroadsideIsTheDefault() {
-        #expect(AppIcon.allCases.filter { $0.alternateName == nil } == [.broadside])
+    @Test func onlyBowOnIsTheDefault() {
+        #expect(AppIcon.allCases.filter { $0.alternateName == nil } == [.bowOn])
         #expect(Set(AppIcon.allCases.map(\.alternateName)).count == AppIcon.allCases.count)
     }
 
@@ -21,16 +21,16 @@ struct AppIconTests {
         for icon in AppIcon.allCases {
             #expect(AppIcon(alternateName: icon.alternateName) == icon)
         }
-        #expect(AppIcon(alternateName: "AppIcon-Dropped") == .broadside)
+        #expect(AppIcon(alternateName: "AppIcon-Dropped") == .bowOn)
     }
 
     @Test func choosingAnIconAppliesIt() async {
         var applied: [String?] = []
         let model = AppIconModel(currentName: nil) { applied.append($0) }
-        await model.choose(.bowOn)
         await model.choose(.broadside)
-        #expect(applied == ["AppIcon-BowOn", nil])
-        #expect(model.current == .broadside)
+        await model.choose(.bowOn)
+        #expect(applied == ["AppIcon-Broadside", nil])
+        #expect(model.current == .bowOn)
     }
 
     @Test func choosingTheCurrentIconDoesNothing() async {
@@ -44,7 +44,7 @@ struct AppIconTests {
     @Test func aRefusalKeepsTheOldIconAndSaysSo() async {
         let model = AppIconModel(currentName: nil) { _ in throw Refused() }
         await model.choose(.sketch)
-        #expect(model.current == .broadside)
+        #expect(model.current == .bowOn)
         #expect(model.failed)
     }
 }
