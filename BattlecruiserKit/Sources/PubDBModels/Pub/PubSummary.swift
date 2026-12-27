@@ -4,6 +4,7 @@ import Foundation
 /// pin or a row. Every display string arrives ready-made from the server; show
 /// the labels as sent rather than formatting the raw numbers (decision D12).
 public struct PubSummary: Decodable, Hashable, Sendable, Identifiable {
+    public let reopensLabel: String?
     /// The OpenStreetMap id, e.g. "node/123". Contains a slash.
     public let id: String
     public let name: String

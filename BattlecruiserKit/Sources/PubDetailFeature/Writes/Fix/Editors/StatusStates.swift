@@ -41,7 +41,7 @@ struct StatusState: Identifiable, Hashable {
 /// meta's `parts`. A `year` part goes as a number, an empty optional part as
 /// null. Nil when a required part is missing or a year isn't four digits.
 enum StructuredValue {
-    static func json(_ parts: [FieldPart], values: [String: String]) -> String? {
+    static func json(_ parts: [FieldPart], values: [String: String], reopening: Date? = nil) -> String? {
         var object: [String: Any] = [:]
         for part in parts {
             let raw = (values[part.key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -55,6 +55,13 @@ enum StructuredValue {
                 guard !raw.contains("|") else { return nil }
                 object[part.key] = raw
             }
+        }
+        if !parts.contains(where: { $0.kind == "status" }), let state = values["state"] {
+            object["state"] = state
+        }
+        if let reopening {
+            let style = Date.ISO8601FormatStyle(timeZone: .current).year().month().day()
+            object["reopens"] = reopening.formatted(style)
         }
         guard let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]) else { return nil }
         return String(data: data, encoding: .utf8)

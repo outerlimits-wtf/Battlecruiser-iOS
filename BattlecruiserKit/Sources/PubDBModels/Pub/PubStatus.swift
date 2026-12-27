@@ -3,6 +3,7 @@ import Foundation
 /// Whether the pub still exists. Branch on `serving` and `permanent`, never on
 /// `key`, because more states will be added.
 public struct PubStatus: Decodable, Hashable, Sendable {
+    public let reopensLabel: String?
     public let key: String
     public let label: String
     public let symbol: Symbol

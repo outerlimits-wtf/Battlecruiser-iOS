@@ -11,10 +11,11 @@ struct PushSettings: View {
         VStack(alignment: .leading, spacing: Metrics.s) {
             SectionHeader("Push notifications")
             if let settings = model.settings {
+                toggle("Replies to your reviews", \.replies, settings)
                 toggle("Likes on your reviews", \.likes, settings)
                 toggle("New followers", \.follows, settings)
                 toggle("People you follow post", \.following, settings)
-                toggle("Saved pubs closing", \.savedPubs, settings)
+                toggle("Saved pubs closing or reopening", \.savedPubs, settings)
             } else {
                 ProgressView()
             }

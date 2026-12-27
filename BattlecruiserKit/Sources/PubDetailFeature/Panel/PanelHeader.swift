@@ -28,6 +28,9 @@ struct PanelHeader: View {
                 Text(summary.status.label)
                     .font(Typography.body.weight(.semibold))
                     .foregroundStyle(Palette.warn)
+                if let label = summary.reopensLabel ?? summary.status.reopensLabel {
+                    Text(label).font(Typography.secondary).foregroundStyle(Palette.good)
+                }
             } else if summary.open.state != .unknown {
                 HoursPill(summary.open)
             }

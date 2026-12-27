@@ -14,13 +14,29 @@ struct ReviewRow: View {
     var onDelete: (() -> Void)? = nil
     var onRequireSignIn: ((String, String, @escaping () -> Void) -> Void)? = nil
 
+    let onChanged: (WriteResult) -> Void
+
+    @State private var composing = false
+    @State private var draft = ""
+    @State private var removing: Reply?
+    @State private var busy = false
+    @State private var failure: String?
     @State private var confirmsDelete = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             words
-            HStack(spacing: Metrics.m) {
+            ChipFlow {
                 LikeButton(review: review, pubID: pubID, context: context, onRequireSignIn: onRequireSignIn)
+                Button("Reply") {
+                    if context.session.isSignedIn {
+                        composing.toggle()
+                    } else {
+                        onRequireSignIn?("Reply", "Sign in to reply to this review.") { composing = true }
+                    }
+                }
+                .buttonStyle(.borderless)
+                .accessibilityHint("Reply to \(review.attribution.label)’s review")
                 if let onEdit {
                     Button("Edit", systemImage: "pencil", action: onEdit)
                         .font(Typography.secondary.weight(.semibold))
@@ -37,11 +53,76 @@ struct ReviewRow: View {
                         .accessibilityHint("Asks before deleting.")
                 }
             }
+            thread
+                .padding(.leading, Metrics.l)
+                .disabled(busy)
         }
         .confirmationDialog("Delete your review?", isPresented: $confirmsDelete, titleVisibility: .visible) {
             Button("Delete my review", role: .destructive) { onDelete?() }
         } message: {
             Text("Its score, words and likes go for good.")
+        }
+    }
+
+    private var thread: some View {
+        VStack(alignment: .leading, spacing: Metrics.s) {
+            ForEach(review.replies) { reply in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Avatar(url: reply.avatarUrl.flatMap(URL.init(string:)), name: reply.attribution.label, size: .xs)
+                            .accessibilityHidden(true)
+                        Text(reply.attribution.label).bold()
+                        Text(reply.whenLabel).foregroundStyle(Palette.inkMuted)
+                    }
+                    Text(reply.text)
+                    if reply.canRemove == true {
+                        Button("Delete", role: .destructive) { removing = reply }
+                            .accessibilityLabel("Delete reply by \(reply.attribution.label)")
+                    }
+                }
+                .accessibilityElement(children: .contain)
+            }
+            if composing && context.session.isSignedIn {
+                TextField("Your reply", text: $draft, axis: .vertical)
+                    .textFieldStyle(.roundedBorder)
+                Button("Send") { write() }
+                    .disabled(trimmed.isEmpty)
+            }
+            if let failure { Text(failure).foregroundStyle(Palette.bad) }
+        }
+        .font(Typography.secondary)
+        .confirmationDialog("Delete this reply?", isPresented: Binding(
+            get: { removing != nil }, set: { if !$0 { removing = nil } }
+        ), titleVisibility: .visible, presenting: removing) { reply in
+            Button("Delete reply", role: .destructive) { write(deleting: reply) }
+        }
+    }
+
+    private var trimmed: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private func write(deleting reply: Reply? = nil) {
+        guard !busy else { return }
+        busy = true
+        failure = nil
+        Task {
+            defer { busy = false }
+            do {
+                let result: WriteResult
+                if let reply {
+                    result = try await context.writer.deleteReply(
+                        reply.id, on: review.id, pubID: pubID, near: context.location
+                    )
+                } else {
+                    result = try await context.writer.postReply(
+                        reviewID: review.id, on: pubID, body: trimmed, near: context.location
+                    )
+                    draft = ""
+                    composing = false
+                }
+                onChanged(result)
+            } catch {
+                failure = error.localizedDescription
+            }
         }
     }
 

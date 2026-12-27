@@ -38,6 +38,8 @@ struct NotificationRow: View {
     /// By type; a type this build doesn't know gets a plain bell.
     private var icon: String {
         switch notification.type {
+        case "review_replied": "💬"
+        case "saved_pub_reopened": "🎉"
         case "review_liked": "❤️"
         case "followed": "👋"
         case "following_review": "⭐"

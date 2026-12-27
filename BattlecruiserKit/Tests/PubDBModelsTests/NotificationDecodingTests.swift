@@ -32,9 +32,11 @@ struct NotificationDecodingTests {
         let decodedLegacy = try JSONDecoder().decode(NotificationSettingsEnvelope.self, from: Data(legacy.utf8)).settings
         #expect(!decodedLegacy.follows)
         #expect(decodedLegacy.savedPubs)
+        #expect(decodedLegacy.replies)
 
-        let full = #"{ "settings": { "likes": true, "follows": true, "following": true, "savedPubs": false } }"#
+        let full = #"{ "settings": { "likes": true, "follows": true, "following": true, "savedPubs": false, "replies": false } }"#
         let decodedFull = try JSONDecoder().decode(NotificationSettingsEnvelope.self, from: Data(full.utf8)).settings
         #expect(!decodedFull.savedPubs)
+        #expect(!decodedFull.replies)
     }
 }

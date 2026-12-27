@@ -4,6 +4,8 @@ import PubDBModels
 
 /// The writes the panel makes. `PubDBClient` in the app.
 public protocol PubWriteSource: Sendable {
+    func postReply(reviewID: Int, on pubID: String, body: String, near location: Coordinate?) async throws -> WriteResult
+    func deleteReply(_ replyID: Int, on reviewID: Int, pubID: String, near location: Coordinate?) async throws -> WriteResult
     func postReview(_ pubID: String, rating: Int, body: String?, near location: Coordinate?) async throws -> WriteResult
     func changeReview(_ id: Int, on pubID: String, rating: Int, body: String?, near location: Coordinate?) async throws -> WriteResult
     func deleteReview(_ id: Int, from pubID: String) async throws -> WriteResult

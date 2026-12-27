@@ -51,6 +51,7 @@ public struct PubDetail: Decodable, Hashable, Sendable, Identifiable {
     /// The night a report made now belongs to (S3).
     public let session: NightSession?
 
+    public var reopensLabel: String? { summary.reopensLabel ?? summary.status.reopensLabel }
     public var id: String { summary.id }
 
     private enum CodingKeys: String, CodingKey {
