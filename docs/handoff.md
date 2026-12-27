@@ -47,7 +47,7 @@ log line says a step was started but not committed, check `git status` first.
   review" button on Overview that opens the full Reviews panel, and replace the signed-out
   grey text on Reviews with an actionable sign-in/review button. Done: Overview opens Reviews,
   Reviews prompts sign-in cleanly when signed out.
-- [ ] **U39 · Guinness card redesign & freshness colours.** Never grey out the Guinness card,
+- [x] **U39 · Guinness card redesign & freshness colours.** Never grey out the Guinness card,
   colour `"n x ago"` green within the last month and orange over 8 months old, make adding or
   updating a Guinness price quick right from the card, and show a compact "Add the price of a
   Guinness" card when unpriced (prompting sign-in if signed out). Done: freshness helper unit
@@ -190,3 +190,11 @@ older lines in the archive):
   `ReviewCalloutCard` to `OverviewTab` opening the Reviews tab, and replaced the signed-out
   plain text in `ReviewsTab` with a "Rate or review this pub" card and "Write a review"
   button that opens `SignInPromptSheet`. `PubDetailFeatureTests` (58/58) passed. **Next: U39.**
+- 2026-12-27 · U39 · **Guinness card redesign & freshness colours:** removed `.disabled`
+  dimming on `GuinnessCard` so the card and pint icon are never greyed out, added
+  `GuinnessFreshness` (green ≤ 1 month, orange > 8 months, neutral in between) with unit
+  tests (`GuinnessFreshnessTests`), added inline `+ Update` / `+ Add` price reporting right
+  inside the card (prompting sign-in when signed out), and collapsed the unpriced state into
+  a compact "Add the price of a Guinness" card. Full `BattlecruiserKit-Package` test suite
+  passed, `Battlecruiser` app built, and all U36–U39 states visually verified in the iPhone 17
+  Simulator with AXe. **Next: T2.**

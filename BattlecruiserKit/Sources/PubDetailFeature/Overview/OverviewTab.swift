@@ -34,19 +34,19 @@ struct OverviewTab: View {
                     }
                 }
             }
-            if let guinness = summary.guinness {
-                GuinnessCard(guinness: guinness, history: detail?.priceHistory)
-            }
-            if let writer {
-                PriceReport(
-                    title: summary.guinness == nil ? "Add the price of a Guinness" : "Report the price you paid",
-                    min: priceBounds.lowerBound,
-                    max: priceBounds.upperBound,
-                    datable: priceDatable,
-                    maxDays: maxObservedDays,
-                    writer: writer
-                )
-            }
+            GuinnessCard(
+                pubName: summary.name,
+                guinness: summary.guinness,
+                history: detail?.priceHistory,
+                priceBounds: priceBounds,
+                priceDatable: priceDatable,
+                maxObservedDays: maxObservedDays,
+                canReport: writer != nil || offersSignIn,
+                requireSignIn: requireSignIn,
+                sendPrice: { pence, observedOn in
+                    sendFact("guinness_price", pence, observedOn)
+                }
+            )
             if let detail {
                 WeekTable(rows: detail.weekTable, onEditHours: onEditHours)
             }
