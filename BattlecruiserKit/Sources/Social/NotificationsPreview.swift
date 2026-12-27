@@ -3,40 +3,31 @@ import AppEnvironment
 import DesignSystem
 import PubDBModels
 
-/// The newest few notifications, folded (`NotificationDigest`), on the Social
-/// tab. Seeing them here doesn't mark them read; opening the inbox does.
+/// Only opening the inbox marks notifications as read.
 struct NotificationsPreview: View {
     let model: NotificationsModel
-    let onOpenPub: (PubLink) -> Void
 
     var body: some View {
-        SocialSection(title: model.unread > 0 ? "Notifications (\(model.unread))" : "Notifications", route: .notifications) {
-            if let inbox = model.inbox.value {
-                let entries = NotificationDigest.entries(inbox.notifications)
-                if entries.isEmpty {
-                    Text("Nothing yet. Likes on your reviews, new followers and what the people you follow post land here.")
+        if let entry = NotificationDigest.banner(model.inbox.value?.notifications ?? []) {
+            NavigationLink(value: SocialRoute.notifications) {
+                VStack(alignment: .leading, spacing: Metrics.xs) {
+                    Label(model.unread > 0 ? "Notifications (\(model.unread) unread)" : "Notifications",
+                          systemImage: "bell.fill")
+                        .font(Typography.secondary.weight(.semibold))
+                        .foregroundStyle(Palette.beer)
+                    Text(entry.others > 0 ? "\(entry.newest.text) · and \(entry.others) more" : entry.newest.text)
                         .font(Typography.secondary)
-                        .foregroundStyle(Palette.inkMuted)
-                        .padding(.horizontal, Metrics.l)
-                        .padding(.bottom, Metrics.s)
-                } else {
-                    ForEach(entries) { entry in
-                        NotificationLink(notification: entry.newest, onOpenPub: onOpenPub) {
-                            NotificationRow(notification: entry.newest, others: entry.others, isUnread: entry.hasUnread)
-                        }
-                    }
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(2)
                 }
-            } else if model.inbox.error != nil {
-                Text("Couldn't load your notifications.")
-                    .font(Typography.secondary)
-                    .foregroundStyle(Palette.inkMuted)
-                    .padding(.horizontal, Metrics.l)
-                    .padding(.bottom, Metrics.s)
-            } else {
-                ProgressView().frame(maxWidth: .infinity).padding(Metrics.m)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Metrics.m)
+                .background(Palette.beerSoft, in: RoundedRectangle(cornerRadius: Metrics.cardRadius))
             }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint("Opens all notifications")
         }
-        .task { await model.load() }
     }
 }
 
