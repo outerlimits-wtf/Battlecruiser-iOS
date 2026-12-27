@@ -190,6 +190,7 @@ public struct PubDetailPanel: View {
                             isFixing = true
                         }
                     } : nil,
+                    onOpenReviews: { openReviews(at: nil) },
                     priceBounds: priceBounds,
                     priceDatable: priceField?.datable ?? false,
                     maxObservedDays: context.meta?.limits.maxObservedDays ?? PaidDate.fallbackMaxDays

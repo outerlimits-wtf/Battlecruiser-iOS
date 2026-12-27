@@ -43,7 +43,7 @@ log line says a step was started but not committed, check `git status` first.
   empty Bell/Out columns when there is no night-report data (only show Bell/Out subtly where
   data exists). Done: collapsed Today summary, clean full-week expansion, VoiceOver and large
   text verified.
-- [ ] **U38 · Overview review CTA & signed-out Reviews prompt.** Add an inviting "Rate or
+- [x] **U38 · Overview review CTA & signed-out Reviews prompt.** Add an inviting "Rate or
   review" button on Overview that opens the full Reviews panel, and replace the signed-out
   grey text on Reviews with an actionable sign-in/review button. Done: Overview opens Reviews,
   Reviews prompts sign-in cleanly when signed out.
@@ -186,3 +186,7 @@ older lines in the archive):
   row highlight on today, bell/out shown quietly only on days with real reports (no empty `.`
   columns), and an "Edit opening hours" entry when expanded; added `Spoken.openingHoursRow`
   and test. `PubDetailFeatureTests` (58/58) passed. **Next: U38.**
+- 2026-12-27 · U38 · **Overview review CTA & signed-out Reviews prompt:** added
+  `ReviewCalloutCard` to `OverviewTab` opening the Reviews tab, and replaced the signed-out
+  plain text in `ReviewsTab` with a "Rate or review this pub" card and "Write a review"
+  button that opens `SignInPromptSheet`. `PubDetailFeatureTests` (58/58) passed. **Next: U39.**

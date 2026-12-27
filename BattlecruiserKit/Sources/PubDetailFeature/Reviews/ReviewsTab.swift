@@ -32,7 +32,23 @@ struct ReviewsTab: View {
             if context.session.isSignedIn {
                 ReviewComposer(pubID: pubID, context: context, onPosted: onChanged)
             } else if context.session.offersSignIn {
-                Text("Sign in to weigh in.").font(Typography.body).foregroundStyle(Palette.inkMuted)
+                VStack(alignment: .leading, spacing: Metrics.s) {
+                    Text("Rate or review this pub")
+                        .font(Typography.rowTitle)
+                        .foregroundStyle(Palette.ink)
+                    Text("Score it out of \(context.meta?.limits.maxRating ?? 10) and leave a few words for the next drinker.")
+                        .font(Typography.body)
+                        .foregroundStyle(Palette.inkMuted)
+                    Button("Write a review") {
+                        requireSignIn("Write a review", "Sign in to rate and review this pub.") {}
+                    }
+                    .buttonStyle(ChipStyle(isSelected: true))
+                    .padding(.top, 2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Metrics.l)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius))
+                .overlay(RoundedRectangle(cornerRadius: Metrics.cardRadius).stroke(Palette.surfaceSunken))
             }
             if reviews.isEmpty {
                 Text("Not a word from anybody. Make of that what you will.")
