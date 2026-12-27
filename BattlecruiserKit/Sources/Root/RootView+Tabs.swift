@@ -35,7 +35,7 @@ extension RootView {
             Tab("Lists", systemImage: "star", value: RootTab.lists) {
                 ListsScreen(
                     source: client,
-                    isSignedIn: session.isSignedIn,
+                    session: session,
                     location: userCoordinate,
                     onOpenPub: { id, name in open(PubLink(id: id, name: name)) }
                 )

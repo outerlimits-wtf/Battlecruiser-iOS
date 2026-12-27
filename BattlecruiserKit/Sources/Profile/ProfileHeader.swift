@@ -3,11 +3,13 @@ import DesignSystem
 import PubDBModels
 
 /// Picture, handle, followers, and Follow / Following (changes at once, put
-/// back if the server says no).
+/// back if the server says no). When signed out, Follow stays visible and asks
+/// the visitor to sign in instead.
 struct ProfileHeader: View {
     let profile: Profile
     let source: any ProfileSource
     let canFollow: Bool
+    let onRequireSignIn: (() -> Void)?
 
     @State private var following: Bool?
     @State private var followers: Int?
@@ -23,6 +25,10 @@ struct ProfileHeader: View {
                 if canFollow {
                     Button(isFollowing ? "Following" : "Follow") { toggle() }
                         .buttonStyle(ChipStyle(isSelected: !isFollowing))
+                } else if let onRequireSignIn {
+                    Button("Follow", action: onRequireSignIn)
+                        .buttonStyle(ChipStyle(isSelected: true))
+                        .accessibilityHint("Sign in to follow")
                 }
             }
         }

@@ -94,7 +94,7 @@ let package = Package(
         /// One pub in full: the selected pub's state, then the detail sheet.
         .target(
             name: "PubDetailFeature",
-            dependencies: ["Auth", "PubDBClient", "PubDBModels", "AppEnvironment", "DesignSystem"],
+            dependencies: ["Account", "PubDBClient", "PubDBModels", "AppEnvironment", "DesignSystem"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(name: "PubDetailFeatureTests", dependencies: ["PubDetailFeature", "PubDBClient", "PubDBModels"]),
@@ -127,14 +127,14 @@ let package = Package(
         /// Someone's page: stats, coverage, reviews, pubs, follow.
         .target(
             name: "Profile",
-            dependencies: ["AppEnvironment", "DesignSystem", "PubDBClient", "PubDBModels"],
+            dependencies: ["Account", "AppEnvironment", "DesignSystem", "PubDBClient", "PubDBModels"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
 
         /// The Lists tab: the hit list and Been here.
         .target(
             name: "Lists",
-            dependencies: ["AppEnvironment", "DesignSystem", "PubDBClient", "PubDBModels"],
+            dependencies: ["Account", "AppEnvironment", "DesignSystem", "PubDBClient", "PubDBModels"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
 
