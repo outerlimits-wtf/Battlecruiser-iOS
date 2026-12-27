@@ -202,3 +202,13 @@ older lines in the archive):
   (from `2863fc5`) via `scripts/testflight.sh` on team `46VLMN4R78`
   (`com.outerlimits.battlecruiser`), keeping `MARKETING_VERSION = 0.2.0` so no new Beta App
   Review is needed. Branch `feature/app-icons` still unpushed.
+- 2026-12-27 · P1 · **Push notifications end-to-end:** PubDB `e154d9b` deployed to
+  `mrsnuffles` (803/803 tests passed) adding `following_price` (Guinness prices from people
+  you follow) and `saved_pub_closed` (pubs on your hit list closing down, with `savedPubs`
+  toggle), and wired GRIT's existing team `46VLMN4R78` APNs `.p8` key into `/etc/pubdb/env`
+  with `APNS_TOPIC=com.outerlimits.battlecruiser`. In `Battlecruiser-iOS`: added
+  `Sources/App/Battlecruiser.entitlements` (`aps-environment`), `savedPubs` in
+  `NotificationSettings` / `PushSettings`, and icons/folding for `following_price` and
+  `saved_pub_closed`. Full `BattlecruiserKit` test suite passed and app built with
+  entitlements. **Needs a person:** sign in on a real iPhone on the new TestFlight build,
+  accept the notification prompt, and test receiving a push.

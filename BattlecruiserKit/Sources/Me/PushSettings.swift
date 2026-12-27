@@ -14,6 +14,7 @@ struct PushSettings: View {
                 toggle("Likes on your reviews", \.likes, settings)
                 toggle("New followers", \.follows, settings)
                 toggle("People you follow post", \.following, settings)
+                toggle("Saved pubs closing", \.savedPubs, settings)
             } else {
                 ProgressView()
             }

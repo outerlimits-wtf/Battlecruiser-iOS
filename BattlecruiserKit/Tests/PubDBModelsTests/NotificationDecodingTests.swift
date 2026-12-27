@@ -28,8 +28,13 @@ struct NotificationDecodingTests {
     }
 
     @Test func settingsAreWrapped() throws {
-        let json = #"{ "settings": { "likes": true, "follows": false, "following": true } }"#
-        let settings = try JSONDecoder().decode(NotificationSettingsEnvelope.self, from: Data(json.utf8)).settings
-        #expect(!settings.follows)
+        let legacy = #"{ "settings": { "likes": true, "follows": false, "following": true } }"#
+        let decodedLegacy = try JSONDecoder().decode(NotificationSettingsEnvelope.self, from: Data(legacy.utf8)).settings
+        #expect(!decodedLegacy.follows)
+        #expect(decodedLegacy.savedPubs)
+
+        let full = #"{ "settings": { "likes": true, "follows": true, "following": true, "savedPubs": false } }"#
+        let decodedFull = try JSONDecoder().decode(NotificationSettingsEnvelope.self, from: Data(full.utf8)).settings
+        #expect(!decodedFull.savedPubs)
     }
 }

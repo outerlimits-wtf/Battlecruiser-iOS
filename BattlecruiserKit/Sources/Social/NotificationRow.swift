@@ -42,6 +42,8 @@ struct NotificationRow: View {
         case "followed": "👋"
         case "following_review": "⭐"
         case "following_photo": "📷"
+        case "following_price": "🍺"
+        case "saved_pub_closed": "🚪"
         default: "🔔"
         }
     }
