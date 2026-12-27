@@ -185,6 +185,11 @@ public struct PubDetailPanel: View {
                     sendFact: { key, value, observedOn in
                         factWriter(summary.id)?.send(key, value, observedOn: observedOn)
                     },
+                    onEditHours: (context.session.isSignedIn || context.session.offersSignIn) && model.detail != nil ? {
+                        requireSignIn("Update opening hours", "Sign in to edit opening hours for \(summary.name).") {
+                            isFixing = true
+                        }
+                    } : nil,
                     priceBounds: priceBounds,
                     priceDatable: priceField?.datable ?? false,
                     maxObservedDays: context.meta?.limits.maxObservedDays ?? PaidDate.fallbackMaxDays

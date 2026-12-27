@@ -59,6 +59,14 @@ struct SpokenTests {
         return try! JSONDecoder().decode(WeekRow.self, from: Data(json.utf8))
     }
 
+    @Test func openingHoursOmitsUnreportedNightTimes() {
+        let plain = weekRow(day: "Sunday", tonight: true, door: "8am–10:30pm", bell: nil, out: nil)
+        #expect(Spoken.openingHoursRow(plain) == "Sunday, today: open 8am to 10:30pm")
+
+        let withBell = weekRow(day: "Friday", tonight: false, door: "12:00–01:00", bell: "24:40", out: nil)
+        #expect(Spoken.openingHoursRow(withBell) == "Friday: open 12:00 to 01:00, last orders 00:40")
+    }
+
     @Test func aPriceChangeIsSaidAsUpOrDown() {
         #expect(Spoken.priceChange("▲ £0.40") == "up £0.40")
         #expect(Spoken.priceChange("▼ £0.20") == "down £0.20")

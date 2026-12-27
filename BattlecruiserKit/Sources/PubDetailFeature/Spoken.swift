@@ -25,6 +25,16 @@ public nonisolated enum Spoken {
         return "\(day): \(open), \(bell), \(out)"
     }
 
+    /// One day in the opening hours card: omits unreported bell/out times so
+    /// VoiceOver doesn't repeat "not reported" on every row.
+    public static func openingHoursRow(_ row: WeekRow) -> String {
+        let day = row.isTonight ? "\(row.dayLongLabel), today" : row.dayLongLabel
+        var parts = [row.doorSays.map { "open " + range(ClockLabel.wrapped($0)) } ?? "hours unknown"]
+        if let bell = row.bell { parts.append("last orders " + ClockLabel.wrapped(bell.label)) }
+        if let out = row.out { parts.append("out " + ClockLabel.wrapped(out.label)) }
+        return "\(day): \(parts.joined(separator: ", "))"
+    }
+
     /// Minutes until closing, in words: "1 hour, 24 minutes".
     public static func countdown(minutes: Int, locale: Locale = .current) -> String {
         Duration.seconds(minutes * 60).formatted(

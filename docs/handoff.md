@@ -38,7 +38,7 @@ log line says a step was started but not committed, check `git status` first.
   opens an inline sign-in prompt sheet instead of hiding buttons or sending users to Me. Done:
   all edit/action buttons stay visible when signed out, prompt sign-in on tap, and package
   tests + app build pass.
-- [ ] **U37 · Opening hours redesign.** Replace the raw grid with a clean card collapsed to
+- [x] **U37 · Opening hours redesign.** Replace the raw grid with a clean card collapsed to
   Today by default (tap to expand the full week), continuous row highlight on today, and no
   empty Bell/Out columns when there is no night-report data (only show Bell/Out subtly where
   data exists). Done: collapsed Today summary, clean full-week expansion, VoiceOver and large
@@ -181,3 +181,8 @@ older lines in the archive):
   removed the plain "Sign in from the Me tab" footer in `ActionsRow`. `PubDetailFeatureTests`
   (57/57) passed. **Needs a person:** test tapping an action while signed out and completing
   WorkOS sign-in on device. **Next: U37.**
+- 2026-12-27 · U37 · **Opening hours redesign:** replaced `WeekTable`'s grid with a rounded
+  card collapsed to Today by default with tap-to-expand for the full week, continuous rounded
+  row highlight on today, bell/out shown quietly only on days with real reports (no empty `.`
+  columns), and an "Edit opening hours" entry when expanded; added `Spoken.openingHoursRow`
+  and test. `PubDetailFeatureTests` (58/58) passed. **Next: U38.**

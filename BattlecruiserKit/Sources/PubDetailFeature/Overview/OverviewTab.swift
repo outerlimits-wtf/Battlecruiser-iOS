@@ -14,6 +14,7 @@ struct OverviewTab: View {
     var offersSignIn = false
     var requireSignIn: (String, String, @escaping () -> Void) -> Void = { _, _, action in action() }
     var sendFact: (String, String, String?) -> Void = { _, _, _ in }
+    var onEditHours: (() -> Void)? = nil
     let priceBounds: ClosedRange<Int>
     /// The price form's When row (S23): whether the field takes a date, and how far back.
     var priceDatable = false
@@ -46,7 +47,7 @@ struct OverviewTab: View {
                 )
             }
             if let detail {
-                WeekTable(rows: detail.weekTable)
+                WeekTable(rows: detail.weekTable, onEditHours: onEditHours)
                 ContactPills(contact: detail.contact)
             }
             NearbyStrip(pubs: nearby, onSelect: onSelectPub)
