@@ -52,7 +52,7 @@ log line says a step was started but not committed, check `git status` first.
   updating a Guinness price quick right from the card, and show a compact "Add the price of a
   Guinness" card when unpriced (prompting sign-in if signed out). Done: freshness helper unit
   tested, card never dimmed, inline add/update works.
-- [ ] **T2 · TestFlight build (same marketing version).** Upload a fresh `0.2.0` build via
+- [x] **T2 · TestFlight build (same marketing version).** Upload a fresh `0.2.0` build via
   `scripts/testflight.sh` (incrementing build number only, keeping `MARKETING_VERSION = 0.2.0`
   so external testers don't wait for a new Beta App Review). Done: upload succeeds.
 
@@ -198,3 +198,7 @@ older lines in the archive):
   a compact "Add the price of a Guinness" card. Full `BattlecruiserKit-Package` test suite
   passed, `Battlecruiser` app built, and all U36–U39 states visually verified in the iPhone 17
   Simulator with AXe. **Next: T2.**
+- 2026-12-27 · T2 · **TestFlight upload:** archived and uploaded `0.2.0` build `518918`
+  (from `2863fc5`) via `scripts/testflight.sh` on team `46VLMN4R78`
+  (`com.outerlimits.battlecruiser`), keeping `MARKETING_VERSION = 0.2.0` so no new Beta App
+  Review is needed. Branch `feature/app-icons` still unpushed.
