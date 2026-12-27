@@ -11,6 +11,9 @@ struct OverviewTab: View {
     let onSelectPub: (PubSummary) -> Void
     /// Signed in: answering features and reporting prices.
     let writer: FactWriter?
+    var offersSignIn = false
+    var requireSignIn: (String, String, @escaping () -> Void) -> Void = { _, _, action in action() }
+    var sendFact: (String, String, String?) -> Void = { _, _, _ in }
     let priceBounds: ClosedRange<Int>
     /// The price form's When row (S23): whether the field takes a date, and how far back.
     var priceDatable = false
@@ -21,8 +24,12 @@ struct OverviewTab: View {
             if let detail {
                 TonightFacts(tonight: detail.weekTable.first(where: \.isTonight), gardenCloses: detail.gardenCloses, gardenClosesLabel: detail.gardenClosesLabel)
                 WhatsThere(features: detail.features, quizNightDay: detail.quizNightDay, karaokeNightDay: detail.karaokeNightDay)
-                if let writer {
-                    FeatureAnswers(features: detail.features, writer: writer)
+                if writer != nil || offersSignIn {
+                    FeatureAnswers(features: detail.features) { key, value in
+                        requireSignIn("Answer what's here", "Sign in to share what \(summary.name) has.") {
+                            sendFact(key, value, nil)
+                        }
+                    }
                 }
             }
             if let guinness = summary.guinness {

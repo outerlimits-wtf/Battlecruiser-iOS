@@ -14,6 +14,7 @@ struct ReviewsTab: View {
     /// A review to bring into view and light up, from a tap on the quote.
     let focusID: Int?
     let onChanged: (WriteResult) -> Void
+    var requireSignIn: (String, String, @escaping () -> Void) -> Void = { _, _, action in action() }
 
     /// How many show before "Show more".
     static let collapsedCount = 3
@@ -52,7 +53,8 @@ struct ReviewsTab: View {
                     } else {
                         ReviewRow(review: review, pubID: pubID, context: context,
                                   onEdit: review.canEdit == true ? { editingID = review.id } : nil,
-                                  onDelete: review.canRemove == true ? { delete(review) } : nil)
+                                  onDelete: review.canRemove == true ? { delete(review) } : nil,
+                                  onRequireSignIn: requireSignIn)
                     }
                 }
                     .padding(Metrics.s)

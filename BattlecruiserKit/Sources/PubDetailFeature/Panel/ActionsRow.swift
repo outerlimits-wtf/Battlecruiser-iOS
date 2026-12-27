@@ -5,41 +5,46 @@ import PubDBClient
 import PubDBModels
 
 /// Directions, then Save, Been here and Fix: the web's round buttons. Signed
-/// out, the last three are left off and a line says why.
+/// out, they stay visible and ask the visitor to sign in on tap.
 struct ActionsRow: View {
     let summary: PubSummary
     let context: PanelContext
-    /// Fix mode, on while correcting the pub; nil where it can't be entered.
+    /// Fix mode, on while correcting the pub; nil while detail is still loading.
     var isFixing: Binding<Bool>? = nil
+    /// Runs `action` immediately when signed in, or prompts sign-in first.
+    var requireSignIn: (String, String, @escaping () -> Void) -> Void
     @State private var isShowingDirections = false
 
+    private var showsAccountActions: Bool {
+        context.session.isSignedIn || context.session.offersSignIn
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: Metrics.s) {
-            HStack(spacing: Metrics.m) {
-                ActionButton(title: "Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill", isPrimary: true) {
-                    isShowingDirections = true
-                }
-                if context.session.isSignedIn {
-                    mark(.watchlist, on: "Saved", off: "Save", image: "bookmark")
-                    mark(.visited, on: "Been here", off: "Been here", image: "checkmark.circle")
-                }
-                if let isFixing {
-                    ActionButton(
-                        title: isFixing.wrappedValue ? "Done" : "Fix",
-                        systemImage: isFixing.wrappedValue ? "checkmark" : "wrench.and.screwdriver",
-                        isOn: isFixing.wrappedValue
-                    ) {
+        HStack(spacing: Metrics.m) {
+            ActionButton(title: "Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill", isPrimary: true) {
+                isShowingDirections = true
+            }
+            if showsAccountActions {
+                mark(.watchlist, on: "Saved", off: "Save", image: "bookmark",
+                     promptTitle: "Save this pub",
+                     promptMessage: "Sign in to save \(summary.name) to your hit list.")
+                mark(.visited, on: "Been here", off: "Been here", image: "checkmark.circle",
+                     promptTitle: "Tick off this pub",
+                     promptMessage: "Sign in to keep track of pubs you've been to.")
+            }
+            if let isFixing, showsAccountActions {
+                ActionButton(
+                    title: isFixing.wrappedValue ? "Done" : "Fix",
+                    systemImage: isFixing.wrappedValue ? "checkmark" : "wrench.and.screwdriver",
+                    isOn: isFixing.wrappedValue
+                ) {
+                    requireSignIn("Update this pub", "Sign in to fix hours, features and details for \(summary.name).") {
                         isFixing.wrappedValue.toggle()
                     }
-                    .accessibilityHint(isFixing.wrappedValue ? "Back to the pub's tabs" : "Correct what we have on this pub")
                 }
-                Spacer()
+                .accessibilityHint(isFixing.wrappedValue ? "Back to the pub's tabs" : "Correct what we have on this pub")
             }
-            if context.mustSignIn && context.session.offersSignIn {
-                Text("Sign in from the Me tab to save pubs, tick them off and add what you know.")
-                    .font(Typography.secondary)
-                    .foregroundStyle(Palette.inkMuted)
-            }
+            Spacer()
         }
         .sheet(isPresented: $isShowingDirections) {
             GetThereSheet(
@@ -49,10 +54,19 @@ struct ActionsRow: View {
         }
     }
 
-    private func mark(_ list: SavedList, on: String, off: String, image: String) -> some View {
-        let isOn = context.marks.contains(summary.id, on: list)
+    private func mark(
+        _ list: SavedList,
+        on: String,
+        off: String,
+        image: String,
+        promptTitle: String,
+        promptMessage: String
+    ) -> some View {
+        let isOn = context.session.isSignedIn && context.marks.contains(summary.id, on: list)
         return ActionButton(title: isOn ? on : off, systemImage: isOn ? image + ".fill" : image, isOn: isOn) {
-            Task { await context.marks.toggle(summary.id, on: list) }
+            requireSignIn(promptTitle, promptMessage) {
+                Task { await context.marks.toggle(summary.id, on: list) }
+            }
         }
     }
 }

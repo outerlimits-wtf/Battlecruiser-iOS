@@ -2,11 +2,12 @@ import SwiftUI
 import DesignSystem
 import PubDBModels
 
-/// Under "What's there", signed in, as the web: "n not here" (with "Actually
-/// yes") and "n to answer" (Yes / No), each folded away until tapped.
+/// Under "What's there", as the web: "n not here" (with "Actually yes") and
+/// "n to answer" (Yes / No), each folded away until tapped. Signed out, tapping
+/// an answer prompts sign-in.
 struct FeatureAnswers: View {
     let features: [FeatureAnswer]
-    let writer: FactWriter
+    let onAnswer: (String, String) -> Void
 
     @State private var showsNo = false
     @State private var showsUnknown = false
@@ -20,7 +21,7 @@ struct FeatureAnswers: View {
                 if showsNo {
                     ForEach(no) { feature in
                         row("No \(feature.label.lowercased())", feature) {
-                            Button("Actually yes") { writer.send(feature.key, "yes") }.buttonStyle(ChipStyle())
+                            Button("Actually yes") { onAnswer(feature.key, "yes") }.buttonStyle(ChipStyle())
                         }
                     }
                 }
@@ -33,8 +34,8 @@ struct FeatureAnswers: View {
                         .foregroundStyle(Palette.inkMuted)
                     ForEach(unknown) { feature in
                         row("\(feature.label)?", feature) {
-                            Button("Yes") { writer.send(feature.key, "yes") }.buttonStyle(ChipStyle())
-                            Button("No") { writer.send(feature.key, "no") }.buttonStyle(ChipStyle())
+                            Button("Yes") { onAnswer(feature.key, "yes") }.buttonStyle(ChipStyle())
+                            Button("No") { onAnswer(feature.key, "no") }.buttonStyle(ChipStyle())
                         }
                     }
                 }

@@ -3,12 +3,13 @@ import DesignSystem
 import PubDBModels
 
 /// The heart, as the web's: flips on tap and back if the server says no,
-/// without reloading the pub. Signed out, or on your own review, it is only
-/// the count, and nothing at zero.
+/// without reloading the pub. Signed out, tapping prompts sign-in. On your own
+/// review it is only the count, and nothing at zero.
 struct LikeButton: View {
     let review: Review
     let pubID: String
     let context: PanelContext
+    var onRequireSignIn: ((String, String, @escaping () -> Void) -> Void)? = nil
 
     @State private var liked: Bool?
     @State private var likes: Int?
@@ -18,7 +19,7 @@ struct LikeButton: View {
         let count = likes ?? review.likes ?? 0
         let isLiked = liked ?? review.likedByMe ?? false
         if canLike {
-            Button(action: toggle) {
+            Button(action: handleTap) {
                 Label(count > 0 ? "\(count)" : "", systemImage: isLiked ? "heart.fill" : "heart")
                     .labelStyle(.titleAndIcon)
                     .font(Typography.secondary.weight(isLiked ? .semibold : .regular))
@@ -36,10 +37,22 @@ struct LikeButton: View {
         }
     }
 
-    /// Signed in, and not your own review.
+    /// Signed in and not your own review, or signed out where sign-in is offered.
     private var canLike: Bool {
-        guard let me = context.session.user?.label else { return false }
-        return review.attribution.label != me
+        if let me = context.session.user?.label {
+            return review.attribution.label != me
+        }
+        return context.session.offersSignIn && onRequireSignIn != nil
+    }
+
+    private func handleTap() {
+        if context.session.isSignedIn {
+            toggle()
+        } else {
+            onRequireSignIn?("Like this review", "Sign in to like reviews from other drinkers.") {
+                toggle()
+            }
+        }
     }
 
     private func toggle() {

@@ -33,7 +33,7 @@ log line says a step was started but not committed, check `git status` first.
   app and get updates. Done: a build from that team is in TestFlight with a link to share,
   and there's a repeatable way to push the next one. Needs Zach for the App Store Connect
   steps.
-- [ ] **U36 · Signed-out actions & sign-in prompt.** Keep `+ Add a photo`, `Save`, `Been here`,
+- [x] **U36 · Signed-out actions & sign-in prompt.** Keep `+ Add a photo`, `Save`, `Been here`,
   `Fix`, feature answers, and review/like buttons visible when signed out; tapping any of them
   opens an inline sign-in prompt sheet instead of hiding buttons or sending users to Me. Done:
   all edit/action buttons stay visible when signed out, prompt sign-in on tap, and package
@@ -175,3 +175,9 @@ older lines in the archive):
   (6/6) passed, `Battlecruiser` app built for `iPhone 17` Simulator, and compiled `Info.plist`
   verified with primary `AppIcon` and all five alternates. **Needs a person:** check Bow On
   on a real Home Screen once TestFlight goes out. **Next: T1.**
+- 2026-12-27 · U36 · **Signed-out actions & sign-in prompt:** added `SignInPromptSheet`
+  (inline WorkOS sign-in sheet with pending action callback), kept `+ Add a photo`, `Save`,
+  `Been here`, `Fix`, `FeatureAnswers`, and review `LikeButton` visible when signed out, and
+  removed the plain "Sign in from the Me tab" footer in `ActionsRow`. `PubDetailFeatureTests`
+  (57/57) passed. **Needs a person:** test tapping an action while signed out and completing
+  WorkOS sign-in on device. **Next: U37.**

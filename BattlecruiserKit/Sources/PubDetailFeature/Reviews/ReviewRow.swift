@@ -12,6 +12,7 @@ struct ReviewRow: View {
     var onEdit: (() -> Void)? = nil
     /// Deletes your own review, once confirmed; nil on anyone else's.
     var onDelete: (() -> Void)? = nil
+    var onRequireSignIn: ((String, String, @escaping () -> Void) -> Void)? = nil
 
     @State private var confirmsDelete = false
 
@@ -19,7 +20,7 @@ struct ReviewRow: View {
         VStack(alignment: .leading, spacing: 6) {
             words
             HStack(spacing: Metrics.m) {
-                LikeButton(review: review, pubID: pubID, context: context)
+                LikeButton(review: review, pubID: pubID, context: context, onRequireSignIn: onRequireSignIn)
                 if let onEdit {
                     Button("Edit", systemImage: "pencil", action: onEdit)
                         .font(Typography.secondary.weight(.semibold))

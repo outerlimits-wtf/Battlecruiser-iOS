@@ -94,7 +94,7 @@ let package = Package(
         /// One pub in full: the selected pub's state, then the detail sheet.
         .target(
             name: "PubDetailFeature",
-            dependencies: ["PubDBClient", "PubDBModels", "AppEnvironment", "DesignSystem"],
+            dependencies: ["Auth", "PubDBClient", "PubDBModels", "AppEnvironment", "DesignSystem"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(name: "PubDetailFeatureTests", dependencies: ["PubDetailFeature", "PubDBClient", "PubDBModels"]),
