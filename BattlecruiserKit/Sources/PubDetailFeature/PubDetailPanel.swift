@@ -62,7 +62,7 @@ public struct PubDetailPanel: View {
                         onReport: context.session.isSignedIn ? { photo in
                             reporting = photo.id.map { ReportTarget(type: "photo", id: $0) }
                         } : nil,
-                        onRemove: context.session.user?.admin == true ? { photo in
+                        onRemove: (context.session.user?.admin == true && isFixing) ? { photo in
                             removingPhoto = photo
                         } : nil
                     )

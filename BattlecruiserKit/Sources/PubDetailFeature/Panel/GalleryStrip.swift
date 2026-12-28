@@ -77,9 +77,9 @@ struct GalleryStrip: View {
                         Button(action: onAdd) {
                             Label("Add a photo", systemImage: "plus")
                                 .font(Typography.body.weight(.semibold))
-                                .foregroundStyle(Palette.onPhoto)
+                                .foregroundStyle(Palette.ink)
                                 .frame(width: proxy.size.width * 0.4, height: Self.height)
-                                .background(.white.opacity(0.12))
+                                .background(Palette.surfaceSunken)
                         }
                     }
                 }
@@ -88,6 +88,6 @@ struct GalleryStrip: View {
             .scrollTargetBehavior(.viewAligned)
         }
         .frame(height: Self.height)
-        .background(Palette.photoBackdrop)
+        .background(Palette.surfaceSunken)
     }
 }
