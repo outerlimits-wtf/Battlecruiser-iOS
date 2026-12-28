@@ -4,6 +4,12 @@ import AppEnvironment
 import DesignSystem
 import PubDBModels
 
+private enum MeDestination: Hashable {
+    case appIcon
+    case levels
+    case about
+}
+
 /// The Me tab: custom compact header, account card, push toggles, appearance &
 /// beer-mat icon picker, and info.
 public struct MeScreen: View {
@@ -53,9 +59,7 @@ public struct MeScreen: View {
                             ForEach(ThemePreference.allCases) { Text($0.label).tag($0) }
                         }
                         .pickerStyle(.segmented)
-                        NavigationLink {
-                            AppIconPage()
-                        } label: {
+                        NavigationLink(value: MeDestination.appIcon) {
                             MenuRow(emoji: "🎨", title: "App icon", blurb: "Pick your beer mat")
                         }
                         .buttonStyle(.plain)
@@ -63,16 +67,12 @@ public struct MeScreen: View {
                     VStack(alignment: .leading, spacing: Metrics.s) {
                         SectionHeader("More")
                         if let levels = meta?.levels, !levels.isEmpty {
-                            NavigationLink {
-                                LevelsPage(levels: levels, rules: meta?.xpRules ?? [])
-                            } label: {
+                            NavigationLink(value: MeDestination.levels) {
                                 MenuRow(emoji: "🏅", title: "Levels", blurb: "From walk-in to part of the furniture")
                             }
                             .buttonStyle(.plain)
                         }
-                        NavigationLink {
-                            AboutPage()
-                        } label: {
+                        NavigationLink(value: MeDestination.about) {
                             MenuRow(emoji: "ℹ️", title: "About", blurb: "What this thing is")
                         }
                         .buttonStyle(.plain)
@@ -88,6 +88,16 @@ public struct MeScreen: View {
             .background(Palette.canvas)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: ProfileLink.self, destination: profileDestination)
+            .navigationDestination(for: MeDestination.self) { dest in
+                switch dest {
+                case .appIcon:
+                    AppIconPage()
+                case .levels:
+                    LevelsPage(levels: meta?.levels ?? [], rules: meta?.xpRules ?? [])
+                case .about:
+                    AboutPage()
+                }
+            }
         }
         .onChange(of: popToRootTrigger) {
             if !path.isEmpty { path = NavigationPath() }

@@ -42,12 +42,12 @@ struct PanelHeader: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The name, then the operator (when known) a touch smaller and lighter,
+    /// The name, then the operator (when known) noticeably smaller and lighter,
     /// running on after it and wrapping with it.
     private var nameLine: Text {
         let name = Text(summary.name).font(Typography.title).foregroundStyle(Palette.ink)
         guard let brand = summary.brand else { return name }
-        return name + Text("  " + brand).font(Typography.subtitle).foregroundStyle(Palette.inkMuted)
+        return name + Text("  " + brand).font(Typography.secondary).foregroundStyle(Palette.inkMuted)
     }
 
     private var summaryLine: Text {
