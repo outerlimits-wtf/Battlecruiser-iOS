@@ -53,9 +53,10 @@ struct GuinnessCard: View {
     private func pricedCard(_ guinness: Guinness) -> some View {
         let freshness = GuinnessFreshness.of(updatedAt: guinness.updatedAt)
         return VStack(alignment: .leading, spacing: Metrics.m) {
-            HStack(spacing: Metrics.m) {
+            HStack(spacing: Metrics.s) {
                 priceLead(guinness, freshness: freshness)
-                Spacer(minLength: Metrics.s)
+                    .layoutPriority(1)
+                Spacer(minLength: Metrics.xs)
                 if canReport {
                     Button {
                         toggleReport(
@@ -66,6 +67,8 @@ struct GuinnessCard: View {
                         Label(isReporting ? "Cancel" : "Update", systemImage: isReporting ? "xmark" : "plus")
                             .font(Typography.secondary.weight(.semibold))
                             .foregroundStyle(isReporting ? Palette.inkMuted : Palette.beer)
+                            .lineLimit(1)
+                            .fixedSize()
                             .padding(.horizontal, Metrics.s + 2)
                             .padding(.vertical, 6)
                             .background(
@@ -74,6 +77,7 @@ struct GuinnessCard: View {
                             )
                     }
                     .buttonStyle(.plain)
+                    .fixedSize()
                     .accessibilityLabel(isReporting ? "Cancel price update" : "Update the price of a Guinness")
                 }
                 if canExpand {
@@ -85,6 +89,7 @@ struct GuinnessCard: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .fixedSize()
                     .accessibilityLabel(isExpanded ? "Hide price history" : "Show price history")
                 }
             }
@@ -118,13 +123,19 @@ struct GuinnessCard: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 SectionHeader("Price of a Guinness")
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                 HStack(alignment: .firstTextBaseline, spacing: Metrics.s) {
                     Text(guinness.formatted)
                         .font(Typography.title)
                         .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                     Text(guinness.agoLabel)
                         .font(freshness == .normal ? Typography.secondary : Typography.secondary.weight(.semibold))
                         .foregroundStyle(freshnessColor(freshness))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
             }
         }

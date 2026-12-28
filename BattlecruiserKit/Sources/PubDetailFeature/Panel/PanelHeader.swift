@@ -12,6 +12,7 @@ struct PanelHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             nameLine
+                .padding(.trailing, 38)
                 .accessibilityAddTraits(.isHeader)
             if let reopened = summary.reopened {
                 ReopenedBadge(reopened)
