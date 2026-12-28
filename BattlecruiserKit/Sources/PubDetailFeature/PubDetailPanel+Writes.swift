@@ -39,6 +39,7 @@ extension PubDetailPanel {
                     _ = try await context.writer.hidePhoto(url: photo.url, from: pubID)
                 }
                 toast = ToastMessage("Photo removed.")
+                Haptics.warning()
                 model.refresh()
             } catch {
                 if let message = PubDBError.wrapping(error)?.userMessage { toast = ToastMessage(message, tone: .bad) }
@@ -55,6 +56,7 @@ extension PubDetailPanel {
             return
         }
         toast = ToastMessage(result.message ?? "Saved. The next person through the door gets that.")
+        Haptics.success()
         if let id = model.selectedID { context.marks.noteVisited(id) }
         if let pub = result.pub { model.apply(pub) } else { model.refresh() }
         Task { await context.session.load() }

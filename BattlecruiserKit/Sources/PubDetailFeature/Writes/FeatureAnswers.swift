@@ -53,6 +53,7 @@ struct FeatureAnswers: View {
 
     private func fold(_ title: String, isOpen: Binding<Bool>, muted: Bool) -> some View {
         Button {
+            Haptics.tap()
             withAnimation(.easeInOut(duration: 0.16)) {
                 isOpen.wrappedValue.toggle()
             }

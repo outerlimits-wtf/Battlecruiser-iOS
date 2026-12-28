@@ -19,6 +19,12 @@ struct FiltersSheet: View {
     @State private var isBrowsingOperators = false
 
     private static let days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    private static let earlyTimes: [(label: String, value: String)] = [
+        ("11am", "11:00"),
+        ("Noon", "12:00"),
+        ("2pm", "14:00"),
+        ("5pm", "17:00"),
+    ]
     private static let lateTimes: [(label: String, value: String)] = [
         ("11pm", "23:00"),
         ("Midnight", "00:00"),
@@ -57,13 +63,17 @@ struct FiltersSheet: View {
                         .foregroundStyle(Palette.ink)
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button("Reset") { draft.clearFilters() }
+                    Button("Reset") {
+                        Haptics.tap()
+                        draft.clearFilters()
+                    }
                         .foregroundStyle(draft.activeFilterCount > 0 ? Palette.ink : Palette.inkFaint)
                         .disabled(draft.activeFilterCount == 0)
                 }
             }
             .safeAreaInset(edge: .bottom) {
                 Button {
+                    Haptics.medium()
                     query = draft
                     dismiss()
                 } label: {
@@ -100,15 +110,21 @@ struct FiltersSheet: View {
         card {
             VStack(alignment: .leading, spacing: Metrics.m) {
                 HStack {
-                    Label("Still open at", systemImage: "clock")
+                    Label("Hours & late nights", systemImage: "clock")
                         .font(Typography.rowTitle)
                         .foregroundStyle(Palette.ink)
                     Spacer()
                     Menu {
-                        Button("Tonight") { draft.openOnDay = nil }
+                        Button("Tonight") {
+                            Haptics.select()
+                            draft.openOnDay = nil
+                        }
                         Divider()
                         ForEach(Array(Self.days.enumerated()), id: \.offset) { index, day in
-                            Button(day) { draft.openOnDay = index }
+                            Button(day) {
+                                Haptics.select()
+                                draft.openOnDay = index
+                            }
                         }
                     } label: {
                         HStack(spacing: 3) {
@@ -119,13 +135,35 @@ struct FiltersSheet: View {
                         .foregroundStyle(Palette.ink)
                     }
                 }
-                HStack(spacing: 5) {
-                    choicePill("Any", selected: draft.closesAfter == nil, compact: true) {
-                        draft.closesAfter = nil
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Still open at")
+                        .font(Typography.micro.weight(.semibold))
+                        .foregroundStyle(Palette.inkMuted)
+                    HStack(spacing: 5) {
+                        choicePill("Any", selected: draft.closesAfter == nil, compact: true) {
+                            draft.closesAfter = nil
+                        }
+                        ForEach(Self.lateTimes, id: \.value) { item in
+                            choicePill(item.label, selected: draft.closesAfter == item.value, compact: true) {
+                                draft.closesAfter = item.value
+                            }
+                        }
                     }
-                    ForEach(Self.lateTimes, id: \.value) { item in
-                        choicePill(item.label, selected: draft.closesAfter == item.value, compact: true) {
-                            draft.closesAfter = item.value
+                }
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Open by")
+                        .font(Typography.micro.weight(.semibold))
+                        .foregroundStyle(Palette.inkMuted)
+                    HStack(spacing: 5) {
+                        choicePill("Any", selected: draft.opensBefore == nil, compact: true) {
+                            draft.opensBefore = nil
+                        }
+                        ForEach(Self.earlyTimes, id: \.value) { item in
+                            choicePill(item.label, selected: draft.opensBefore == item.value, compact: true) {
+                                draft.opensBefore = item.value
+                            }
                         }
                     }
                 }
@@ -439,7 +477,10 @@ struct FiltersSheet: View {
     }
 
     private func choicePill(_ title: String, selected: Bool, compact: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        Button {
+            Haptics.select()
+            action()
+        } label: {
             Text(title)
                 .font(Typography.secondary.weight(selected ? .semibold : .medium).monospacedDigit())
                 .foregroundStyle(selected ? Palette.onInk : Palette.ink)

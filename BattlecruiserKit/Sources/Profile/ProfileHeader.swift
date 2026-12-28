@@ -61,6 +61,7 @@ struct ProfileHeader: View {
     private func toggle() {
         let was = isFollowing
         let count = followerCount
+        if was { Haptics.tap() } else { Haptics.medium() }
         following = !was
         followers = count + (was ? -1 : 1)
         Task {

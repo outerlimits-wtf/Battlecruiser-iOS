@@ -144,6 +144,7 @@ struct ActiveFiltersBar: View {
     }
 
     private func toggle(_ target: InlineFilterEditor) {
+        Haptics.tap()
         withAnimation(.easeInOut(duration: 0.18)) {
             editor = (editor == target) ? nil : target
         }
@@ -263,7 +264,10 @@ struct ActiveFiltersBar: View {
     }
 
     private func segmentButton(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        Button {
+            Haptics.select()
+            action()
+        } label: {
             Text(title)
                 .font(Typography.secondary.weight(selected ? .semibold : .medium).monospacedDigit())
                 .foregroundStyle(selected ? Palette.onInk : Palette.ink)

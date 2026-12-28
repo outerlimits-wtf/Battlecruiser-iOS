@@ -81,9 +81,11 @@ extension RootView {
         let isSelected = tab == target
         return Button {
             if isSelected {
+                Haptics.select()
                 if target == .map { detail.deselect() }
                 popToRootTrigger += 1
             } else {
+                Haptics.tap()
                 withAnimation(.easeInOut(duration: 0.16)) { tab = target }
             }
         } label: {

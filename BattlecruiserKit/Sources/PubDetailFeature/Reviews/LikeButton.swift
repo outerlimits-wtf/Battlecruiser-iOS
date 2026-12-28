@@ -66,6 +66,7 @@ struct LikeButton: View {
     private func toggle() {
         let wasLiked = liked ?? review.likedByMe ?? false
         let count = likes ?? review.likes ?? 0
+        if wasLiked { Haptics.tap() } else { Haptics.medium() }
         liked = !wasLiked
         likes = count + (wasLiked ? -1 : 1)
         isBusy = true
