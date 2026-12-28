@@ -21,9 +21,16 @@ struct BoardRow: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(entry.value).font(Typography.rowTitle.monospacedDigit()).foregroundStyle(Palette.ink)
-                HoursPill(entry.pub.open).font(Typography.secondary)
+                Text(entry.value)
+                    .font(Typography.rowTitle.monospacedDigit())
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                HoursPill(entry.pub.open)
+                    .font(Typography.micro)
+                    .lineLimit(1)
             }
+            .fixedSize(horizontal: true, vertical: false)
+            .layoutPriority(1)
         }
         .padding(.horizontal, Metrics.l)
         .padding(.vertical, Metrics.s)

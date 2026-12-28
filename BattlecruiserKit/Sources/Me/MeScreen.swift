@@ -70,7 +70,7 @@ public struct MeScreen: View {
                         NavigationLink {
                             AboutPage()
                         } label: {
-                            MenuRow(emoji: "ℹ️", title: "About", blurb: "What this is, and why you should care")
+                            MenuRow(emoji: "ℹ️", title: "About", blurb: "What this thing is")
                         }
                         .buttonStyle(.plain)
                     }

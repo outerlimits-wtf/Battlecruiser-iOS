@@ -105,6 +105,8 @@ public struct PubDetailPanel: View {
                             PanelStatus(model: model)
                             tabContent(summary)
                                 .padding(Metrics.l)
+                                .contentShape(Rectangle())
+                                .simultaneousGesture(tabSwipeGesture)
                         } header: {
                             PanelTabBar(selection: $tab, reviewCount: model.detail?.reviews.count ?? summary.reviewCount)
                         }
@@ -246,6 +248,23 @@ public struct PubDetailPanel: View {
     private func openReviews(at id: Int?) {
         focusReview = id
         tab = .reviews
+    }
+
+    /// Horizontal swipe switches Overview ↔ Reviews ↔ About without stealing vertical scroll.
+    private var tabSwipeGesture: some Gesture {
+        DragGesture(minimumDistance: 36, coordinateSpace: .local)
+            .onEnded { value in
+                let dx = value.translation.width
+                let dy = value.translation.height
+                guard abs(dx) > 60, abs(dx) > abs(dy) * 1.6 else { return }
+                let tabs = PanelTab.allCases
+                guard let current = tabs.firstIndex(of: tab) else { return }
+                let next = dx < 0 ? tabs.index(after: current) : tabs.index(before: current)
+                guard tabs.indices.contains(next) else { return }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                    tab = tabs[next]
+                }
+            }
     }
 
     private func kindNote(_ summary: PubSummary) -> String? {

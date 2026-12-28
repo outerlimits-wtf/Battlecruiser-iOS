@@ -25,7 +25,7 @@ struct SavedPubsList: View {
                         LazyVStack(spacing: 0) {
                             ForEach(saved.pubs) { pub in
                                 Button { onOpenPub(pub.id, pub.name) } label: {
-                                    PubCard(pub, isVisited: list == .visited)
+                                    PubCard(pub, isVisited: false)
                                 }
                                 .buttonStyle(.plain)
                             }

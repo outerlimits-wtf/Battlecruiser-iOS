@@ -26,32 +26,44 @@ struct ReviewRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             words
-            ChipFlow {
+            HStack(alignment: .center, spacing: Metrics.l) {
                 LikeButton(review: review, pubID: pubID, context: context, onRequireSignIn: onRequireSignIn)
-                Button("Reply") {
+                Button {
                     if context.session.isSignedIn {
                         composing.toggle()
                     } else {
                         onRequireSignIn?("Reply", "Sign in to reply to this review.") { composing = true }
                     }
-                }
-                .buttonStyle(.borderless)
-                .accessibilityHint("Reply to \(review.attribution.label)’s review")
-                if let onEdit {
-                    Button("Edit", systemImage: "pencil", action: onEdit)
+                } label: {
+                    Text("Reply")
                         .font(Typography.secondary.weight(.semibold))
                         .foregroundStyle(Palette.inkMuted)
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Edit my review")
+                        .padding(.vertical, 4)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Reply to \(review.attribution.label)’s review")
+                if let onEdit {
+                    Button { onEdit() } label: {
+                        Label("Edit", systemImage: "pencil")
+                            .font(Typography.secondary.weight(.semibold))
+                            .foregroundStyle(Palette.inkMuted)
+                            .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Edit my review")
                 }
                 if onDelete != nil {
-                    Button("Delete", systemImage: "trash") { confirmsDelete = true }
-                        .font(Typography.secondary.weight(.semibold))
-                        .foregroundStyle(Palette.bad)
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Delete my review")
-                        .accessibilityHint("Asks before deleting.")
+                    Button { confirmsDelete = true } label: {
+                        Label("Delete", systemImage: "trash")
+                            .font(Typography.secondary.weight(.semibold))
+                            .foregroundStyle(Palette.bad)
+                            .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Delete my review")
+                    .accessibilityHint("Asks before deleting.")
                 }
+                Spacer(minLength: 0)
             }
             thread
                 .padding(.leading, Metrics.l)

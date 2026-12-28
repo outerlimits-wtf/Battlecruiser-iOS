@@ -27,10 +27,16 @@ struct ReviewsTab: View {
     /// The scroll id for a review.
     static func anchor(_ id: Int) -> String { "review-\(id)" }
 
+    private var hasOwnReview: Bool {
+        reviews.contains { $0.canEdit == true || $0.canRemove == true }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.l) {
             if context.session.isSignedIn {
-                ReviewComposer(pubID: pubID, context: context, onPosted: onChanged)
+                if !hasOwnReview {
+                    ReviewComposer(pubID: pubID, context: context, onPosted: onChanged)
+                }
             } else if context.session.offersSignIn {
                 VStack(alignment: .leading, spacing: Metrics.s) {
                     Text("Rate or review this pub")

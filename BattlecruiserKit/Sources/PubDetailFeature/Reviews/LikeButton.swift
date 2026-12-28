@@ -20,20 +20,28 @@ struct LikeButton: View {
         let isLiked = liked ?? review.likedByMe ?? false
         if canLike {
             Button(action: handleTap) {
-                Label(count > 0 ? "\(count)" : "", systemImage: isLiked ? "heart.fill" : "heart")
-                    .labelStyle(.titleAndIcon)
-                    .font(Typography.secondary.weight(isLiked ? .semibold : .regular))
-                    .foregroundStyle(isLiked ? Palette.bad : Palette.inkFaint)
-                    .frame(minHeight: Metrics.minTap)
+                HStack(spacing: 4) {
+                    Image(systemName: isLiked ? "heart.fill" : "heart")
+                    if count > 0 {
+                        Text("\(count)")
+                    }
+                }
+                .font(Typography.secondary.weight(isLiked ? .semibold : .regular))
+                .foregroundStyle(isLiked ? Palette.bad : Palette.inkMuted)
+                .padding(.vertical, 4)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(isBusy)
             .accessibilityLabel(isLiked ? "Unlike, \(count) likes" : "Like, \(count) likes")
         } else if count > 0 {
-            Label("\(count)", systemImage: "heart")
-                .font(Typography.secondary)
-                .foregroundStyle(Palette.inkFaint)
-                .accessibilityLabel("\(count) likes")
+            HStack(spacing: 4) {
+                Image(systemName: "heart")
+                Text("\(count)")
+            }
+            .font(Typography.secondary)
+            .foregroundStyle(Palette.inkFaint)
+            .accessibilityLabel("\(count) likes")
         }
     }
 

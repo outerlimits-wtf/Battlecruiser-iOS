@@ -110,7 +110,7 @@ public struct PubsMapScreen<Panel: View>: View {
                 SearchBar(
                     text: $searchText,
                     filterCount: query.activeFilterCount,
-                    onOpenFilters: {
+                    onOpenFilters: (detent == .full && panel == nil) ? nil : {
                         inlineEditor = nil
                         isShowingFilters = true
                     }
