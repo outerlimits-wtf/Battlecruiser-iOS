@@ -27,7 +27,7 @@ struct LikeButton: View {
                     }
                 }
                 .font(Typography.secondary.weight(isLiked ? .semibold : .regular))
-                .foregroundStyle(isLiked ? Palette.bad : Palette.inkMuted)
+                .foregroundStyle(isLiked ? Palette.ink : Palette.inkMuted)
                 .padding(.vertical, 4)
                 .contentShape(Rectangle())
             }

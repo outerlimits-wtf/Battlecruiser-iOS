@@ -13,10 +13,6 @@ public struct LevelProgress: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 LevelBadge(level)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Palette.surface, in: Capsule())
-                    .overlay(Capsule().stroke(Palette.surfaceSunken, lineWidth: 1))
                 Spacer()
                 if let xp = level.xpLabel {
                     Text(xp).font(Typography.secondary.monospacedDigit()).foregroundStyle(Palette.inkMuted)

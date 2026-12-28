@@ -24,7 +24,7 @@ enum FilterOptions {
 
     /// Mirrors `SORT_MENU` in pubdb `src/lib/sorts.ts` (S35).
     static let fallbackSorts: [SortOption] = [
-        .init(key: nil, label: "Open first"),
+        .init(key: nil, label: "Open now"),
         .init(key: "latest_close", label: "Latest open"),
         .init(key: "rating_desc", label: "Highest rated"),
         .init(key: "rating_asc", label: "Lowest rated"),

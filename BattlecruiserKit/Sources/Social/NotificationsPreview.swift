@@ -3,26 +3,38 @@ import AppEnvironment
 import DesignSystem
 import PubDBModels
 
-/// Only opening the inbox marks notifications as read.
+/// Shown on Social ONLY when there are unread notifications.
 struct NotificationsPreview: View {
     let model: NotificationsModel
 
     var body: some View {
-        if let entry = NotificationDigest.banner(model.inbox.value?.notifications ?? []) {
+        if model.unread > 0, let entry = NotificationDigest.banner(model.inbox.value?.notifications ?? []) {
             NavigationLink(value: SocialRoute.notifications) {
-                VStack(alignment: .leading, spacing: Metrics.xs) {
-                    Label(model.unread > 0 ? "Notifications (\(model.unread) unread)" : "Notifications",
-                          systemImage: "bell.fill")
+                VStack(alignment: .leading, spacing: Metrics.s) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Label("\(model.unread) unread", systemImage: "bell.fill")
+                            .font(Typography.secondary.weight(.semibold))
+                            .foregroundStyle(Palette.ink)
+                        Spacer()
+                        HStack(spacing: 3) {
+                            Text("All notifications")
+                            Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
+                        }
                         .font(Typography.secondary.weight(.semibold))
                         .foregroundStyle(Palette.beer)
+                    }
                     Text(entry.others > 0 ? "\(entry.newest.text) · and \(entry.others) more" : entry.newest.text)
                         .font(Typography.secondary)
-                        .foregroundStyle(Palette.ink)
+                        .foregroundStyle(Palette.inkMuted)
                         .lineLimit(2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Metrics.m)
-                .background(Palette.beerSoft, in: RoundedRectangle(cornerRadius: Metrics.cardRadius))
+                .padding(Metrics.l)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Palette.surfaceSunken, lineWidth: 1)
+                )
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)

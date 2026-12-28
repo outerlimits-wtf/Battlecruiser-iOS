@@ -11,6 +11,7 @@ public struct MeScreen: View {
     private let profileDestination: (ProfileLink) -> AnyView
     private let notifications: NotificationsModel?
     private let meta: Meta?
+    private let popToRootTrigger: Int
     @State private var path = NavigationPath()
     @AppStorage(ThemePreference.storageKey) private var theme: ThemePreference = .system
 
@@ -18,12 +19,14 @@ public struct MeScreen: View {
         session: SessionModel,
         notifications: NotificationsModel? = nil,
         meta: Meta? = nil,
-        profileDestination: @escaping (ProfileLink) -> AnyView
+        profileDestination: @escaping (ProfileLink) -> AnyView,
+        popToRootTrigger: Int = 0
     ) {
         self.session = session
         self.notifications = notifications
         self.meta = meta
         self.profileDestination = profileDestination
+        self.popToRootTrigger = popToRootTrigger
     }
 
     public var body: some View {
@@ -85,6 +88,9 @@ public struct MeScreen: View {
             .background(Palette.canvas)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: ProfileLink.self, destination: profileDestination)
+        }
+        .onChange(of: popToRootTrigger) {
+            if !path.isEmpty { path = NavigationPath() }
         }
     }
 }

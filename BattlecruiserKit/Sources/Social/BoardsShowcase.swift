@@ -9,6 +9,7 @@ import PubDBModels
 struct BoardsShowcase: View {
     let boards: [BoardInfo]
     let loaded: [String: Board]
+    let coverageLeader: CoverageLeaderboard.Entry?
 
     private var featured: [BoardInfo] {
         let preferred = ["top_rated", "worst_rated", "cheapest", "most_expensive"]
@@ -52,11 +53,61 @@ struct BoardsShowcase: View {
                     ForEach(featured.dropFirst(2)) { board in
                         wideBoardCard(board, leader: loaded[board.key]?.entries.first)
                     }
+                    londonCoverageCard
                 } else if let first = featured.first {
                     wideBoardCard(first, leader: loaded[first.key]?.entries.first)
+                    londonCoverageCard
                 }
             }
         }
+    }
+
+    private var londonCoverageCard: some View {
+        NavigationLink(value: SocialRoute.coverageLeaderboard(nil)) {
+            HStack(spacing: Metrics.m) {
+                if let leader = coverageLeader {
+                    Avatar(url: leader.avatarURL, name: leader.label, size: .md)
+                        .frame(width: 52, height: 52)
+                } else {
+                    Image(systemName: "map.fill")
+                        .font(.title3)
+                        .foregroundStyle(Palette.good)
+                        .frame(width: 52, height: 52)
+                        .background(Palette.surfaceSunken, in: RoundedRectangle(cornerRadius: 11))
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("London pub coverage")
+                        .font(Typography.rowTitle)
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                    Text(coverageLeader.map { "\($0.label) · \($0.visited) / \($0.total) pubs" } ?? "Most London pubs ticked off")
+                        .font(Typography.secondary)
+                        .foregroundStyle(Palette.inkMuted)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: Metrics.s)
+                if let leader = coverageLeader {
+                    Text(leader.percentLabel ?? "\(leader.percent.formatted())%")
+                        .font(Typography.rowTitle.monospacedDigit())
+                        .foregroundStyle(Palette.ink)
+                        .padding(.horizontal, Metrics.s + 2)
+                        .padding(.vertical, 5)
+                        .background(Palette.surfaceSunken, in: Capsule())
+                }
+                Image(systemName: "chevron.right")
+                    .font(Typography.micro.weight(.semibold))
+                    .foregroundStyle(Palette.inkFaint)
+            }
+            .padding(Metrics.m)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Palette.surfaceSunken, lineWidth: 1)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("London pub coverage leaderboard")
     }
 
     private func photoCard(_ info: BoardInfo, leader: Board.Entry?) -> some View {

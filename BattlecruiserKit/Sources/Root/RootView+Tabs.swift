@@ -31,7 +31,8 @@ extension RootView {
                     location: userCoordinate,
                     onOpenPub: open,
                     profileDestination: profile,
-                    notifications: session.isSignedIn ? notifications : nil
+                    notifications: session.isSignedIn ? notifications : nil,
+                    popToRootTrigger: tab == .social ? popToRootTrigger : 0
                 )
                 .toolbar(.hidden, for: .tabBar)
             }
@@ -46,8 +47,14 @@ extension RootView {
                 .toolbar(.hidden, for: .tabBar)
             }
             Tab("Me", systemImage: "person.crop.circle", value: RootTab.me) {
-                MeScreen(session: session, notifications: notifications, meta: meta.meta, profileDestination: profile)
-                    .toolbar(.hidden, for: .tabBar)
+                MeScreen(
+                    session: session,
+                    notifications: notifications,
+                    meta: meta.meta,
+                    profileDestination: profile,
+                    popToRootTrigger: tab == .me ? popToRootTrigger : 0
+                )
+                .toolbar(.hidden, for: .tabBar)
             }
         }
         .tint(Palette.beer)
@@ -73,7 +80,12 @@ extension RootView {
     private func compactTabButton(_ target: RootTab, label: String, icon: String, selectedIcon: String, badge: Int = 0) -> some View {
         let isSelected = tab == target
         return Button {
-            withAnimation(.easeInOut(duration: 0.16)) { tab = target }
+            if isSelected {
+                if target == .map { detail.deselect() }
+                popToRootTrigger += 1
+            } else {
+                withAnimation(.easeInOut(duration: 0.16)) { tab = target }
+            }
         } label: {
             ZStack(alignment: .topTrailing) {
                 Image(systemName: isSelected ? selectedIcon : icon)

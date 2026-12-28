@@ -7,5 +7,6 @@ enum SocialRoute: Hashable {
     case notifications
     case boards
     case leaderboard
+    case coverageLeaderboard(String?)
     case board(BoardInfo)
 }

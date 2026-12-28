@@ -27,6 +27,7 @@ public struct RootView: View {
     @State var pins: PinsModel
     @State var detail: PubDetailModel
     @State var tab: RootTab = DebugLaunch.tab ?? .map
+    @State var popToRootTrigger = 0
     @State var proposalLocation: Coordinate?
     @State var proposalPrompt: SignInPrompt?
     /// A profile opened from the pub panel, which has no stack to push onto.

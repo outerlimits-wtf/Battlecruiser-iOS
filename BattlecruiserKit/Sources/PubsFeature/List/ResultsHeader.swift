@@ -23,7 +23,9 @@ struct ResultsHeader: View {
     let onOpenFilters: () -> Void
 
     private var currentSortLabel: String {
-        sortOptions.first { $0.key == sort }?.label ?? "Open first"
+        if sort == nil { return "Open now" }
+        let label = sortOptions.first { $0.key == sort }?.label ?? "Open now"
+        return label == "Open first" ? "Open now" : label
     }
 
     var body: some View {
