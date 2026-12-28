@@ -80,21 +80,51 @@ public struct PubCard: View {
     }
 
     private var compactBody: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 4) {
-                nameLine.lineLimit(1)
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: Metrics.s) {
+                Text(pub.name)
+                    .font(Typography.rowTitle)
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
                 if isVisited {
                     Image(systemName: "checkmark")
                         .font(Typography.secondary.weight(.bold))
                         .foregroundStyle(Palette.good.opacity(0.7))
                         .accessibilityLabel("Been here")
                 }
+                Spacer(minLength: Metrics.xs)
+                if let guinness = pub.guinness {
+                    HStack(spacing: 3) {
+                        Image(uiImage: BrandImage.guinness)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 11)
+                        Text(guinness.formatted)
+                            .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(Palette.inkMuted)
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Palette.surfaceSunken, in: Capsule())
+                    .fixedSize()
+                }
             }
-            summaryLine
-                .font(Typography.secondary)
-                .foregroundStyle(Palette.inkMuted)
-                .lineLimit(1)
-            openLine
+
+            if let meta = metaLine {
+                Text(meta)
+                    .font(Typography.secondary)
+                    .foregroundStyle(Palette.inkMuted)
+                    .lineLimit(1)
+            }
+
+            HStack(spacing: Metrics.s) {
+                openLine
+                if let rating = pub.rating {
+                    RatingText.text(rating, label: pub.ratingLabel, reviewCount: pub.reviewCount)
+                        .font(Typography.secondary)
+                        .lineLimit(1)
+                }
+            }
         }
     }
 

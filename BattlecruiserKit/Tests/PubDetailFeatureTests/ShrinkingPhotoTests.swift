@@ -5,15 +5,25 @@ import Testing
 /// U32: the photo goes from the strip's first slot to the peek bar's thumbnail.
 struct ShrinkingPhotoTests {
     @Test func openItIsTheStripsFirstPhoto() {
-        let frame = ShrinkingPhoto.frame(isCollapsed: false, aspect: 4.0 / 3.0, width: 402)
+        let slot = GalleryStrip.slotWidth(aspect: 4.0 / 3.0, stripWidth: 402)
+        let frame = ShrinkingPhoto.frame(progress: 0, slotWidth: slot)
         #expect(frame.origin == .zero)
         #expect(frame.height == GalleryStrip.height)
-        #expect(frame.width == GalleryStrip.slotWidth(aspect: 4.0 / 3.0, stripWidth: 402))
+        #expect(frame.width == slot)
     }
 
     @Test func atPeekItIsTheThumbnail() {
-        let frame = ShrinkingPhoto.frame(isCollapsed: true, aspect: 4.0 / 3.0, width: 402)
-        #expect(frame.origin == PeekBar.photoOrigin)
-        #expect(frame.width == 52 && frame.height == 52)
+        let slot = GalleryStrip.slotWidth(aspect: 4.0 / 3.0, stripWidth: 402)
+        let frame = ShrinkingPhoto.frame(progress: 1, slotWidth: slot)
+        #expect(frame == PeekBar.photoFrame)
+    }
+
+    @Test func halfwayInterpolatesSmoothly() {
+        let slot = GalleryStrip.slotWidth(aspect: 4.0 / 3.0, stripWidth: 402)
+        let mid = ShrinkingPhoto.frame(progress: 0.5, slotWidth: slot)
+        #expect(mid.minX == PeekBar.photoFrame.minX * 0.5)
+        #expect(mid.minY == PeekBar.photoFrame.minY * 0.5)
+        #expect(mid.width == (slot + PeekBar.photoFrame.width) * 0.5)
+        #expect(mid.height == (GalleryStrip.height + PeekBar.photoFrame.height) * 0.5)
     }
 }

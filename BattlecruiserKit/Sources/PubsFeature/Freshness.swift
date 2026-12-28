@@ -9,7 +9,7 @@ import PubDBModels
 /// the data is.
 public nonisolated enum Freshness {
     /// Older than this, the screen says "As of 22:41".
-    public static let staleAfter: TimeInterval = 5 * 60
+    public static let staleAfter: TimeInterval = 20 * 60
 
     /// Whether data fetched at `fetchedAt` should be labelled as old at `now`.
     /// Nothing fetched yet means nothing to label.

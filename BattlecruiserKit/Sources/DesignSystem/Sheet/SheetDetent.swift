@@ -10,7 +10,7 @@ public enum SheetDetent: CaseIterable, Sendable {
     /// How much of the sheet still shows above the tab bar when it is pushed down:
     /// the grabber (36) and the list's two-line header (about 46), with room
     /// under it so it doesn't sit on the tab bar.
-    public static let peekHeight: CGFloat = 96
+    public static let peekHeight: CGFloat = 108
     /// Where it rests by default, as a fraction of its own height.
     static let halfFraction: CGFloat = 0.46
     /// Past this, a flick beats where the thumb let go (the web's 0.4 px/ms).
@@ -21,9 +21,17 @@ public enum SheetDetent: CaseIterable, Sendable {
     func offset(in height: CGFloat, peek: CGFloat = peekHeight) -> CGFloat {
         switch self {
         case .full: 0
-        case .half: (height * Self.halfFraction).rounded()
+        // In a short window leave room for the drag between half and peek.
+        case .half: min((height * Self.halfFraction).rounded(), max(0, height - peek) * 0.75)
         case .peek: max(0, height - peek)
         }
+    }
+
+    static func collapseProgress(at offset: CGFloat, height: CGFloat, peek: CGFloat) -> CGFloat {
+        let start = Self.half.offset(in: height, peek: peek)
+        let end = Self.peek.offset(in: height, peek: peek)
+        guard end > start else { return 0 }
+        return min(1, max(0, (offset - start) / (end - start)))
     }
 
     /// Flick it and it carries on the way it was going, one position at a

@@ -13,6 +13,13 @@ import PubsFeature
 import PubsMap
 import UserLocation
 
+private enum TabPill {
+    static let buttonHeight: CGFloat = 38
+    static let padding = Metrics.xs
+    static let edgeGap = Metrics.l
+    static let clearance = edgeGap + buttonHeight + 2 * padding + Metrics.m
+}
+
 /// The tab bar and what each tab shows.
 extension RootView {
     /// Compact, icon-only floating tab pill: keeps TabView state preservation
@@ -58,9 +65,12 @@ extension RootView {
             }
         }
         .tint(Palette.beer)
+        .environment(\.floatingBarClearance, TabPill.clearance)
         .overlay(alignment: .bottom) {
             compactTabBar
-                .padding(.bottom, 6)
+                .padding(.bottom, TabPill.edgeGap)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .ignoresSafeArea(.container, edges: .bottom)
         }
     }
 
@@ -71,7 +81,7 @@ extension RootView {
             compactTabButton(.lists, label: "Saved", icon: "bookmark", selectedIcon: "bookmark.fill")
             compactTabButton(.me, label: "Me", icon: "person.crop.circle", selectedIcon: "person.crop.circle.fill")
         }
-        .padding(4)
+        .padding(TabPill.padding)
         .background(.regularMaterial, in: Capsule())
         .overlay(Capsule().stroke(Palette.surfaceSunken, lineWidth: 1))
         .elevation(.float)
@@ -93,7 +103,7 @@ extension RootView {
                 Image(systemName: isSelected ? selectedIcon : icon)
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(isSelected ? Palette.beer : Palette.inkMuted)
-                    .frame(width: 48, height: 38)
+                    .frame(width: 48, height: TabPill.buttonHeight)
                     .background(isSelected ? Palette.surface.opacity(0.9) : .clear, in: Capsule())
                 if badge > 0 {
                     Circle()

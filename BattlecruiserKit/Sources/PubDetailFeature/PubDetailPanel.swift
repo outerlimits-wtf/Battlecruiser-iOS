@@ -18,6 +18,7 @@ public struct PubDetailPanel: View {
     @State var tab: PanelTab = .overview
     @State var toast: ToastMessage?
     @State var isAddingPhoto = false
+    @State var lightboxIndex: Int?
     @State var reporting: ReportTarget?
     @State var removingPhoto: Photo?
     @State var signInPrompt: SignInPrompt?
@@ -25,8 +26,6 @@ public struct PubDetailPanel: View {
     @State var focusReview: Int?
     /// Fix mode: the Fix panel in place of the tabs.
     @State var isFixing = false
-    /// At peek only a strip shows: the name goes there, over the photos.
-    @Environment(\.sheetIsCollapsed) private var isCollapsed
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
@@ -41,31 +40,31 @@ public struct PubDetailPanel: View {
         self.onSelectPub = onSelectPub
     }
 
-    /// Half → peek shrinks the photo into the peek bar's thumbnail (U32),
-    /// unless Reduce Motion is on, when the bar just fades in as before.
-    private var morphsPhoto: Bool { !reduceMotion && model.summary != nil }
-
     public var body: some View {
+        let photos = model.detail?.photos ?? model.summary?.photo.map { [$0] } ?? []
+        let canAddPhoto = context.session.isSignedIn || context.session.offersSignIn
         ScrollViewReader { scroller in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                 if let summary = model.summary {
                     GalleryStrip(
-                        photos: model.detail?.photos ?? summary.photo.map { [$0] } ?? [],
+                        photos: photos,
                         name: summary.name,
                         emoji: summary.amenity.symbol.emoji,
-                        onAdd: (context.session.isSignedIn || context.session.offersSignIn) ? {
+                        onAdd: canAddPhoto ? {
                             requireSignIn("Add a photo", "Sign in to add a photo of \(summary.name).") {
                                 isAddingPhoto = true
                             }
                         } : nil,
-                        onReport: context.session.isSignedIn ? { photo in
-                            reporting = photo.id.map { ReportTarget(type: "photo", id: $0) }
-                        } : nil,
+                        onSelect: { index in
+                            lightboxIndex = index
+                        },
                         onRemove: (context.session.user?.admin == true && isFixing) ? { photo in
                             removingPhoto = photo
                         } : nil
                     )
+                    // Only the outer, vertical scroll is locked at half.
+                    .environment(\.isScrollEnabled, true)
                     VStack(alignment: .leading, spacing: Metrics.l) {
                         if let savedAt = model.showingCachedFrom {
                             FreshnessLabel(fetchedAt: savedAt)
@@ -122,7 +121,6 @@ public struct PubDetailPanel: View {
                     PanelStatus(model: model)
                 }
             }
-            .padding(.bottom, 120)
         }
         .sheetScrollable()
         .onChange(of: focusReview) { _, id in
@@ -133,23 +131,12 @@ public struct PubDetailPanel: View {
             }
         }
         }
-        .overlay(alignment: .top) {
-            if isCollapsed, let name = model.summary?.name ?? model.placeholderName {
-                PeekBar(summary: model.summary, name: name, hidesPhoto: morphsPhoto)
-                    // Over the strip at once, so only the shrinking photo moves.
-                    .transition(morphsPhoto ? .identity : .opacity)
-            }
-        }
-        .overlay(alignment: .topLeading) {
-            if morphsPhoto, let summary = model.summary {
-                ShrinkingPhoto(
-                    photo: model.detail?.photos.first ?? summary.photo,
-                    name: summary.name,
-                    emoji: summary.amenity.symbol.emoji,
-                    isCollapsed: isCollapsed
-                )
-            }
-        }
+        .modifier(PeekTransition(
+            summary: model.summary,
+            placeholderName: model.placeholderName,
+            photo: photos.first,
+            canAddPhoto: canAddPhoto
+        ))
         .overlay(alignment: .topTrailing) {
             CloseButton(action: onClose).padding(.top, Metrics.s)
         }
@@ -160,6 +147,25 @@ public struct PubDetailPanel: View {
                     toast = ToastMessage(message)
                     model.refresh()
                 }
+            }
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { lightboxIndex != nil },
+            set: { if !$0 { lightboxIndex = nil } }
+        )) {
+            if let summary = model.summary, !photos.isEmpty {
+                PhotoLightbox(
+                    photos: photos,
+                    pubName: summary.name,
+                    emoji: summary.amenity.symbol.emoji,
+                    initialIndex: lightboxIndex ?? 0,
+                    onReport: context.session.isSignedIn ? { photo in
+                        reporting = photo.id.map { ReportTarget(type: "photo", id: $0) }
+                    } : nil,
+                    onRemove: (context.session.user?.admin == true && isFixing) ? { photo in
+                        removingPhoto = photo
+                    } : nil
+                )
             }
         }
         .sheet(item: $reporting) { ReportSheet(target: $0, context: context) }

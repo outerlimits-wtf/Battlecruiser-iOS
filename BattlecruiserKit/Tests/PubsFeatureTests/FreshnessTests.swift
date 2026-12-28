@@ -12,10 +12,10 @@ struct FreshnessTests {
         #expect(!Freshness.isStale(fetchedAt: fetched, now: fourMinutesLater))
     }
 
-    @Test func dataOlderThanFiveMinutesIsStale() {
-        let sixMinutesLater = fetched.addingTimeInterval(6 * 60)
+    @Test func dataOlderThanTwentyMinutesIsStale() {
+        let twentyOneMinutesLater = fetched.addingTimeInterval(21 * 60)
 
-        #expect(Freshness.isStale(fetchedAt: fetched, now: sixMinutesLater))
+        #expect(Freshness.isStale(fetchedAt: fetched, now: twentyOneMinutesLater))
     }
 
     @Test func nothingFetchedIsNotStale() {

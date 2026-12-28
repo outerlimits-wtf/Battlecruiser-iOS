@@ -56,6 +56,12 @@ log line says a step was started but not committed, check `git status` first.
   `scripts/testflight.sh` (incrementing build number only, keeping `MARKETING_VERSION = 0.2.0`
   so external testers don't wait for a new Beta App Review). Done: upload succeeds.
 
+**Map sheet polish** (2026-12-28, `fix/ui-polish-pass`)
+
+- [ ] **U40 · Floating navigation.** Lower the pill and reserve its full height and gaps at peek and at the end of scrolling.
+- [ ] **U41 · Pub transition.** Follow the sheet through drags and snaps in both directions with one visible photo and one title. Keep the open strip swipeable.
+- [ ] **U42 · Peek card.** Fit the thumbnail, name, price, hours, area or operator, rating and a few features above the pill.
+
 **Roadmapped, not now:**
 - **H1 (block a user) is an App Store blocker**, parked with the others: see
   [App Store blockers](parity-plan.md#app-store-blockers). The app isn't going to the App Store yet,

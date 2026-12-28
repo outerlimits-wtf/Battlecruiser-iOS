@@ -16,8 +16,8 @@ struct GalleryStrip: View {
     let emoji: String
     /// Signed in: the "+ Add a photo" tile at the end.
     var onAdd: (() -> Void)? = nil
-    /// Signed in: Report on photos people uploaded.
-    var onReport: ((Photo) -> Void)? = nil
+    /// Tap any photo to open it full-screen.
+    var onSelect: ((Int) -> Void)? = nil
     /// Admin: remove any photo (deletes uploads, hides scraped photos).
     var onRemove: ((Photo) -> Void)? = nil
 
@@ -39,10 +39,15 @@ struct GalleryStrip: View {
                         PubPhoto(nil, name: name, emoji: emoji)
                             .frame(width: proxy.size.width * (onAdd == nil ? 1 : 0.7), height: Self.height)
                     } else {
-                        ForEach(Array(photos.enumerated()), id: \.offset) { _, photo in
+                        ForEach(Array(photos.enumerated()), id: \.offset) { index, photo in
                             PubPhoto(photo, name: name, emoji: emoji)
                                 .frame(width: Self.slotWidth(aspect: photo.aspectRatio, stripWidth: proxy.size.width), height: Self.height)
                                 .clipped()
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    Haptics.tap()
+                                    onSelect?(index)
+                                }
                                 .overlay(alignment: .bottomLeading) {
                                     PhotoCredit(photo, onPhoto: true).padding(Metrics.s)
                                 }
@@ -59,18 +64,11 @@ struct GalleryStrip: View {
                                         .buttonStyle(.plain)
                                         .padding(Metrics.s)
                                         .accessibilityLabel("Remove photo")
-                                    } else if let onReport, photo.id != nil {
-                                        Button("Report") { onReport(photo) }
-                                            .font(Typography.secondary.weight(.semibold))
-                                            .foregroundStyle(Palette.onPhoto)
-                                            .padding(.horizontal, Metrics.s)
-                                            .padding(.vertical, 4)
-                                            .background(.black.opacity(0.5), in: Capsule())
-                                            .padding(Metrics.s)
                                     }
                                 }
                                 .accessibilityElement(children: .contain)
                                 .accessibilityLabel(photo.caption ?? "Photo of \(name)")
+                                .accessibilityAddTraits(.isButton)
                         }
                     }
                     if let onAdd {

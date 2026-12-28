@@ -52,6 +52,7 @@ public struct PubsMapScreen<Panel: View>: View {
     /// its place. A new search or filter starts the list from the top.
     @State var listScrolledID: String?
     @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @Environment(\.floatingBarClearance) private var floatingBarClearance
 
     public init(
         pubs: PubsModel,
@@ -97,12 +98,11 @@ public struct PubsMapScreen<Panel: View>: View {
                 onSelect: onSelectPin
             )
             // Keep Apple's credit and the controls clear of the sheet's peek.
-            .safeAreaPadding(.bottom, SheetDetent.peekHeight)
-            // Edge to edge: the tab bar floats over it.
-            .ignoresSafeArea()
+            .safeAreaPadding(.bottom, SheetDetent.peekHeight + floatingBarClearance)
             .overlay(alignment: .bottomTrailing) {
-                MapAttribution().padding(.bottom, SheetDetent.peekHeight)
+                MapAttribution().padding(.bottom, SheetDetent.peekHeight + floatingBarClearance)
             }
+            .ignoresSafeArea()
             sheet
         }
         .overlay(alignment: .top) {

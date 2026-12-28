@@ -71,7 +71,6 @@ struct ResultsList: View {
                 }
             }
             .scrollTargetLayout()
-            .padding(.bottom, 120)
         }
         .scrollPosition(id: $scrolledID, anchor: .top)
         // A pull down at the top moves the sheet, so no pull to refresh: the
