@@ -1,7 +1,6 @@
 import AuthenticationServices
 import SwiftUI
 import AppEnvironment
-import Auth
 import DesignSystem
 
 /// "🔑 Sign in. Reading is free. Adding needs a name."
@@ -11,19 +10,7 @@ struct SignInCard: View {
 
     var body: some View {
         Button {
-            Task {
-                await session.signIn { url, scheme in
-                    do {
-                        return try await webAuthenticationSession.authenticate(
-                            using: url,
-                            callbackURLScheme: scheme,
-                            preferredBrowserSession: .shared
-                        )
-                    } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
-                        throw AuthError.cancelled
-                    }
-                }
-            }
+            Task { await session.signIn(using: webAuthenticationSession) }
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("🔑 Sign in").font(Typography.rowTitle)

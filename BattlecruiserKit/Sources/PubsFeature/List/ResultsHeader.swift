@@ -17,9 +17,17 @@ struct ResultsHeader: View {
     /// Searching or "everywhere": the list isn't limited to the map.
     let isEverywhere: Bool
     let onTurnOffEverywhere: (() -> Void)?
+    @Binding var sort: String?
+    let sortOptions: [SortOption]
+    var hasActiveFilters: Bool = false
+    let onOpenFilters: () -> Void
+
+    private var currentSortLabel: String {
+        sortOptions.first { $0.key == sort }?.label ?? "Open first"
+    }
 
     var body: some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .center, spacing: Metrics.s) {
             lines
             Spacer(minLength: Metrics.s)
             if let onTurnOffEverywhere {
@@ -27,6 +35,51 @@ struct ResultsHeader: View {
                     .buttonStyle(ChipStyle(isSelected: true))
                     .accessibilityLabel("Stop searching everywhere")
             }
+            Menu {
+                ForEach(sortOptions, id: \.label) { option in
+                    Button {
+                        sort = option.key
+                    } label: {
+                        if option.key == sort {
+                            Label(option.label, systemImage: "checkmark")
+                        } else {
+                            Text(option.label)
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.up.arrow.down")
+                        .font(.system(size: 12, weight: .semibold))
+                    Text(currentSortLabel)
+                        .font(Typography.body.weight(.semibold))
+                        .lineLimit(1)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                }
+                .foregroundStyle(Palette.ink)
+                .padding(.vertical, 6)
+            }
+            .accessibilityLabel("Sort by \(currentSortLabel)")
+
+            Button(action: onOpenFilters) {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(hasActiveFilters ? Palette.beer : Palette.ink)
+                        .frame(width: 34, height: 34)
+                        .background(Palette.surfaceSunken, in: Circle())
+                    if hasActiveFilters {
+                        Circle()
+                            .fill(Palette.beer)
+                            .frame(width: 8, height: 8)
+                            .overlay(Circle().stroke(Palette.surface, lineWidth: 1.5))
+                            .offset(x: 1, y: 1)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Filters")
         }
         .padding(.horizontal, Metrics.l)
         .padding(.bottom, Metrics.s)
@@ -34,22 +87,32 @@ struct ResultsHeader: View {
 
     private var lines: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
                 if isLoading && count == 0 {
                     Text("Searching…")
+                        .font(Typography.rowTitle)
+                        .foregroundStyle(Palette.ink)
                 } else if let summary {
                     let parts = Self.split(summary)
                     Text(parts.lead)
+                        .font(Typography.rowTitle)
+                        .foregroundStyle(Palette.ink)
                     if let open = parts.open {
-                        Text(" · ")
-                        Text("● " + open).foregroundStyle(Palette.good)
+                        HStack(spacing: 5) {
+                            Circle()
+                                .fill(Palette.good)
+                                .frame(width: 7, height: 7)
+                            Text(open)
+                                .font(Typography.body.weight(.semibold))
+                                .foregroundStyle(Palette.good)
+                        }
                     }
                 } else {
                     Text("\(count) \(count == 1 ? noun.one : noun.many)")
+                        .font(Typography.rowTitle)
+                        .foregroundStyle(Palette.ink)
                 }
             }
-            .font(Typography.rowTitle)
-            .foregroundStyle(Palette.ink)
             Text(scope)
                 .font(Typography.secondary)
                 .foregroundStyle(Palette.inkMuted)

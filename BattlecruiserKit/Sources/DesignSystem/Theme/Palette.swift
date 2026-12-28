@@ -12,13 +12,14 @@ public enum Palette {
     /// Cards, sheets, pills.
     public static let surface = Color(light: 0xFFFFFF, dark: 0x1B1F24)
     /// Inset blocks, hairlines, placeholders.
-    public static let surfaceSunken = Color(light: 0xF1F3F4, dark: 0x272C32)
+    public static let surfaceSunken = Color(light: 0xF4F5F7, dark: 0x24292F)
 
-    /// The brand colour: links, prices, the selected row.
-    public static let beer = Color(light: 0xB45309, dark: 0xE8A54A)
-    /// Focus rings and the rating star.
-    public static let beerBright = Color(light: 0xF59E0B, dark: 0xF59E0B)
-    public static let beerSoft = Color(light: 0xFEF3C7, dark: 0x3D2D12)
+    /// Accent colour: rich honey-gold in light mode for crisp contrast on white, star gold in dark mode.
+    public static let beer = Color(light: 0xC68300, dark: 0xF5B731)
+    /// Rating stars.
+    public static let beerBright = Color(light: 0xE5A00D, dark: 0xF5B731)
+    /// Neutral monochrome tint for pills and selected rows.
+    public static let beerSoft = Color(light: 0xF5F6F8, dark: 0x272C32)
 
     public static let good = Color(light: 0x137333, dark: 0x5CC98A)
     public static let goodSoft = Color(light: 0xE6F4EA, dark: 0x15301F)
@@ -29,7 +30,7 @@ public enum Palette {
 
     /// Text on an `ink`, `beer` or `good` fill.
     public static let onInk = Color(light: 0xFFFFFF, dark: 0x16191D)
-    public static let onBeer = Color(light: 0xFFFFFF, dark: 0x20150A)
+    public static let onBeer = Color(light: 0xFFFFFF, dark: 0x1C1C1E)
     public static let onGood = Color(light: 0xFFFFFF, dark: 0x07200F)
 
     /// Behind photos, and the text on them.

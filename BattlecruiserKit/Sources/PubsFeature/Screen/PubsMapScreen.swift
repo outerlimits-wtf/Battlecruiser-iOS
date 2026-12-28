@@ -25,13 +25,17 @@ public struct PubsMapScreen<Panel: View>: View {
     let meta: Meta?
     /// Pubs on the person's Been here list, ticked in the results.
     let visitedIDs: Set<String>
+    let fetchBrands: @Sendable () async throws -> [Brand]
+    let onAddPub: (Coordinate) -> Void
+    @State var mapCentre = MapPlaces.london
     /// Typing a search: close the open pub, so the results show (as the web).
     let onSearch: () -> Void
 
     @State var detent: SheetDetent = .half
     /// The search and filters, shared by the list and the pins.
     @State var query = PubQuery()
-    @State var openPanel: FilterPanel?
+    @State var isShowingFilters = false
+    @State var inlineEditor: InlineFilterEditor?
     /// What's in the search box, as typed (the query gets it debounced).
     @State var searchText = ""
     /// Places matching the search, to move the map to (U14).
@@ -60,6 +64,8 @@ public struct PubsMapScreen<Panel: View>: View {
         panel: Panel?,
         meta: Meta?,
         visitedIDs: Set<String> = [],
+        fetchBrands: @escaping @Sendable () async throws -> [Brand] = { [] },
+        onAddPub: @escaping (Coordinate) -> Void = { _ in },
         onSearch: @escaping () -> Void = {}
     ) {
         self.pubs = pubs
@@ -72,6 +78,8 @@ public struct PubsMapScreen<Panel: View>: View {
         self.panel = panel
         self.meta = meta
         self.visitedIDs = visitedIDs
+        self.fetchBrands = fetchBrands
+        self.onAddPub = onAddPub
         self.onSearch = onSearch
     }
 
@@ -83,6 +91,7 @@ public struct PubsMapScreen<Panel: View>: View {
                 cameraRequest: $cameraRequest,
                 onViewportChange: { viewport in
                     if viewport.movedByUser { userHasMovedMap = true }
+                    mapCentre = viewport.area.center
                     pubs.areaChanged(to: viewport.area)
                 },
                 onSelect: onSelectPin
@@ -98,27 +107,28 @@ public struct PubsMapScreen<Panel: View>: View {
         }
         .overlay(alignment: .top) {
             VStack(spacing: Metrics.s) {
-                VStack(spacing: Metrics.s) {
-                    SearchBar(text: $searchText) { text in
-                        places.update(text)
-                        guard text != query.search else { return }
-                        query.search = text
-                        // Clearing the box leaves whatever is open alone.
-                        guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-                        onSearch()
-                        // The results are what was asked for: open the sheet
-                        // all the way, as the keyboard hides the lower half.
-                        if detent != .full {
-                            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { detent = .full }
-                        }
+                SearchBar(
+                    text: $searchText,
+                    filterCount: query.activeFilterCount,
+                    onOpenFilters: {
+                        inlineEditor = nil
+                        isShowingFilters = true
                     }
-                        .padding(.horizontal, Metrics.m)
-                    FilterRow(query: $query, openPanel: $openPanel, meta: meta)
+                ) { text in
+                    places.update(text)
+                    guard text != query.search else { return }
+                    query.search = text
+                    // Clearing the box leaves whatever is open alone.
+                    guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+                    onSearch()
+                    // The results are what was asked for: open the sheet
+                    // all the way, as the keyboard hides the lower half.
+                    if detent != .full {
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { detent = .full }
+                    }
                 }
+                .padding(.horizontal, Metrics.m)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { controlsHeight = $0 }
-                if let openPanel {
-                    FilterPanelCard(panel: openPanel, query: $query, meta: meta) { self.openPanel = nil }
-                }
                 // About the map, so not over a sheet that covers it.
                 if detent != .full {
                     StatusBanner(
@@ -129,6 +139,9 @@ public struct PubsMapScreen<Panel: View>: View {
                     )
                 }
             }
+        }
+        .sheet(isPresented: $isShowingFilters) {
+            FiltersSheet(query: $query, meta: meta, fetchBrands: fetchBrands)
         }
         // Place suggestions only near pubs we know (B3).
         .onChange(of: pins.pins, initial: true) { _, pins in

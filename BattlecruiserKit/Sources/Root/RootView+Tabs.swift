@@ -1,4 +1,5 @@
 import SwiftUI
+import Account
 import AppEnvironment
 import DesignSystem
 import Me
@@ -14,38 +15,83 @@ import UserLocation
 
 /// The tab bar and what each tab shows.
 extension RootView {
-    /// The web's side menu, as a tab bar (decision P6).
+    /// Compact, icon-only floating tab pill: keeps TabView state preservation
+    /// while hiding the oversized system tab bar.
     var tabs: some View {
         TabView(selection: $tab) {
             Tab("Map", systemImage: "map", value: RootTab.map) {
                 mapTab
+                    .toolbar(.hidden, for: .tabBar)
             }
             Tab("Social", systemImage: "person.2", value: RootTab.social) {
                 SocialScreen(
                     source: client,
                     boards: meta.meta?.boards ?? [],
-                    isSignedIn: session.isSignedIn,
+                    session: session,
                     location: userCoordinate,
                     onOpenPub: open,
                     profileDestination: profile,
                     notifications: session.isSignedIn ? notifications : nil
                 )
+                .toolbar(.hidden, for: .tabBar)
             }
-            .badge(notifications.unread)
-            Tab("Lists", systemImage: "star", value: RootTab.lists) {
+            Tab("Saved", systemImage: "bookmark", value: RootTab.lists) {
                 ListsScreen(
                     source: client,
-                    isSignedIn: session.isSignedIn,
+                    session: session,
                     location: userCoordinate,
                     onOpenPub: { id, name in open(PubLink(id: id, name: name)) }
                 )
                 .id(session.user?.id)
+                .toolbar(.hidden, for: .tabBar)
             }
             Tab("Me", systemImage: "person.crop.circle", value: RootTab.me) {
                 MeScreen(session: session, notifications: notifications, meta: meta.meta, profileDestination: profile)
+                    .toolbar(.hidden, for: .tabBar)
             }
         }
         .tint(Palette.beer)
+        .overlay(alignment: .bottom) {
+            compactTabBar
+                .padding(.bottom, 6)
+        }
+    }
+
+    private var compactTabBar: some View {
+        HStack(spacing: 4) {
+            compactTabButton(.map, label: "Map", icon: "map", selectedIcon: "map.fill")
+            compactTabButton(.social, label: "Social", icon: "person.2", selectedIcon: "person.2.fill", badge: notifications.unread)
+            compactTabButton(.lists, label: "Saved", icon: "bookmark", selectedIcon: "bookmark.fill")
+            compactTabButton(.me, label: "Me", icon: "person.crop.circle", selectedIcon: "person.crop.circle.fill")
+        }
+        .padding(4)
+        .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().stroke(Palette.surfaceSunken, lineWidth: 1))
+        .elevation(.float)
+    }
+
+    private func compactTabButton(_ target: RootTab, label: String, icon: String, selectedIcon: String, badge: Int = 0) -> some View {
+        let isSelected = tab == target
+        return Button {
+            withAnimation(.easeInOut(duration: 0.16)) { tab = target }
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: isSelected ? selectedIcon : icon)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(isSelected ? Palette.beer : Palette.inkMuted)
+                    .frame(width: 48, height: 38)
+                    .background(isSelected ? Palette.surface.opacity(0.9) : .clear, in: Capsule())
+                if badge > 0 {
+                    Circle()
+                        .fill(Palette.beer)
+                        .frame(width: 7, height: 7)
+                        .offset(x: -10, y: 7)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(badge > 0 ? "\(label), \(badge) unread" : label)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     var mapTab: some View {
@@ -72,8 +118,28 @@ extension RootView {
             ),
             meta: meta.meta,
             visitedIDs: marks.visited,
+            fetchBrands: { try await client.brands() },
+            onAddPub: { centre in
+                proposalLocation = centre
+                if !session.isSignedIn {
+                    proposalPrompt = SignInPrompt(title: "Add a pub", message: "Sign in to suggest a missing venue.")
+                }
+            },
             onSearch: detail.deselect
         )
+        .sheet(item: $proposalPrompt, onDismiss: {
+            if !session.isSignedIn { proposalLocation = nil }
+        }) { prompt in
+            SignInPromptSheet(prompt: prompt, session: session)
+        }
+        .sheet(isPresented: Binding(
+            get: { proposalLocation != nil && proposalPrompt == nil && session.isSignedIn },
+            set: { if !$0 { proposalLocation = nil } }
+        )) {
+            if let proposalLocation {
+                AddPubSheet(client: client, centre: proposalLocation)
+            }
+        }
         .sheet(item: $presentedProfile) { link in
             NavigationStack {
                 profile(link)

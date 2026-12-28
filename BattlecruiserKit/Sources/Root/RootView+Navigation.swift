@@ -52,7 +52,7 @@ extension RootView {
         AnyView(ProfileScreen(
             username: link.username,
             source: client,
-            canFollow: session.isSignedIn,
+            session: session,
             onOpenPub: { id, name in open(PubLink(id: id, name: name)) }
         ))
     }

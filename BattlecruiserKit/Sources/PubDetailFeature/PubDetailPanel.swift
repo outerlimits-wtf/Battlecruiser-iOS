@@ -1,4 +1,5 @@
 import SwiftUI
+import Account
 import DesignSystem
 import PubDBClient
 import PubDBModels
@@ -18,6 +19,7 @@ public struct PubDetailPanel: View {
     @State var toast: ToastMessage?
     @State var isAddingPhoto = false
     @State var reporting: ReportTarget?
+    @State var removingPhoto: Photo?
     @State var signInPrompt: SignInPrompt?
     /// The review the quote asked for, brought into view on the Reviews tab.
     @State var focusReview: Int?
@@ -59,6 +61,9 @@ public struct PubDetailPanel: View {
                         } : nil,
                         onReport: context.session.isSignedIn ? { photo in
                             reporting = photo.id.map { ReportTarget(type: "photo", id: $0) }
+                        } : nil,
+                        onRemove: context.session.user?.admin == true ? { photo in
+                            removingPhoto = photo
                         } : nil
                     )
                     VStack(alignment: .leading, spacing: Metrics.l) {
@@ -156,6 +161,25 @@ public struct PubDetailPanel: View {
             }
         }
         .sheet(item: $reporting) { ReportSheet(target: $0, context: context) }
+        .confirmationDialog(
+            "Remove this photo?",
+            isPresented: Binding(
+                get: { removingPhoto != nil },
+                set: { if !$0 { removingPhoto = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            if let photo = removingPhoto, let pubID = model.selectedID {
+                Button("Remove photo", role: .destructive) {
+                    removingPhoto = nil
+                    removePhoto(photo, from: pubID)
+                }
+            }
+        } message: {
+            Text(removingPhoto?.id != nil
+                 ? "This permanently deletes the uploaded photo."
+                 : "This hides the photo from this pub.")
+        }
         .sheet(item: $signInPrompt) { prompt in
             SignInPromptSheet(prompt: prompt, session: context.session)
         }

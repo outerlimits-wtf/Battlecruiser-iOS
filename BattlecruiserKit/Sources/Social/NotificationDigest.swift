@@ -4,6 +4,10 @@ import PubDBModels
 /// review, or posts on the same pub by people you follow, become one entry,
 /// newest first. The full inbox still lists every one.
 enum NotificationDigest {
+    static func banner(_ notifications: [AppNotification]) -> Entry? {
+        entries(notifications, limit: 1).first
+    }
+
     struct Entry: Identifiable, Hashable {
         /// The newest of the group, whose sentence is shown.
         let newest: AppNotification

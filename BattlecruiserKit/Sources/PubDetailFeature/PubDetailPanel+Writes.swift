@@ -30,6 +30,22 @@ extension PubDetailPanel {
         }
     }
 
+    func removePhoto(_ photo: Photo, from pubID: String) {
+        Task {
+            do {
+                if let id = photo.id {
+                    _ = try await context.writer.deletePhoto(id, from: pubID)
+                } else {
+                    _ = try await context.writer.hidePhoto(url: photo.url, from: pubID)
+                }
+                toast = ToastMessage("Photo removed.")
+                model.refresh()
+            } catch {
+                if let message = PubDBError.wrapping(error)?.userMessage { toast = ToastMessage(message, tone: .bad) }
+            }
+        }
+    }
+
     /// After a write: say so, and show what the server now has, from the
     /// write's own response when it carries the pub (S12), else by fetching.
     /// A change held for an admin shows the server's message and changes nothing yet.

@@ -18,6 +18,8 @@ struct GalleryStrip: View {
     var onAdd: (() -> Void)? = nil
     /// Signed in: Report on photos people uploaded.
     var onReport: ((Photo) -> Void)? = nil
+    /// Admin: remove any photo (deletes uploads, hides scraped photos).
+    var onRemove: ((Photo) -> Void)? = nil
 
     static let height: CGFloat = 192
     /// The shape assumed for a photo whose size the server doesn't send.
@@ -45,7 +47,19 @@ struct GalleryStrip: View {
                                     PhotoCredit(photo, onPhoto: true).padding(Metrics.s)
                                 }
                                 .overlay(alignment: .topLeading) {
-                                    if let onReport, photo.id != nil {
+                                    if let onRemove {
+                                        Button { onRemove(photo) } label: {
+                                            Label("Remove", systemImage: "trash")
+                                                .font(Typography.secondary.weight(.semibold))
+                                                .foregroundStyle(Palette.onPhoto)
+                                                .padding(.horizontal, Metrics.s + 2)
+                                                .padding(.vertical, 5)
+                                                .background(.black.opacity(0.6), in: Capsule())
+                                        }
+                                        .buttonStyle(.plain)
+                                        .padding(Metrics.s)
+                                        .accessibilityLabel("Remove photo")
+                                    } else if let onReport, photo.id != nil {
                                         Button("Report") { onReport(photo) }
                                             .font(Typography.secondary.weight(.semibold))
                                             .foregroundStyle(Palette.onPhoto)

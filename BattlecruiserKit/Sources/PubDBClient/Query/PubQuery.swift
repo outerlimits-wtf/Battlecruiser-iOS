@@ -27,6 +27,10 @@ public struct PubQuery: Hashable, Sendable {
     public var hasPhoto = false
     public var listed = false
     public var maxGuinnessPence: Int?
+    /// Operator / brand names to include (matches brand or operator).
+    public var brands: Set<String> = []
+    /// Operator / brand names to exclude (exclude wins over include).
+    public var excludedBrands: Set<String> = []
     /// Include pubs that have shut (`status=any`).
     public var includeClosed = false
     /// How `/pubs` orders the list (`sortBy`, S35). Nil is the default (open first, nearest).
@@ -53,15 +57,28 @@ public struct PubQuery: Hashable, Sendable {
         return copy
     }
 
-    /// How many filters are set, for "Reset" and "Clear filters". Sorting is apart from filters.
+    /// How many filter groups are active, for the badge and Reset. Sorting and search are apart from filters.
     public var activeFilterCount: Int {
-        var count = features.count + kinds.count
-        if !trimmedSearch.isEmpty { count += 1 }
-        if amenity != Self.defaultAmenity { count += 1 }
-        for flag in [hasPhoto, listed, includeClosed] where flag { count += 1 }
-        for value in [openOnDay, minRating, maxGuinnessPence] as [Int?] where value != nil { count += 1 }
-        for value in [opensBefore, closesAfter] where value != nil { count += 1 }
+        var count = 0
+        if amenity != Self.defaultAmenity || !kinds.isEmpty { count += 1 }
+        if openOnDay != nil || opensBefore != nil || closesAfter != nil { count += 1 }
+        if maxGuinnessPence != nil { count += 1 }
+        if minRating != nil { count += 1 }
+        if !features.isEmpty || hasPhoto || listed { count += 1 }
+        if !brands.isEmpty || !excludedBrands.isEmpty { count += 1 }
+        if includeClosed { count += 1 }
         return count
+    }
+
+    /// Resets all filters while keeping the current search text, sort order and everywhere mode.
+    public mutating func clearFilters() {
+        let keepSearch = search
+        let keepSort = sort
+        let keepEverywhere = everywhere
+        self = PubQuery()
+        search = keepSearch
+        sort = keepSort
+        everywhere = keepEverywhere
     }
 
     /// The night `now` belongs to in London, 0 = Monday. The small hours (before
@@ -91,6 +108,8 @@ public struct PubQuery: Hashable, Sendable {
         add("hasPhoto", hasPhoto ? "1" : nil)
         add("listed", listed ? "1" : nil)
         add("maxGuinnessPrice", maxGuinnessPence.map(String.init))
+        add("brand", brands.isEmpty ? nil : brands.sorted().joined(separator: ","))
+        add("excludeBrand", excludedBrands.isEmpty ? nil : excludedBrands.sorted().joined(separator: ","))
         add("sortBy", sort)
         add("status", includeClosed ? "any" : nil)
         return items

@@ -212,3 +212,12 @@ older lines in the archive):
   `saved_pub_closed`. Full `BattlecruiserKit` test suite passed and app built with
   entitlements. **Needs a person:** sign in on a real iPhone on the new TestFlight build,
   accept the notification prompt, and test receiving a push.
+- 2026-12-28 · C1 · **Community pack (`feature/community-pack`):** PubDB `111bf70` deployed
+  to `mrsnuffles` (807/807 tests passed) with review replies (`review_replied`, `replies`
+  push setting), saved pub reopenings + reopening dates (`saved_pub_reopened`,
+  `reopensLabel`), and `POST /api/v1/pubs` pub proposals + admin approval queue. In
+  `Battlecruiser-iOS`: unified Social tab into one scrollable activity feed with Boards &
+  Leaderboard shortcuts; shared `SignInPromptSheet` / `SignInButton` in `Account` with
+  inline sign-in in Lists & visible Follow button in Profile; wired threaded review replies,
+  reopening date display/picker, and `AddPubSheet` (`Add a pub`). Full `BattlecruiserKit`
+  test suite passed and `Battlecruiser` app built cleanly.

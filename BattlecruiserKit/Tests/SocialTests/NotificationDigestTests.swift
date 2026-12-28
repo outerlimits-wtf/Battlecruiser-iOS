@@ -5,6 +5,16 @@ import PubDBModels
 
 /// U16a: the Social tab's notifications preview folds likes and posts.
 struct NotificationDigestTests {
+    @Test func bannerHidesEmptyInboxAndOnlyShowsNewestGroup() throws {
+        #expect(NotificationDigest.banner([]) == nil)
+        let banner = try #require(NotificationDigest.banner([
+            try note(3, "following_price"), try note(2, "followed"), try note(1, "following_price")
+        ]))
+        #expect(banner.id == 3)
+        #expect(banner.others == 1)
+        #expect(!banner.hasUnread)
+    }
+
     private func note(_ id: Int, _ type: String, review: Int? = nil, pub: String? = "p1", read: Bool = true) throws -> AppNotification {
         let pubJSON = pub.map { #"{"id": "\#($0)", "name": "The Bell"}"# } ?? "null"
         let json = """

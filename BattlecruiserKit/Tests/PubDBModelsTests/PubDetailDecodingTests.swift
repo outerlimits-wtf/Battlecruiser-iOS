@@ -4,6 +4,30 @@ import Testing
 
 /// Decodes real `GET /pubs/{id}` responses (docs/test-fixtures.md).
 struct PubDetailDecodingTests {
+    @Test func repliesAndReopeningDate() throws {
+        let data = try Fixture.data("pub-detail-the-bedford-1127")
+        let decoder = JSONDecoder()
+        let legacy = try decoder.decode(PubDetail.self, from: data)
+        #expect(legacy.reviews.first?.replies.isEmpty == true)
+        #expect(legacy.reopensLabel == nil)
+
+        var pub = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        var reviews = try #require(pub["reviews"] as? [[String: Any]])
+        let reply: [String: Any] = [
+            "id": 42, "text": "Agreed", "createdAt": "2026-12-01T12:00:00Z", "whenLabel": "Yesterday",
+            "attribution": ["kind": "user", "label": "@alex"], "canRemove": true
+        ]
+        reviews[0]["replies"] = [reply]
+        pub["reviews"] = reviews
+        pub["reopensLabel"] = "Reopens 3 Dec"
+        let updated = try decoder.decode(PubDetail.self, from: JSONSerialization.data(withJSONObject: pub))
+        #expect(updated.summary.reopensLabel == "Reopens 3 Dec")
+        let decoded = try #require(updated.reviews.first?.replies.first)
+        #expect(decoded.text == "Agreed")
+        #expect(decoded.canRemove == true)
+        #expect(decoded.attribution.label == "@alex")
+    }
+
     @Test func weekTableIsSevenRowsMondayFirstWithOneTonight() throws {
         let detail = try Fixture.decode(PubDetail.self, from: "pub-detail-earl-ferrers")
 

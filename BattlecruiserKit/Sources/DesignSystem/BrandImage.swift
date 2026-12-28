@@ -26,7 +26,7 @@ public enum BrandImage {
 
     /// The Guinness, sized to sit in a line of text like an emoji.
     public static let guinnessInline: UIImage = {
-        let size = CGSize(width: 9, height: 13)
+        let size = CGSize(width: 8, height: 14)
         return UIGraphicsImageRenderer(size: size).image { _ in
             guinness.draw(in: CGRect(origin: .zero, size: size))
         }
