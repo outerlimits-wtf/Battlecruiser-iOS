@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// A short message that slides up from the bottom and goes after four seconds:
-/// "Saved. The next person through the door gets that."
+/// A subtle, understated confirmation pill that slides down from the top and
+/// clears automatically after a few seconds — used to thank contributors and
+/// show any XP earned without interrupting their flow.
 public struct ToastMessage: Equatable, Sendable {
     public enum Tone: Sendable {
         case good
@@ -9,16 +10,18 @@ public struct ToastMessage: Equatable, Sendable {
     }
 
     public var text: String
+    public var badge: String?
     public var tone: Tone
 
-    public init(_ text: String, tone: Tone = .good) {
+    public init(_ text: String, badge: String? = nil, tone: Tone = .good) {
         self.text = text
+        self.badge = badge
         self.tone = tone
     }
 }
 
 extension View {
-    /// Shows `message` at the bottom while it is non-nil, and clears it after four seconds.
+    /// Shows `message` as a subtle floating pill at the top while non-nil.
     public func toast(_ message: Binding<ToastMessage?>) -> some View {
         modifier(ToastModifier(message: message))
     }
@@ -29,24 +32,46 @@ private struct ToastModifier: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        content.overlay(alignment: .bottom) {
+        content.overlay(alignment: .top) {
             if let message {
-                Text(message.text)
-                    .font(Typography.body)
-                    .foregroundStyle(message.tone == .good ? Palette.good : Palette.bad)
-                    .padding(Metrics.m)
-                    .frame(maxWidth: .infinity)
-                    .background(message.tone == .good ? Palette.goodSoft : Palette.badSoft,
-                                in: RoundedRectangle(cornerRadius: Metrics.cardRadius))
-                    .padding(Metrics.l)
-                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-                    .task(id: message) {
-                        UIAccessibility.post(notification: .announcement, argument: message.text)
-                        try? await Task.sleep(for: .seconds(4))
+                HStack(spacing: Metrics.s) {
+                    Image(systemName: message.tone == .good ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(message.tone == .good ? Palette.good : Palette.bad)
+
+                    Text(message.text)
+                        .font(Typography.secondary.weight(.medium))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(2)
+
+                    if let badge = message.badge, !badge.isEmpty {
+                        Text(badge)
+                            .font(Typography.micro.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(Palette.beer)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(Palette.beerSoft, in: Capsule())
+                            .fixedSize()
+                    }
+                }
+                .padding(.horizontal, Metrics.m + 2)
+                .padding(.vertical, Metrics.s + 2)
+                .background(.regularMaterial, in: Capsule())
+                .overlay(Capsule().stroke(Palette.surfaceSunken, lineWidth: 1))
+                .elevation(.float)
+                .padding(.horizontal, Metrics.l)
+                .padding(.top, Metrics.m)
+                .allowsHitTesting(false)
+                .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                .task(id: message.text) {
+                    UIAccessibility.post(notification: .announcement, argument: message.text)
+                    try? await Task.sleep(for: .seconds(3.5))
+                    if self.message?.text == message.text {
                         self.message = nil
                     }
+                }
             }
         }
-        .animation(.easeOut(duration: 0.25), value: message)
+        .animation(.spring(response: 0.32, dampingFraction: 0.86), value: message)
     }
 }

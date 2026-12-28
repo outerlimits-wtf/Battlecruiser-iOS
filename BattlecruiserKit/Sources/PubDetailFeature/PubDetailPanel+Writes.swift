@@ -52,13 +52,24 @@ extension PubDetailPanel {
     /// A change held for an admin shows the server's message and changes nothing yet.
     func changed(_ result: WriteResult) {
         if result.queued {
-            toast = ToastMessage(result.message ?? "Sent to an admin to check.")
+            toast = ToastMessage(result.message ?? "Thanks — sent to an admin to check.")
             return
         }
-        toast = ToastMessage(result.message ?? "Saved. The next person through the door gets that.")
+        let previousXP = context.session.user?.level?.xpLabel.flatMap { Int($0.filter(\.isNumber)) }
+        let messageText = result.message ?? "Thanks — saved for the next drinker."
+        toast = ToastMessage(messageText)
         Haptics.success()
         if let id = model.selectedID { context.marks.noteVisited(id) }
         if let pub = result.pub { model.apply(pub) } else { model.refresh() }
-        Task { await context.session.load() }
+        Task {
+            await context.session.load()
+            let currentXP = context.session.user?.level?.xpLabel.flatMap { Int($0.filter(\.isNumber)) }
+            if let previousXP, let currentXP, currentXP > previousXP {
+                let delta = currentXP - previousXP
+                if toast?.text == messageText {
+                    toast = ToastMessage(messageText, badge: "+\(delta) XP")
+                }
+            }
+        }
     }
 }

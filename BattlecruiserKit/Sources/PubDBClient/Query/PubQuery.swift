@@ -26,6 +26,8 @@ public struct PubQuery: Hashable, Sendable {
     public var minRating: Int?
     public var hasPhoto = false
     public var listed = false
+    public var quizTonight = false
+    public var karaokeTonight = false
     public var maxGuinnessPence: Int?
     /// Operator / brand names to include (matches brand or operator).
     public var brands: Set<String> = []
@@ -64,7 +66,7 @@ public struct PubQuery: Hashable, Sendable {
         if openOnDay != nil || opensBefore != nil || closesAfter != nil { count += 1 }
         if maxGuinnessPence != nil { count += 1 }
         if minRating != nil { count += 1 }
-        if !features.isEmpty || hasPhoto || listed { count += 1 }
+        if !features.isEmpty || hasPhoto || listed || quizTonight || karaokeTonight { count += 1 }
         if !brands.isEmpty || !excludedBrands.isEmpty { count += 1 }
         if includeClosed { count += 1 }
         return count
@@ -107,6 +109,8 @@ public struct PubQuery: Hashable, Sendable {
         add("minRating", minRating.map(String.init))
         add("hasPhoto", hasPhoto ? "1" : nil)
         add("listed", listed ? "1" : nil)
+        add("quizTonight", quizTonight ? "1" : nil)
+        add("karaokeTonight", karaokeTonight ? "1" : nil)
         add("maxGuinnessPrice", maxGuinnessPence.map(String.init))
         add("brand", brands.isEmpty ? nil : brands.sorted().joined(separator: ","))
         add("excludeBrand", excludedBrands.isEmpty ? nil : excludedBrands.sorted().joined(separator: ","))

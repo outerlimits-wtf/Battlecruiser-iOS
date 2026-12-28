@@ -14,6 +14,7 @@ struct OverviewTab: View {
     var offersSignIn = false
     var requireSignIn: (String, String, @escaping () -> Void) -> Void = { _, _, action in action() }
     var sendFact: (String, String, String?) -> Void = { _, _, _ in }
+    var onReportNight: (() -> Void)? = nil
     var onEditHours: (() -> Void)? = nil
     var onOpenReviews: () -> Void = {}
     let priceBounds: ClosedRange<Int>
@@ -67,7 +68,13 @@ struct OverviewTab: View {
                 }
             )
             if let detail {
-                WeekTable(rows: detail.weekTable, onEditHours: onEditHours)
+                WeekTable(
+                    rows: detail.weekTable,
+                    quizNightDay: detail.quizNightDay,
+                    karaokeNightDay: detail.karaokeNightDay,
+                    onReportNight: onReportNight,
+                    onEditHours: onEditHours
+                )
             }
             ReviewCalloutCard(
                 pubName: summary.name,

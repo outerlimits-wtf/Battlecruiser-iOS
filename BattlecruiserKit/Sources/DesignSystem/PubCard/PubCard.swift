@@ -176,18 +176,34 @@ public struct PubCard: View {
                     .lineLimit(1)
             }
 
-            // Line 5: Non-pub venue kind (e.g. Irish pub) first, then features
+            // Line 5: Quiz/Karaoke tonight first, then rarer features over Garden/Kitchen,
+            // showing up to 4 pills plus a "+N" overflow pill.
             let tags = bottomTags
             if !tags.isEmpty {
+                let visible = Array(tags.prefix(4))
+                let overflow = tags.count - visible.count
                 HStack(spacing: 5) {
-                    ForEach(tags.prefix(3), id: \.self) { tag in
-                        Text(tag)
-                            .font(Typography.micro)
-                            .foregroundStyle(Palette.inkMuted)
+                    ForEach(visible) { tag in
+                        Text(tag.label)
+                            .font(Typography.micro.weight(tag.isTonight ? .semibold : .regular))
+                            .foregroundStyle(tag.isTonight ? Palette.beer : Palette.inkMuted)
                             .lineLimit(1)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2.5)
-                            .background(Palette.surfaceSunken, in: RoundedRectangle(cornerRadius: 5))
+                            .background(
+                                tag.isTonight ? Palette.beerSoft : Palette.surfaceSunken,
+                                in: RoundedRectangle(cornerRadius: 5)
+                            )
+                    }
+                    if overflow > 0 {
+                        Text("+\(overflow)")
+                            .font(Typography.micro.weight(.medium))
+                            .foregroundStyle(Palette.inkFaint)
+                            .lineLimit(1)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2.5)
+                            .background(Palette.surfaceSunken.opacity(0.75), in: RoundedRectangle(cornerRadius: 5))
+                            .fixedSize()
                     }
                 }
                 .padding(.top, 1)
@@ -251,16 +267,69 @@ public struct PubCard: View {
         return result
     }
 
-    private var bottomTags: [String] {
-        var tags: [String] = []
-        // Show non-plain-pub venue kinds (Irish pub, Taproom, Wine bar, etc.) first before Garden/features
+    private struct CardTag: Identifiable, Hashable {
+        let id: String
+        let label: String
+        let isTonight: Bool
+    }
+
+    /// Lower number = rarer / more interesting feature shown first on listings.
+    /// Super-common features like Garden and Kitchen are pushed to the end.
+    private static let featurePriority: [String: Int] = [
+        "pinball": 1,
+        "comedy": 2,
+        "karaoke": 3,
+        "quiz_night": 4,
+        "live_music": 5,
+        "pool": 6,
+        "darts": 7,
+        "board_games": 8,
+        "fireplace": 9,
+        "craft_beer": 12,
+        "real_ale": 13,
+        "live_sports": 14,
+        "dog_friendly": 15,
+        "food": 20,
+        "kitchen": 21,
+        "garden": 22,
+    ]
+
+    private var bottomTags: [CardTag] {
+        var tags: [CardTag] = []
+        if pub.quizTonight == true {
+            tags.append(CardTag(id: "quiz_tonight", label: "Quiz tonight", isTonight: true))
+        }
+        if pub.karaokeTonight == true {
+            tags.append(CardTag(id: "karaoke_tonight", label: "Karaoke tonight", isTonight: true))
+        }
         if pub.amenity.kind != "pub" {
-            tags.append(pub.amenity.label)
+            tags.append(CardTag(id: "amenity_\(pub.amenity.kind)", label: pub.amenity.label, isTonight: false))
         }
-        if pub.listed {
-            tags.append("Listed")
+
+        let sortedFeatures = pub.features
+            .filter { feature in
+                if feature.key == "quiz_night" && pub.quizTonight == true { return false }
+                if feature.key == "karaoke" && pub.karaokeTonight == true { return false }
+                return true
+            }
+            .sorted { lhs, rhs in
+                let p1 = Self.featurePriority[lhs.key] ?? 11
+                let p2 = Self.featurePriority[rhs.key] ?? 11
+                return p1 < p2
+            }
+
+        var insertedListed = false
+        for feature in sortedFeatures {
+            let priority = Self.featurePriority[feature.key] ?? 11
+            if pub.listed && !insertedListed && priority > 10 {
+                tags.append(CardTag(id: "listed", label: "Listed", isTonight: false))
+                insertedListed = true
+            }
+            tags.append(CardTag(id: feature.key, label: feature.label, isTonight: false))
         }
-        tags.append(contentsOf: pub.features.map(\.label))
+        if pub.listed && !insertedListed {
+            tags.append(CardTag(id: "listed", label: "Listed", isTonight: false))
+        }
         return tags
     }
 

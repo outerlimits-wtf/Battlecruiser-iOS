@@ -34,6 +34,9 @@ public struct PubSummary: Decodable, Hashable, Sendable, Identifiable {
     /// Only the features answered "yes", already ordered.
     public internal(set) var features: [LabelledSymbol]
     public let listed: Bool
+    /// True when the pub's quiz / karaoke night falls on tonight (London time).
+    public let quizTonight: Bool?
+    public let karaokeTonight: Bool?
     /// A line from the pub's reviews to show on its card; nil when none is chosen.
     public let quote: Quote?
     /// Open again after being shut, for 60 days (S32): "Reopened Nov 2026".

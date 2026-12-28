@@ -274,10 +274,16 @@ struct FiltersSheet: View {
                 Divider().overlay(Palette.surfaceSunken)
 
                 VStack(alignment: .leading, spacing: Metrics.s) {
-                    Text("Features")
+                    Text("Features & tonight")
                         .font(Typography.rowTitle)
                         .foregroundStyle(Palette.ink)
                     FlowLayout(spacing: 6) {
+                        choicePill("Quiz tonight", selected: draft.quizTonight) {
+                            draft.quizTonight.toggle()
+                        }
+                        choicePill("Karaoke tonight", selected: draft.karaokeTonight) {
+                            draft.karaokeTonight.toggle()
+                        }
                         if let features = meta?.features {
                             ForEach(features, id: \.key) { feature in
                                 let on = draft.features.contains(feature.key)

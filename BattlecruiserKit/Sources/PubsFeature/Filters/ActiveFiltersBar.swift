@@ -101,6 +101,22 @@ struct ActiveFiltersBar: View {
                                 }
                             )
                         }
+                        if query.quizTonight {
+                            pill(
+                                "Quiz tonight",
+                                selected: false,
+                                onTap: onOpenAllFilters,
+                                onClear: { query.quizTonight = false }
+                            )
+                        }
+                        if query.karaokeTonight {
+                            pill(
+                                "Karaoke tonight",
+                                selected: false,
+                                onTap: onOpenAllFilters,
+                                onClear: { query.karaokeTonight = false }
+                            )
+                        }
                         if !query.features.isEmpty || query.hasPhoto || query.listed {
                             let n = query.features.count + (query.hasPhoto ? 1 : 0) + (query.listed ? 1 : 0)
                             pill(

@@ -18,6 +18,7 @@ public struct PubDetailPanel: View {
     @State var tab: PanelTab = .overview
     @State var toast: ToastMessage?
     @State var isAddingPhoto = false
+    @State var isReportingNight = false
     @State var lightboxIndex: Int?
     @State var reporting: ReportTarget?
     @State var removingPhoto: Photo?
@@ -168,6 +169,19 @@ public struct PubDetailPanel: View {
                 )
             }
         }
+        .sheet(isPresented: $isReportingNight) {
+            if let summary = model.summary, let detail = model.detail {
+                NightQuickSheet(
+                    pubName: summary.name,
+                    fields: context.meta?.contributableFields ?? [],
+                    weekdays: context.meta?.weekdays ?? [],
+                    session: detail.session,
+                    onSend: { key, value in
+                        factWriter(summary.id)?.send(key, value)
+                    }
+                )
+            }
+        }
         .sheet(item: $reporting) { ReportSheet(target: $0, context: context) }
         .confirmationDialog(
             "Remove this photo?",
@@ -217,6 +231,11 @@ public struct PubDetailPanel: View {
                     sendFact: { key, value, observedOn in
                         factWriter(summary.id)?.send(key, value, observedOn: observedOn)
                     },
+                    onReportNight: (context.session.isSignedIn || context.session.offersSignIn) && model.detail != nil ? {
+                        requireSignIn("Share a time", "Sign in to report last orders, kicked-out or garden close times for \(summary.name).") {
+                            isReportingNight = true
+                        }
+                    } : nil,
                     onEditHours: (context.session.isSignedIn || context.session.offersSignIn) && model.detail != nil ? {
                         requireSignIn("Update opening hours", "Sign in to edit opening hours for \(summary.name).") {
                             isFixing = true
