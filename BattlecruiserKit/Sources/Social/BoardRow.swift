@@ -21,7 +21,7 @@ struct BoardRow: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(entry.value).font(Typography.rowTitle).foregroundStyle(Palette.beer)
+                Text(entry.value).font(Typography.rowTitle.monospacedDigit()).foregroundStyle(Palette.ink)
                 HoursPill(entry.pub.open).font(Typography.secondary)
             }
         }

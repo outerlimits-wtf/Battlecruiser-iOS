@@ -69,6 +69,21 @@ extension PubDBClient {
         try await send(.uploadPhoto(to: pubID, image: image, kind: kind, caption: caption))
     }
 
+    /// Delete an uploaded photo (uploader or admin).
+    public func removePhoto(_ photoID: String, from pubID: String) async throws -> WriteResult {
+        try await send(Endpoint(method: .delete, path: ["pubs", pubID, "photos", photoID], sendsClock: false))
+    }
+
+    /// Hide a scraped or Commons photo by URL (admin only).
+    public func hidePhoto(url: String, from pubID: String) async throws -> WriteResult {
+        try await send(Endpoint(
+            method: .post,
+            path: ["pubs", pubID, "photos", "hide"],
+            body: .json(["url": url]),
+            sendsClock: false
+        ))
+    }
+
     /// Like a review, or stop liking it. Not your own (`400`).
     public func setLike(_ reviewID: Int, on pubID: String, _ on: Bool) async throws -> LikeChange {
         try await send(.like(reviewID, on: pubID, on))

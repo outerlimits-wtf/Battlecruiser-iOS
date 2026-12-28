@@ -18,8 +18,20 @@ struct NotificationsPage: View {
                                      body: "Likes on your reviews, new followers and what the people you follow post land here."))
                 } else {
                     LazyVStack(spacing: 0) {
-                        ForEach(inbox.notifications) { row($0) }
+                        ForEach(inbox.notifications) { notification in
+                            row(notification)
+                                .overlay(alignment: .bottom) {
+                                    Rectangle().fill(Palette.surfaceSunken).frame(height: 1)
+                                }
+                        }
                     }
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(Palette.surfaceSunken, lineWidth: 1)
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .padding(Metrics.l)
                 }
             } else if let error = model.inbox.error {
                 StateView(.error(message: error.userMessage, retry: { Task { await model.load() } }))
@@ -29,6 +41,7 @@ struct NotificationsPage: View {
         }
         .background(Palette.canvas)
         .navigationTitle("Notifications")
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await model.load()
             await model.markAllRead()

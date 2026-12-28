@@ -35,7 +35,7 @@ struct PubQueryTests {
 
         #expect(sent["kinds"] == "oddity,taproom")
         #expect(sent["amenity"] == nil)
-        #expect(query.activeFilterCount == 2)
+        #expect(query.activeFilterCount == 1)
     }
 
     @Test func everyFilterIsSentUnderTheServersName() {
@@ -49,6 +49,8 @@ struct PubQueryTests {
         query.hasPhoto = true
         query.listed = true
         query.maxGuinnessPence = 600
+        query.brands = ["Fuller's"]
+        query.excludedBrands = ["Wetherspoon"]
         query.includeClosed = true
         query.sort = "rating_desc"
 
@@ -63,9 +65,11 @@ struct PubQueryTests {
         #expect(sent["minRating"] == "7")
         #expect(sent["hasHours"] == nil && sent["hasPhoto"] == "1" && sent["listed"] == "1")
         #expect(sent["maxGuinnessPrice"] == "600")
+        #expect(sent["brand"] == "Fuller's")
+        #expect(sent["excludeBrand"] == "Wetherspoon")
         #expect(sent["status"] == "any")
         #expect(sent["sortBy"] == "rating_desc")
-        #expect(query.activeFilterCount == 11)
+        #expect(query.activeFilterCount == 7)
     }
 
     @Test func stillOpenAtMeansTonightUnlessADayIsPicked() {

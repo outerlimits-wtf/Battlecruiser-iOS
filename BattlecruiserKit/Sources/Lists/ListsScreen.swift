@@ -5,8 +5,8 @@ import DesignSystem
 import PubDBClient
 import PubDBModels
 
-/// The Lists tab: the hit list and Been here, as on the web. Signed out, an
-/// invitation to sign in right here, since the lists follow the account.
+/// The Saved pubs tab: Hit list and Been here, with a clean custom header and
+/// inline sign-in when signed out.
 public struct ListsScreen: View {
     private let source: any ListsSource
     private let session: SessionModel
@@ -25,44 +25,124 @@ public struct ListsScreen: View {
 
     public var body: some View {
         NavigationStack {
-            Group {
-                if session.isSignedIn {
-                    VStack(spacing: 0) {
-                        Picker("List", selection: $list) {
-                            Text("⭐ Hit list").tag(SavedList.watchlist)
-                            Text("✅ Been here").tag(SavedList.visited)
-                        }
-                        .pickerStyle(.segmented)
-                        .padding(Metrics.l)
-                        SavedPubsList(remote: list == .watchlist ? hitList : beenHere, list: list, onOpenPub: onOpenPub)
-                            .id(list)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Metrics.xl) {
+                    header
+                    if session.isSignedIn {
+                        SavedPubsList(
+                            remote: list == .watchlist ? hitList : beenHere,
+                            list: list,
+                            onOpenPub: onOpenPub
+                        )
+                        .id(list)
+                    } else {
+                        signedOutCard
                     }
-                } else {
-                    StateView(.empty(
-                        emoji: "⭐",
-                        title: "Keep a Hit list & Been here",
-                        body: "Save pubs to try and tick off the ones you've been to. They follow your account, so they're on the web too."
-                    )) {
-                        if session.offersSignIn {
-                            VStack(spacing: Metrics.s) {
-                                SignInButton(session: session)
-                                if let message = session.message {
-                                    Text(message)
-                                        .font(Typography.secondary)
-                                        .foregroundStyle(Palette.bad)
-                                }
-                                Text("Reading is free. Adding needs a name.")
-                                    .font(Typography.secondary)
-                                    .foregroundStyle(Palette.inkFaint)
-                            }
-                            .padding(.top, Metrics.m)
-                        }
-                    }
-                    .frame(maxHeight: .infinity)
                 }
+                .padding(.horizontal, Metrics.l)
+                .padding(.top, Metrics.s)
+                .padding(.bottom, 100)
             }
             .background(Palette.canvas)
-            .navigationTitle("Lists")
+            .toolbar(.hidden, for: .navigationBar)
+            .refreshable {
+                guard session.isSignedIn else { return }
+                await (list == .watchlist ? hitList : beenHere).load()
+            }
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: Metrics.m) {
+            Text("Saved pubs")
+                .font(.title.bold())
+                .foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            if session.isSignedIn {
+                HStack(spacing: 4) {
+                    tabPill("Hit list", systemImage: "bookmark.fill", selected: list == .watchlist) {
+                        list = .watchlist
+                    }
+                    tabPill("Been here", systemImage: "checkmark.circle.fill", selected: list == .visited) {
+                        list = .visited
+                    }
+                }
+                .padding(4)
+                .background(Palette.surfaceSunken, in: Capsule())
+            }
+        }
+    }
+
+    private func tabPill(_ title: String, systemImage: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(Typography.body.weight(selected ? .semibold : .medium))
+                .foregroundStyle(selected ? Palette.ink : Palette.inkMuted)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(selected ? Palette.surface : .clear, in: Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var signedOutCard: some View {
+        VStack(alignment: .leading, spacing: Metrics.l) {
+            VStack(alignment: .leading, spacing: Metrics.m) {
+                featureRow(
+                    icon: "bookmark.fill",
+                    tint: Palette.beer,
+                    fill: Palette.beerSoft,
+                    title: "Hit list",
+                    subtitle: "Save pubs you want to try — open ones float to the top."
+                )
+                Divider().overlay(Palette.surfaceSunken)
+                featureRow(
+                    icon: "checkmark.circle.fill",
+                    tint: Palette.good,
+                    fill: Palette.goodSoft,
+                    title: "Been here",
+                    subtitle: "Tick off every pub you've drunk in and track your London coverage."
+                )
+            }
+            .padding(Metrics.l)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(Palette.surfaceSunken, lineWidth: 1)
+            )
+
+            if session.offersSignIn {
+                VStack(spacing: Metrics.s) {
+                    SignInButton(session: session)
+                    if let message = session.message {
+                        Text(message)
+                            .font(Typography.secondary)
+                            .foregroundStyle(Palette.bad)
+                    }
+                    Text("Follows your account across iPhone and the web.")
+                        .font(Typography.secondary)
+                        .foregroundStyle(Palette.inkFaint)
+                }
+            }
+        }
+    }
+
+    private func featureRow(icon: String, tint: Color, fill: Color, title: String, subtitle: String) -> some View {
+        HStack(alignment: .top, spacing: Metrics.m) {
+            Image(systemName: icon)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 34, height: 34)
+                .background(fill, in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(Typography.rowTitle)
+                    .foregroundStyle(Palette.ink)
+                Text(subtitle)
+                    .font(Typography.body)
+                    .foregroundStyle(Palette.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }

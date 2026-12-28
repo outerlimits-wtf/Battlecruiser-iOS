@@ -1,4 +1,5 @@
 import SwiftUI
+import Account
 import AppEnvironment
 import DesignSystem
 import PubDBClient
@@ -7,7 +8,7 @@ import PubDBModels
 public struct SocialScreen: View {
     private let source: any CommunitySource
     private let boards: [BoardInfo]
-    private let isSignedIn: Bool
+    private let session: SessionModel
     private let location: Coordinate?
     private let onOpenPub: (PubLink) -> Void
     private let profileDestination: (ProfileLink) -> AnyView
@@ -16,7 +17,7 @@ public struct SocialScreen: View {
     public init(
         source: any CommunitySource,
         boards: [BoardInfo],
-        isSignedIn: Bool,
+        session: SessionModel,
         location: Coordinate?,
         onOpenPub: @escaping (PubLink) -> Void,
         profileDestination: @escaping (ProfileLink) -> AnyView,
@@ -24,20 +25,26 @@ public struct SocialScreen: View {
     ) {
         self.source = source
         self.boards = boards
-        self.isSignedIn = isSignedIn
+        self.session = session
         self.location = location
         self.onOpenPub = onOpenPub
         self.profileDestination = profileDestination
-        self.notifications = isSignedIn ? notifications : nil
+        self.notifications = session.isSignedIn ? notifications : nil
     }
 
     public var body: some View {
         NavigationStack {
-            ActivityFeed(source: source, isSignedIn: isSignedIn, notifications: notifications, onOpenPub: onOpenPub)
-                .id(isSignedIn)
-                .navigationTitle("Social")
-                .navigationDestination(for: ProfileLink.self, destination: profileDestination)
-                .navigationDestination(for: SocialRoute.self, destination: page)
+            ActivityFeed(
+                source: source,
+                boards: boards,
+                location: location,
+                session: session,
+                notifications: notifications,
+                onOpenPub: onOpenPub
+            )
+            .id(session.isSignedIn)
+            .navigationDestination(for: ProfileLink.self, destination: profileDestination)
+            .navigationDestination(for: SocialRoute.self, destination: page)
         }
     }
 

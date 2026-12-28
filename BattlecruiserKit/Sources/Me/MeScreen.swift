@@ -4,7 +4,8 @@ import AppEnvironment
 import DesignSystem
 import PubDBModels
 
-/// The Me tab: the account, how the app looks, and what this is.
+/// The Me tab: custom compact header, account card, push toggles, appearance &
+/// beer-mat icon picker, and info.
 public struct MeScreen: View {
     private let session: SessionModel
     private let profileDestination: (ProfileLink) -> AnyView
@@ -13,8 +14,6 @@ public struct MeScreen: View {
     @State private var path = NavigationPath()
     @AppStorage(ThemePreference.storageKey) private var theme: ThemePreference = .system
 
-    /// - Parameter profileDestination: Someone's profile, from the Profile
-    ///   feature, which this module doesn't import.
     public init(
         session: SessionModel,
         notifications: NotificationsModel? = nil,
@@ -31,11 +30,21 @@ public struct MeScreen: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Metrics.xl) {
+                    Text("Me")
+                        .font(.title.bold())
+                        .foregroundStyle(Palette.ink)
+                        .accessibilityAddTraits(.isHeader)
                     AccountBlock(session: session, handleRules: meta?.limits.username, onOpenProfile: { path.append(ProfileLink($0)) })
                     if let notifications, session.isSignedIn {
                         PushSettings(model: notifications)
+                            .padding(Metrics.l)
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 16))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .stroke(Palette.surfaceSunken, lineWidth: 1)
+                            )
                     }
-                    VStack(alignment: .leading, spacing: Metrics.s) {
+                    VStack(alignment: .leading, spacing: Metrics.m) {
                         SectionHeader("Appearance")
                         Picker("Appearance", selection: $theme) {
                             ForEach(ThemePreference.allCases) { Text($0.label).tag($0) }
@@ -48,28 +57,33 @@ public struct MeScreen: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    if let levels = meta?.levels, !levels.isEmpty {
+                    VStack(alignment: .leading, spacing: Metrics.s) {
+                        SectionHeader("More")
+                        if let levels = meta?.levels, !levels.isEmpty {
+                            NavigationLink {
+                                LevelsPage(levels: levels, rules: meta?.xpRules ?? [])
+                            } label: {
+                                MenuRow(emoji: "🏅", title: "Levels", blurb: "From walk-in to part of the furniture")
+                            }
+                            .buttonStyle(.plain)
+                        }
                         NavigationLink {
-                            LevelsPage(levels: levels, rules: meta?.xpRules ?? [])
+                            AboutPage()
                         } label: {
-                            MenuRow(emoji: "🏅", title: "Levels", blurb: "From walk-in to part of the furniture")
+                            MenuRow(emoji: "ℹ️", title: "About", blurb: "What this is, and why you should care")
                         }
                         .buttonStyle(.plain)
                     }
-                    NavigationLink {
-                        AboutPage()
-                    } label: {
-                        MenuRow(emoji: "ℹ️", title: "About", blurb: "What this is, and why you should care")
-                    }
-                    .buttonStyle(.plain)
                     Text("PubDB · © OpenStreetMap contributors, ODbL")
                         .font(Typography.micro)
                         .foregroundStyle(Palette.inkFaint)
                 }
-                .padding(Metrics.l)
+                .padding(.horizontal, Metrics.l)
+                .padding(.top, Metrics.s)
+                .padding(.bottom, 100)
             }
             .background(Palette.canvas)
-            .navigationTitle("Me")
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: ProfileLink.self, destination: profileDestination)
         }
     }

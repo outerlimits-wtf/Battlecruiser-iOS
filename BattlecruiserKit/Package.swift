@@ -119,7 +119,7 @@ let package = Package(
         /// The Social tab: latest updates, the leaderboard, the boards.
         .target(
             name: "Social",
-            dependencies: ["AppEnvironment", "DesignSystem", "PubDBClient", "PubDBModels"],
+            dependencies: ["Account", "AppEnvironment", "DesignSystem", "PubDBClient", "PubDBModels"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(name: "SocialTests", dependencies: ["Social", "PubDBModels"]),

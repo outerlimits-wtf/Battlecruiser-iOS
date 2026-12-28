@@ -14,6 +14,8 @@ public protocol PubWriteSource: Sendable {
     func addFact(to pubID: String, field: String, value: String, observedOn: String?, near location: Coordinate?) async throws -> WriteResult
     func deleteFact(_ id: Int, from pubID: String) async throws -> WriteResult
     func sendPhoto(to pubID: String, jpeg: Data, kind: String, caption: String?) async throws -> PhotoUploadResult
+    func deletePhoto(_ photoID: String, from pubID: String) async throws -> WriteResult
+    func hidePhoto(url: String, from pubID: String) async throws -> WriteResult
     /// Every known operator with its pub count, for the operator picker.
     func brands() async throws -> [Brand]
 }
@@ -54,5 +56,9 @@ extension PubDBClient: PubWriteSource {
             kind: kind,
             caption: caption
         )
+    }
+
+    public nonisolated func deletePhoto(_ photoID: String, from pubID: String) async throws -> WriteResult {
+        try await removePhoto(photoID, from: pubID)
     }
 }
