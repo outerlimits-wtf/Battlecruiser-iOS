@@ -77,7 +77,7 @@ struct GalleryStrip: View {
                         Button(action: onAdd) {
                             Label("Add a photo", systemImage: "plus")
                                 .font(Typography.body.weight(.semibold))
-                                .foregroundStyle(Palette.ink)
+                                .foregroundStyle(Palette.inkMuted)
                                 .frame(width: proxy.size.width * 0.4, height: Self.height)
                                 .background(Palette.surfaceSunken)
                         }

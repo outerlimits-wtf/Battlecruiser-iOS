@@ -37,5 +37,5 @@ enum PaidDate {
     }
 
     /// Used when `/meta` hasn't said: the server's limit as of S23.
-    static let fallbackMaxDays = 90
+    static let fallbackMaxDays = 1826
 }
