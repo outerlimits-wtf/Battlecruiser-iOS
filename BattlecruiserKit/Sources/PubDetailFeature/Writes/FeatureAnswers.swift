@@ -15,27 +15,35 @@ struct FeatureAnswers: View {
     var body: some View {
         let no = features.filter { $0.value == .no }
         let unknown = features.filter { $0.value == .unknown }
-        VStack(alignment: .leading, spacing: Metrics.s) {
-            if !no.isEmpty {
-                fold("\(no.count) not here", isOpen: $showsNo, highlighted: false)
-                if showsNo {
-                    ForEach(no) { feature in
-                        row("No \(feature.label.lowercased())", feature) {
-                            Button("Actually yes") { onAnswer(feature.key, "yes") }.buttonStyle(ChipStyle())
+        if !unknown.isEmpty || !no.isEmpty {
+            VStack(alignment: .leading, spacing: Metrics.m) {
+                HStack(spacing: Metrics.s) {
+                    if !unknown.isEmpty {
+                        fold("\(unknown.count) to answer", isOpen: $showsUnknown, muted: false)
+                    }
+                    if !no.isEmpty {
+                        fold("\(no.count) not here", isOpen: $showsNo, muted: true)
+                    }
+                }
+                if showsUnknown && !unknown.isEmpty {
+                    VStack(alignment: .leading, spacing: Metrics.s) {
+                        Text("Nobody has said either way. Go on, it's one tap.")
+                            .font(Typography.secondary)
+                            .foregroundStyle(Palette.inkMuted)
+                        ForEach(unknown) { feature in
+                            row("\(feature.label)?", feature) {
+                                Button("Yes") { onAnswer(feature.key, "yes") }.buttonStyle(ChipStyle())
+                                Button("No") { onAnswer(feature.key, "no") }.buttonStyle(ChipStyle())
+                            }
                         }
                     }
                 }
-            }
-            if !unknown.isEmpty {
-                fold("\(unknown.count) to answer", isOpen: $showsUnknown, highlighted: true)
-                if showsUnknown {
-                    Text("Nobody has said either way. Go on, it's one tap.")
-                        .font(Typography.secondary)
-                        .foregroundStyle(Palette.inkMuted)
-                    ForEach(unknown) { feature in
-                        row("\(feature.label)?", feature) {
-                            Button("Yes") { onAnswer(feature.key, "yes") }.buttonStyle(ChipStyle())
-                            Button("No") { onAnswer(feature.key, "no") }.buttonStyle(ChipStyle())
+                if showsNo && !no.isEmpty {
+                    VStack(alignment: .leading, spacing: Metrics.s) {
+                        ForEach(no) { feature in
+                            row("No \(feature.label.lowercased())", feature) {
+                                Button("Actually yes") { onAnswer(feature.key, "yes") }.buttonStyle(ChipStyle())
+                            }
                         }
                     }
                 }
@@ -43,14 +51,20 @@ struct FeatureAnswers: View {
         }
     }
 
-    private func fold(_ title: String, isOpen: Binding<Bool>, highlighted: Bool) -> some View {
+    private func fold(_ title: String, isOpen: Binding<Bool>, muted: Bool) -> some View {
         Button {
-            isOpen.wrappedValue.toggle()
+            withAnimation(.easeInOut(duration: 0.16)) {
+                isOpen.wrappedValue.toggle()
+            }
         } label: {
             Text("\(title) \(isOpen.wrappedValue ? "▴" : "▾")")
+                .font(Typography.pill)
+                .foregroundStyle(muted ? Palette.inkFaint : Palette.ink)
+                .padding(.horizontal, Metrics.m)
+                .padding(.vertical, 7)
+                .background(Palette.surfaceSunken.opacity(muted ? 0.65 : 1), in: Capsule())
         }
-        .buttonStyle(ChipStyle())
-        .background(highlighted ? Palette.beerSoft : .clear, in: Capsule())
+        .buttonStyle(.plain)
     }
 
     private func row(_ title: String, _ feature: FeatureAnswer, @ViewBuilder actions: () -> some View) -> some View {

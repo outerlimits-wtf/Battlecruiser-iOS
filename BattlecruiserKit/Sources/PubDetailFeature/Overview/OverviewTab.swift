@@ -21,17 +21,36 @@ struct OverviewTab: View {
     var priceDatable = false
     var maxObservedDays = PaidDate.fallbackMaxDays
 
+    @State private var optimisticFeatures: [String: FeatureValue] = [:]
+    @State private var answerTick = 0
+
+    private func mergedFeatures(_ features: [FeatureAnswer]) -> [FeatureAnswer] {
+        guard !optimisticFeatures.isEmpty else { return features }
+        return features.map { feature in
+            if let override = optimisticFeatures[feature.key] {
+                return feature.withValue(override)
+            }
+            return feature
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Metrics.xl) {
             if let detail {
+                let features = mergedFeatures(detail.features)
                 TonightFacts(tonight: detail.weekTable.first(where: \.isTonight), gardenCloses: detail.gardenCloses, gardenClosesLabel: detail.gardenClosesLabel)
-                WhatsThere(features: detail.features, quizNightDay: detail.quizNightDay, karaokeNightDay: detail.karaokeNightDay)
+                WhatsThere(features: features, quizNightDay: detail.quizNightDay, karaokeNightDay: detail.karaokeNightDay)
                 if writer != nil || offersSignIn {
-                    FeatureAnswers(features: detail.features) { key, value in
+                    FeatureAnswers(features: features) { key, value in
                         requireSignIn("Answer what's here", "Sign in to share what \(summary.name) has.") {
+                            withAnimation(.easeInOut(duration: 0.16)) {
+                                optimisticFeatures[key] = (value == "yes" ? .yes : .no)
+                            }
+                            answerTick += 1
                             sendFact(key, value, nil)
                         }
                     }
+                    .sensoryFeedback(.selection, trigger: answerTick)
                 }
             }
             GuinnessCard(
@@ -60,6 +79,16 @@ struct OverviewTab: View {
                 ContactPills(contact: detail.contact)
             }
             NearbyStrip(pubs: nearby, onSelect: onSelectPub)
+        }
+        .onChange(of: summary.id) {
+            optimisticFeatures.removeAll()
+        }
+        .onChange(of: detail?.features) { _, latest in
+            guard let latest else { return }
+            // Drop any optimistic entry the server has now confirmed.
+            for feature in latest where optimisticFeatures[feature.key] == feature.value {
+                optimisticFeatures.removeValue(forKey: feature.key)
+            }
         }
     }
 }
