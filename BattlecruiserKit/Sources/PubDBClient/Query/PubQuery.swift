@@ -14,6 +14,8 @@ public struct PubQuery: Hashable, Sendable {
     /// do. Kinds cross the pub and bar groups, so they replace `amenity`.
     /// Needs server ask S18; until then the server ignores it.
     public var kinds: Set<String> = []
+    /// Only currently open pubs (`openNow=1`), so you can sort open pubs by rating, price, etc.
+    public var openNow = false
     /// 0 = Monday.
     public var openOnDay: Int?
     /// "HH:MM": open by this time.
@@ -26,6 +28,8 @@ public struct PubQuery: Hashable, Sendable {
     public var minRating: Int?
     public var hasPhoto = false
     public var listed = false
+    public var quizTonight = false
+    public var karaokeTonight = false
     public var maxGuinnessPence: Int?
     /// Operator / brand names to include (matches brand or operator).
     public var brands: Set<String> = []
@@ -61,10 +65,10 @@ public struct PubQuery: Hashable, Sendable {
     public var activeFilterCount: Int {
         var count = 0
         if amenity != Self.defaultAmenity || !kinds.isEmpty { count += 1 }
-        if openOnDay != nil || opensBefore != nil || closesAfter != nil { count += 1 }
+        if openNow || openOnDay != nil || opensBefore != nil || closesAfter != nil { count += 1 }
         if maxGuinnessPence != nil { count += 1 }
         if minRating != nil { count += 1 }
-        if !features.isEmpty || hasPhoto || listed { count += 1 }
+        if !features.isEmpty || hasPhoto || listed || quizTonight || karaokeTonight { count += 1 }
         if !brands.isEmpty || !excludedBrands.isEmpty { count += 1 }
         if includeClosed { count += 1 }
         return count
@@ -100,6 +104,7 @@ public struct PubQuery: Hashable, Sendable {
         add("q", trimmedSearch.isEmpty ? nil : trimmedSearch)
         add("amenity", kinds.isEmpty ? amenity : nil)
         add("kinds", kinds.isEmpty ? nil : kinds.sorted().joined(separator: ","))
+        add("openNow", openNow ? "1" : nil)
         add("openOnDay", (openOnDay ?? (closesAfter == nil ? nil : Self.sessionDay(at: now))).map(String.init))
         add("opensBefore", opensBefore)
         add("closesAfter", closesAfter)
@@ -107,6 +112,8 @@ public struct PubQuery: Hashable, Sendable {
         add("minRating", minRating.map(String.init))
         add("hasPhoto", hasPhoto ? "1" : nil)
         add("listed", listed ? "1" : nil)
+        add("quizTonight", quizTonight ? "1" : nil)
+        add("karaokeTonight", karaokeTonight ? "1" : nil)
         add("maxGuinnessPrice", maxGuinnessPence.map(String.init))
         add("brand", brands.isEmpty ? nil : brands.sorted().joined(separator: ","))
         add("excludeBrand", excludedBrands.isEmpty ? nil : excludedBrands.sorted().joined(separator: ","))

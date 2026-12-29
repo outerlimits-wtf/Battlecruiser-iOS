@@ -88,4 +88,16 @@ extension PubDBClient {
     public func setLike(_ reviewID: Int, on pubID: String, _ on: Bool) async throws -> LikeChange {
         try await send(.like(reviewID, on: pubID, on))
     }
+
+    /// Ranked drinkers by visited pubs across London (nil) or one postcode district ("SW17").
+    public func coverageLeaderboard(area: String? = nil, limit: Int = 25) async throws -> CoverageLeaderboard {
+        var query: [URLQueryItem] = [URLQueryItem(name: "limit", value: String(limit))]
+        if let area { query.append(URLQueryItem(name: "area", value: area)) }
+        return try await send(Endpoint(method: .get, path: ["coverage-leaderboard"], query: query, sendsClock: false))
+    }
+
+    /// Followers and following for a user handle.
+    public func follows(for username: String) async throws -> FollowList {
+        try await send(Endpoint(method: .get, path: ["users", username, "follows"], sendsClock: false))
+    }
 }

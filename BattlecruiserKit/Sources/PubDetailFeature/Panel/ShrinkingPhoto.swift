@@ -2,45 +2,45 @@ import SwiftUI
 import DesignSystem
 import PubDBModels
 
-/// The panel's first photo, drawn over it as the sheet goes down to peek: it
-/// starts where the photo strip's first photo is and shrinks into the peek
-/// bar's thumbnail, so the photo visibly becomes the thumbnail rather than
-/// the panel fading into another layout (U32). Going back up, it grows from
-/// the thumbnail and fades into the strip.
-///
-/// Invisible while the panel is open (the strip itself shows), so it never
-/// covers the strip or takes its swipes.
+/// The panel's first photo, drawn over it as the sheet goes down to peek:
+/// continuously interpolates from the gallery strip's first slot into the peek
+/// bar's thumbnail so the photo visibly becomes the thumbnail with zero
+/// double-image artefact in either direction (U32).
 struct ShrinkingPhoto: View {
     let photo: Photo?
     let name: String
     let emoji: String
-    /// The sheet is at peek: the photo is the thumbnail.
-    let isCollapsed: Bool
+    let rect: CGRect
+    let progress: CGFloat
 
-    var body: some View {
-        GeometryReader { proxy in
-            let frame = Self.frame(isCollapsed: isCollapsed, aspect: photo?.aspectRatio, width: proxy.size.width)
-            PubPhoto(photo, name: name, emoji: emoji)
-                .frame(width: frame.width, height: frame.height)
-                .clipShape(RoundedRectangle(cornerRadius: isCollapsed ? Metrics.thumbRadius : 0))
-                .offset(x: frame.minX, y: frame.minY)
-                // Shown at once on the way down (it starts exactly over the
-                // strip's photo); faded on the way up, into the strip.
-                .animation(isCollapsed ? nil : .easeOut(duration: 0.3)) {
-                    $0.opacity(isCollapsed ? 1 : 0)
-                }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+    init(photo: Photo?, name: String, emoji: String, frame: CGRect, progress: CGFloat) {
+        self.photo = photo
+        self.name = name
+        self.emoji = emoji
+        self.rect = frame
+        self.progress = progress
     }
 
-    /// Where the photo is: the strip's first slot when open, the peek bar's
-    /// thumbnail when collapsed.
-    static func frame(isCollapsed: Bool, aspect: Double?, width: CGFloat) -> CGRect {
-        if isCollapsed {
-            let size = PubCard.compactPhotoSize
-            return CGRect(origin: PeekBar.photoOrigin, size: CGSize(width: size, height: size))
-        }
-        return CGRect(x: 0, y: 0, width: GalleryStrip.slotWidth(aspect: aspect, stripWidth: width), height: GalleryStrip.height)
+    var body: some View {
+        PubPhoto(photo, name: name, emoji: emoji)
+            .frame(width: rect.width, height: rect.height)
+            .clipShape(RoundedRectangle(cornerRadius: progress * Metrics.thumbRadius))
+            .offset(x: rect.minX, y: rect.minY)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    /// Interpolates between the strip's first photo slot (`progress == 0`) and
+    /// `PeekBar.photoFrame` (`progress == 1`).
+    static func frame(progress: CGFloat, slotWidth: CGFloat) -> CGRect {
+        let t = min(1, max(0, progress))
+        let start = CGRect(x: 0, y: 0, width: slotWidth, height: GalleryStrip.height)
+        let end = PeekBar.photoFrame
+        return CGRect(
+            x: start.minX + (end.minX - start.minX) * t,
+            y: start.minY + (end.minY - start.minY) * t,
+            width: start.width + (end.width - start.width) * t,
+            height: start.height + (end.height - start.height) * t
+        )
     }
 }

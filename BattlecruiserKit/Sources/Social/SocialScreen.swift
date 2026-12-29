@@ -14,6 +14,9 @@ public struct SocialScreen: View {
     private let profileDestination: (ProfileLink) -> AnyView
     /// Signed in: the inbox.
     private let notifications: NotificationsModel?
+    private let popToRootTrigger: Int
+    @State private var path = NavigationPath()
+
     public init(
         source: any CommunitySource,
         boards: [BoardInfo],
@@ -21,7 +24,8 @@ public struct SocialScreen: View {
         location: Coordinate?,
         onOpenPub: @escaping (PubLink) -> Void,
         profileDestination: @escaping (ProfileLink) -> AnyView,
-        notifications: NotificationsModel? = nil
+        notifications: NotificationsModel? = nil,
+        popToRootTrigger: Int = 0
     ) {
         self.source = source
         self.boards = boards
@@ -30,10 +34,11 @@ public struct SocialScreen: View {
         self.onOpenPub = onOpenPub
         self.profileDestination = profileDestination
         self.notifications = session.isSignedIn ? notifications : nil
+        self.popToRootTrigger = popToRootTrigger
     }
 
     public var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ActivityFeed(
                 source: source,
                 boards: boards,
@@ -45,6 +50,9 @@ public struct SocialScreen: View {
             .id(session.isSignedIn)
             .navigationDestination(for: ProfileLink.self, destination: profileDestination)
             .navigationDestination(for: SocialRoute.self, destination: page)
+        }
+        .onChange(of: popToRootTrigger) {
+            if !path.isEmpty { path = NavigationPath() }
         }
     }
 
@@ -75,6 +83,12 @@ public struct SocialScreen: View {
             .navigationTitle("Boards")
         case .leaderboard:
             LeaderboardPage(source: source)
+        case .coverageLeaderboard(let area):
+            CoverageLeaderboardView(
+                area: area,
+                load: { try await source.fetchCoverageLeaderboard(area: area) },
+                onSelectUsername: { username in path.append(ProfileLink(username)) }
+            )
         case .board(let board):
             BoardPage(source: source, info: board, location: location, onOpenPub: onOpenPub)
         }

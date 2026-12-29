@@ -38,7 +38,7 @@ struct FilterLabelsTests {
     @Test func sortIsApartFromTheLateFilterAndFallsBackWithoutMeta() {
         var query = PubQuery()
         #expect(FilterLabels.sort(query) == "Sort")
-        #expect(FilterLabels.sortValue(query) == "Open first")
+        #expect(FilterLabels.sortValue(query) == "Open now")
         query.sort = "latest_close"
         #expect(FilterLabels.sort(query) == "Latest open")
         #expect(!FilterLabels.isActive(.late, in: query))

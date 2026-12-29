@@ -35,8 +35,8 @@ public struct BottomSheet<Header: View, Content: View>: View {
     /// is moving down. Nil while the content is still scrolling.
     @State private var pullOrigin: CGFloat?
     @State private var scroll = SheetScrollState()
-    /// How much the tab bar (and home indicator) covers at the bottom.
-    @State private var bottomInset: CGFloat = 0
+    @Environment(\.floatingBarClearance) private var floatingBarClearance
+    @State private var safeBottom: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Where full stops when no `topInset` is given: the web's 88% sheet.
@@ -62,11 +62,10 @@ public struct BottomSheet<Header: View, Content: View>: View {
 
     public var body: some View {
         ZStack {
-            // Keeps the safe area, so it sees how much the tab bar covers. The
-            // reader below ignores it and so would only ever see zero.
+            // The system inset and the floating bar both start at the screen edge.
             Color.clear
                 .allowsHitTesting(false)
-                .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottomInset = $0 }
+                .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { safeBottom = $0 }
             sheet
         }
         // The keyboard is not part of the sheet's space. Without this its
@@ -81,6 +80,7 @@ public struct BottomSheet<Header: View, Content: View>: View {
     /// Runs to the bottom of the screen, under the tab bar.
     private var sheet: some View {
         GeometryReader { proxy in
+            let bottomInset = max(safeBottom, floatingBarClearance)
             let layout = SheetLayout(
                 height: max(0, proxy.size.height - (topInset ?? proxy.size.height * Self.defaultTopFraction)),
                 peek: SheetDetent.peekHeight + bottomInset,
@@ -93,8 +93,7 @@ public struct BottomSheet<Header: View, Content: View>: View {
                 if overlaysGrabber {
                     ZStack(alignment: .top) {
                         sheetContent(layout)
-                        // Collapsed, the content shows a plain strip, not its photo.
-                        grabber(onPhoto: !isCollapsed, layout)
+                        grabber(onPhoto: true, layout)
                     }
                 } else {
                     VStack(spacing: 0) {
@@ -117,7 +116,7 @@ public struct BottomSheet<Header: View, Content: View>: View {
             )
             // Pinned to the bottom of the reader, which is the screen's edge.
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            .offset(y: offset)
+            .modifier(SheetPosition(offset: offset, layout: layout))
             // A drag the system took away (no onEnded): settle where it is.
             .onChange(of: isDragging || isPulling) { _, isActive in
                 guard !isActive else { return }
@@ -149,6 +148,9 @@ public struct BottomSheet<Header: View, Content: View>: View {
             // The keyboard covers the sheet's lower rows; scrolling puts it away.
             .scrollDismissesKeyboard(.immediately)
             .environment(scroll)
+            // The panel's scrolling layer stops accepting taps as it folds away.
+            // Keep the entire peek card available for a vertical pan.
+            .contentShape(Rectangle())
             // Below full, an up-or-down drag moves the sheet and cancels the
             // touch for the row under the finger, so a swipe never opens it;
             // a sideways one is left to the content (the photo strip, B6); a
@@ -171,9 +173,7 @@ public struct BottomSheet<Header: View, Content: View>: View {
     /// letting go and the sheet jumped rather than followed. Here the drag
     /// comes first and the tap only counts if the finger never moved.
     private func grabber(onPhoto: Bool, _ layout: SheetLayout) -> some View {
-        Capsule()
-            .fill(onPhoto ? Color.white.opacity(0.9) : Palette.ink.opacity(0.25))
-            .shadow(color: .black.opacity(onPhoto ? 0.35 : 0), radius: 2)
+        GrabberMark(onPhoto: onPhoto)
             .frame(width: 44, height: 6)
             // Tall and wide, so it is easy to catch at full, just under
             // the filters.
@@ -230,10 +230,43 @@ public struct BottomSheet<Header: View, Content: View>: View {
     }
 
     private func move(to target: SheetDetent) {
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.34, bounce: 0)) {
             detent = target
             drag = 0
         }
+    }
+}
+
+/// Interpolate the offset just once. Reading the target detent or passing an
+/// ordinary environment value from the gesture would jump ahead on release.
+private struct SheetPosition: ViewModifier, Animatable {
+    var offset: CGFloat
+    let layout: SheetLayout
+
+    var animatableData: CGFloat {
+        get { offset }
+        set { offset = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let y = min(max(offset, 0), layout.lowest)
+        let progress = SheetDetent.collapseProgress(at: y, height: layout.height, peek: layout.peek)
+        content
+            .environment(\.collapseProgress, progress)
+            .offset(y: y)
+    }
+}
+
+private struct GrabberMark: View {
+    let onPhoto: Bool
+    @Environment(\.collapseProgress) private var progress
+
+    var body: some View {
+        let photo = onPhoto ? 1 - progress : 0
+        Capsule()
+            .fill(Palette.ink.opacity(0.25 * (1 - photo)))
+            .overlay(Capsule().fill(.white.opacity(0.9 * photo)))
+            .shadow(color: .black.opacity(0.35 * photo), radius: 2)
     }
 }
 

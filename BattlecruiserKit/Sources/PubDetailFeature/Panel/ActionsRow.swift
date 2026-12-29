@@ -22,6 +22,7 @@ struct ActionsRow: View {
     var body: some View {
         HStack(spacing: Metrics.m) {
             ActionButton(title: "Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill", isPrimary: true) {
+                Haptics.tap()
                 isShowingDirections = true
             }
             if showsAccountActions {
@@ -39,6 +40,7 @@ struct ActionsRow: View {
                     isOn: isFixing.wrappedValue
                 ) {
                     requireSignIn("Update this pub", "Sign in to fix hours, features and details for \(summary.name).") {
+                        Haptics.tap()
                         isFixing.wrappedValue.toggle()
                     }
                 }
@@ -65,6 +67,7 @@ struct ActionsRow: View {
         let isOn = context.session.isSignedIn && context.marks.contains(summary.id, on: list)
         return ActionButton(title: isOn ? on : off, systemImage: isOn ? image + ".fill" : image, isOn: isOn) {
             requireSignIn(promptTitle, promptMessage) {
+                if isOn { Haptics.tap() } else { Haptics.medium() }
                 Task { await context.marks.toggle(summary.id, on: list) }
             }
         }

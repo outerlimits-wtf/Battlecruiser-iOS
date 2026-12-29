@@ -27,10 +27,28 @@ struct ActiveFiltersBar: View {
     ]
 
     var body: some View {
-        if query.activeFilterCount > 0 {
+        if query.activeFilterCount > 0 || query.everywhere {
             VStack(alignment: .leading, spacing: Metrics.s) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Metrics.s) {
+                        if query.everywhere {
+                            pill(
+                                "Everywhere",
+                                leading: { Image(systemName: "globe.europe.africa").font(.system(size: 11, weight: .semibold)) },
+                                selected: false,
+                                onTap: { query.everywhere = false },
+                                onClear: { query.everywhere = false }
+                            )
+                        }
+                        if query.openNow {
+                            pill(
+                                "Open now",
+                                leading: { Circle().fill(Palette.good).frame(width: 7, height: 7) },
+                                selected: false,
+                                onTap: onOpenAllFilters,
+                                onClear: { query.openNow = false }
+                            )
+                        }
                         if let label = timeLabel {
                             pill(
                                 label,
@@ -101,6 +119,22 @@ struct ActiveFiltersBar: View {
                                 }
                             )
                         }
+                        if query.quizTonight {
+                            pill(
+                                "Quiz tonight",
+                                selected: false,
+                                onTap: onOpenAllFilters,
+                                onClear: { query.quizTonight = false }
+                            )
+                        }
+                        if query.karaokeTonight {
+                            pill(
+                                "Karaoke tonight",
+                                selected: false,
+                                onTap: onOpenAllFilters,
+                                onClear: { query.karaokeTonight = false }
+                            )
+                        }
                         if !query.features.isEmpty || query.hasPhoto || query.listed {
                             let n = query.features.count + (query.hasPhoto ? 1 : 0) + (query.listed ? 1 : 0)
                             pill(
@@ -144,6 +178,7 @@ struct ActiveFiltersBar: View {
     }
 
     private func toggle(_ target: InlineFilterEditor) {
+        Haptics.tap()
         withAnimation(.easeInOut(duration: 0.18)) {
             editor = (editor == target) ? nil : target
         }
@@ -263,7 +298,10 @@ struct ActiveFiltersBar: View {
     }
 
     private func segmentButton(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        Button {
+            Haptics.select()
+            action()
+        } label: {
             Text(title)
                 .font(Typography.secondary.weight(selected ? .semibold : .medium).monospacedDigit())
                 .foregroundStyle(selected ? Palette.onInk : Palette.ink)

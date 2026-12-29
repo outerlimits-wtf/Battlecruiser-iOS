@@ -15,7 +15,7 @@ public struct LevelProgress: View {
                 LevelBadge(level)
                 Spacer()
                 if let xp = level.xpLabel {
-                    Text(xp).font(Typography.secondary).foregroundStyle(Palette.inkMuted)
+                    Text(xp).font(Typography.secondary.monospacedDigit()).foregroundStyle(Palette.inkMuted)
                 }
             }
             if let line = level.line {

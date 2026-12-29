@@ -13,6 +13,13 @@ import PubsFeature
 import PubsMap
 import UserLocation
 
+private enum TabPill {
+    static let buttonHeight: CGFloat = 38
+    static let padding = Metrics.xs
+    static let edgeGap: CGFloat = 22
+    static let clearance = edgeGap + buttonHeight + 2 * padding + Metrics.s
+}
+
 /// The tab bar and what each tab shows.
 extension RootView {
     /// Compact, icon-only floating tab pill: keeps TabView state preservation
@@ -31,7 +38,8 @@ extension RootView {
                     location: userCoordinate,
                     onOpenPub: open,
                     profileDestination: profile,
-                    notifications: session.isSignedIn ? notifications : nil
+                    notifications: session.isSignedIn ? notifications : nil,
+                    popToRootTrigger: tab == .social ? popToRootTrigger : 0
                 )
                 .toolbar(.hidden, for: .tabBar)
             }
@@ -46,14 +54,23 @@ extension RootView {
                 .toolbar(.hidden, for: .tabBar)
             }
             Tab("Me", systemImage: "person.crop.circle", value: RootTab.me) {
-                MeScreen(session: session, notifications: notifications, meta: meta.meta, profileDestination: profile)
-                    .toolbar(.hidden, for: .tabBar)
+                MeScreen(
+                    session: session,
+                    notifications: notifications,
+                    meta: meta.meta,
+                    profileDestination: profile,
+                    popToRootTrigger: tab == .me ? popToRootTrigger : 0
+                )
+                .toolbar(.hidden, for: .tabBar)
             }
         }
         .tint(Palette.beer)
+        .environment(\.floatingBarClearance, TabPill.clearance)
         .overlay(alignment: .bottom) {
             compactTabBar
-                .padding(.bottom, 6)
+                .padding(.bottom, TabPill.edgeGap)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .ignoresSafeArea(.container, edges: .bottom)
         }
     }
 
@@ -64,7 +81,7 @@ extension RootView {
             compactTabButton(.lists, label: "Saved", icon: "bookmark", selectedIcon: "bookmark.fill")
             compactTabButton(.me, label: "Me", icon: "person.crop.circle", selectedIcon: "person.crop.circle.fill")
         }
-        .padding(4)
+        .padding(TabPill.padding)
         .background(.regularMaterial, in: Capsule())
         .overlay(Capsule().stroke(Palette.surfaceSunken, lineWidth: 1))
         .elevation(.float)
@@ -73,13 +90,20 @@ extension RootView {
     private func compactTabButton(_ target: RootTab, label: String, icon: String, selectedIcon: String, badge: Int = 0) -> some View {
         let isSelected = tab == target
         return Button {
-            withAnimation(.easeInOut(duration: 0.16)) { tab = target }
+            if isSelected {
+                Haptics.select()
+                if target == .map { detail.deselect() }
+                popToRootTrigger += 1
+            } else {
+                Haptics.tap()
+                withAnimation(.easeInOut(duration: 0.16)) { tab = target }
+            }
         } label: {
             ZStack(alignment: .topTrailing) {
                 Image(systemName: isSelected ? selectedIcon : icon)
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(isSelected ? Palette.beer : Palette.inkMuted)
-                    .frame(width: 48, height: 38)
+                    .frame(width: 48, height: TabPill.buttonHeight)
                     .background(isSelected ? Palette.surface.opacity(0.9) : .clear, in: Capsule())
                 if badge > 0 {
                     Circle()

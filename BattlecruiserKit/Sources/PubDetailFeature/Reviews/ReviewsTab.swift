@@ -20,6 +20,7 @@ struct ReviewsTab: View {
     static let collapsedCount = 3
 
     @State private var isExpanded = false
+    @State private var isComposing = false
     @State private var reporting: ReportTarget?
     /// Your review open in the composer, in place of its row.
     @State private var editingID: Int?
@@ -27,33 +28,35 @@ struct ReviewsTab: View {
     /// The scroll id for a review.
     static func anchor(_ id: Int) -> String { "review-\(id)" }
 
+    private var hasOwnReview: Bool {
+        reviews.contains { $0.canEdit == true || $0.canRemove == true }
+    }
+
+    private var averageLabel: String? {
+        guard !reviews.isEmpty else { return nil }
+        let avg = Double(reviews.map(\.rating).reduce(0, +)) / Double(reviews.count)
+        return String(format: "%.1f", avg)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: Metrics.l) {
-            if context.session.isSignedIn {
-                ReviewComposer(pubID: pubID, context: context, onPosted: onChanged)
-            } else if context.session.offersSignIn {
-                VStack(alignment: .leading, spacing: Metrics.s) {
-                    Text("Rate or review this pub")
-                        .font(Typography.rowTitle)
-                        .foregroundStyle(Palette.ink)
-                    Text("Score it out of \(context.meta?.limits.maxRating ?? 10) and leave a few words for the next drinker.")
-                        .font(Typography.body)
-                        .foregroundStyle(Palette.inkMuted)
-                    Button("Write a review") {
-                        requireSignIn("Write a review", "Sign in to rate and review this pub.") {}
-                    }
-                    .buttonStyle(ChipStyle(isSelected: true))
-                    .padding(.top, 2)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Metrics.l)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius))
-                .overlay(RoundedRectangle(cornerRadius: Metrics.cardRadius).stroke(Palette.surfaceSunken))
+        VStack(alignment: .leading, spacing: Metrics.m) {
+            summaryStrip
+            if isComposing, context.session.isSignedIn, !hasOwnReview {
+                ReviewComposer(
+                    pubID: pubID,
+                    context: context,
+                    onPosted: { result in
+                        isComposing = false
+                        onChanged(result)
+                    },
+                    onCancel: { isComposing = false }
+                )
             }
             if reviews.isEmpty {
                 Text("Not a word from anybody. Make of that what you will.")
                     .font(Typography.body)
                     .foregroundStyle(Palette.inkMuted)
+                    .padding(.vertical, Metrics.s)
             }
             ForEach(isExpanded ? reviews : Array(reviews.prefix(Self.collapsedCount))) { review in
                 Group {
@@ -73,9 +76,8 @@ struct ReviewsTab: View {
                                   onRequireSignIn: requireSignIn, onChanged: onChanged)
                     }
                 }
-                    .padding(Metrics.s)
                     .overlay(
-                        RoundedRectangle(cornerRadius: Metrics.cardRadius)
+                        RoundedRectangle(cornerRadius: 16)
                             .stroke(review.id == focusID ? Palette.beerBright : .clear, lineWidth: 2)
                     )
                     .id(Self.anchor(review.id))
@@ -91,6 +93,51 @@ struct ReviewsTab: View {
             // Asked for one that is folded away: unfold, or there is nothing to show.
             if let id, let index = reviews.firstIndex(where: { $0.id == id }), index >= Self.collapsedCount {
                 isExpanded = true
+            }
+        }
+    }
+
+    private var summaryStrip: some View {
+        HStack(alignment: .center, spacing: Metrics.s) {
+            if let avg = averageLabel {
+                HStack(spacing: 4) {
+                    Image(systemName: "star.fill")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Palette.beerBright)
+                    Text(avg)
+                        .font(Typography.rowTitle.monospacedDigit())
+                        .foregroundStyle(Palette.ink)
+                    + Text("/\(context.meta?.limits.maxRating ?? 10)")
+                        .font(Typography.secondary.monospacedDigit())
+                        .foregroundStyle(Palette.inkMuted)
+                    Text("average · \(reviews.count) \(reviews.count == 1 ? "review" : "reviews")")
+                        .font(Typography.secondary)
+                        .foregroundStyle(Palette.inkMuted)
+                }
+            } else {
+                Text("No reviews yet")
+                    .font(Typography.secondary)
+                    .foregroundStyle(Palette.inkMuted)
+            }
+            Spacer(minLength: Metrics.s)
+            if !hasOwnReview && (context.session.isSignedIn || context.session.offersSignIn) && !isComposing {
+                Button {
+                    if context.session.isSignedIn {
+                        withAnimation(.easeInOut(duration: 0.18)) { isComposing = true }
+                    } else {
+                        requireSignIn("Write a review", "Sign in to rate and review this pub.") {
+                            isComposing = true
+                        }
+                    }
+                } label: {
+                    Label("Write a review", systemImage: "square.and.pencil")
+                        .font(Typography.secondary.weight(.semibold))
+                        .foregroundStyle(Palette.beer)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(Palette.surfaceSunken, in: Capsule())
+                }
+                .buttonStyle(.plain)
             }
         }
     }

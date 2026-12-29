@@ -14,8 +14,8 @@ struct ResultsFooter: View {
     var onIncludeBars: (() -> Void)? = nil
     /// Nil when no filters are set.
     var onClearFilters: (() -> Void)? = nil
-    /// Nil when already searching everywhere.
-    var onSearchEverywhere: (() -> Void)? = nil
+    var onSearchLondon: (() -> Void)? = nil
+    var onSearchBrighton: (() -> Void)? = nil
 
     var body: some View {
         if hasMore {
@@ -34,7 +34,7 @@ struct ResultsFooter: View {
                 .font(Typography.secondary)
                 .foregroundStyle(Palette.inkMuted)
                 .multilineTextAlignment(.center)
-            if onIncludeBars != nil || onClearFilters != nil || onSearchEverywhere != nil {
+            if onIncludeBars != nil || onClearFilters != nil || onSearchLondon != nil || onSearchBrighton != nil {
                 ChipFlow {
                     if let onClearFilters {
                         Button("Clear all filters", action: onClearFilters).buttonStyle(ChipStyle())
@@ -42,8 +42,11 @@ struct ResultsFooter: View {
                     if let onIncludeBars {
                         Button("🍸 Include bars", action: onIncludeBars).buttonStyle(ChipStyle())
                     }
-                    if let onSearchEverywhere {
-                        Button("🌍 Search everywhere", action: onSearchEverywhere).buttonStyle(ChipStyle())
+                    if let onSearchLondon {
+                        Button("Search London", action: onSearchLondon).buttonStyle(ChipStyle())
+                    }
+                    if let onSearchBrighton {
+                        Button("Search Brighton", action: onSearchBrighton).buttonStyle(ChipStyle())
                     }
                 }
             }

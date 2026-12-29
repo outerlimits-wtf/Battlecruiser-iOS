@@ -45,4 +45,16 @@ extension PubsMapScreen {
         detent = .peek
         cameraRequest = .show(latitude: MapPlaces.london.latitude, longitude: MapPlaces.london.longitude, metres: 3000)
     }
+
+    func searchLondon() {
+        query.everywhere = false
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { detent = .half }
+        cameraRequest = .show(latitude: 51.5074, longitude: -0.1278, metres: 14000)
+    }
+
+    func searchBrighton() {
+        query.everywhere = false
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { detent = .half }
+        cameraRequest = .show(latitude: 50.8225, longitude: -0.1372, metres: 4000)
+    }
 }

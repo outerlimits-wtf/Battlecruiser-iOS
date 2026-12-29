@@ -28,6 +28,23 @@ struct SheetDetentTests {
         #expect(SheetDetent.snap(offset: 600, velocity: 0, height: height) == .peek)
     }
 
+    @Test(arguments: [CGFloat(700), 285])
+    func collapseFollowsTheDisplayedOffsetInEitherDirection(height: CGFloat) {
+        let peek = SheetDetent.peekHeight + 74
+        let half = SheetDetent.half.offset(in: height, peek: peek)
+        let end = SheetDetent.peek.offset(in: height, peek: peek)
+        #expect(0 < half && half < end)
+        #expect(SheetDetent.collapseProgress(at: 0, height: height, peek: peek) == 0)
+        #expect(SheetDetent.collapseProgress(at: half, height: height, peek: peek) == 0)
+        #expect(SheetDetent.collapseProgress(at: (half + end) / 2, height: height, peek: peek) == 0.5)
+        #expect(SheetDetent.collapseProgress(at: end, height: height, peek: peek) == 1)
+        #expect(SheetDetent.collapseProgress(at: end + 20, height: height, peek: peek) == 1)
+    }
+
+    @Test func collapseIsDefinedBeforeTheFirstLayout() {
+        #expect(SheetDetent.collapseProgress(at: 0, height: 0, peek: 170) == 0)
+    }
+
     @Test func aFlickGoesOneStepTheWayItWasGoingEvenIfItBarelyMoved() {
         #expect(SheetDetent.snap(offset: 330, velocity: 900, height: height) == .peek)
         #expect(SheetDetent.snap(offset: 315, velocity: -900, height: height) == .full)

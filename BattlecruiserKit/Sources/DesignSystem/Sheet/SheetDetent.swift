@@ -21,9 +21,17 @@ public enum SheetDetent: CaseIterable, Sendable {
     func offset(in height: CGFloat, peek: CGFloat = peekHeight) -> CGFloat {
         switch self {
         case .full: 0
-        case .half: (height * Self.halfFraction).rounded()
+        // In a short window leave room for the drag between half and peek.
+        case .half: min((height * Self.halfFraction).rounded(), max(0, height - peek) * 0.75)
         case .peek: max(0, height - peek)
         }
+    }
+
+    static func collapseProgress(at offset: CGFloat, height: CGFloat, peek: CGFloat) -> CGFloat {
+        let start = Self.half.offset(in: height, peek: peek)
+        let end = Self.peek.offset(in: height, peek: peek)
+        guard end > start else { return 0 }
+        return min(1, max(0, (offset - start) / (end - start)))
     }
 
     /// Flick it and it carries on the way it was going, one position at a

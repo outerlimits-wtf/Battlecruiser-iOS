@@ -20,6 +20,7 @@ struct ActivityFeed: View {
     @State private var followed: RemoteValue<Feed>
     @State private var leaderboard: RemoteValue<Leaderboard>
     @State private var loadedBoards: [String: Board] = [:]
+    @State private var londonCoverage: CoverageLeaderboard?
     @State private var signInPrompt: SignInPrompt?
 
     private var isSignedIn: Bool { session.isSignedIn }
@@ -52,7 +53,7 @@ struct ActivityFeed: View {
                     NotificationsPreview(model: notifications)
                 }
                 LeaderboardSnippet(remote: leaderboard, currentUser: session.user)
-                BoardsShowcase(boards: boards, loaded: loadedBoards)
+                BoardsShowcase(boards: boards, loaded: loadedBoards, coverageLeader: londonCoverage?.entries.first)
                 VStack(alignment: .leading, spacing: Metrics.m) {
                     HStack(alignment: .center) {
                         SectionHeader("Activity")
@@ -85,14 +86,16 @@ struct ActivityFeed: View {
             async let lb: Void = { if leaderboard.value == nil { await leaderboard.load() } }()
             async let notif: Void = { await notifications?.load() }()
             async let bds: Void = loadFeaturedBoards()
-            _ = await (lb, notif, bds)
+            async let cov: Void = { londonCoverage = try? await source.fetchCoverageLeaderboard(area: nil) }()
+            _ = await (lb, notif, bds, cov)
         }
         .refreshable {
             async let feed: Void = remote.load()
             async let lb: Void = leaderboard.load()
             async let notif: Void = { await notifications?.load() }()
             async let bds: Void = loadFeaturedBoards()
-            _ = await (feed, lb, notif, bds)
+            async let cov: Void = { londonCoverage = try? await source.fetchCoverageLeaderboard(area: nil) }()
+            _ = await (feed, lb, notif, bds, cov)
         }
     }
 

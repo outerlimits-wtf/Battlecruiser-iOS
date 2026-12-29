@@ -6,11 +6,14 @@ import PubDBModels
 public struct PhotoCredit: View {
     private let photo: Photo
     private let onPhoto: Bool
+    private let showLicense: Bool
 
     /// - Parameter onPhoto: Drawn on a dark scrim over the photo, as in the gallery.
-    public init(_ photo: Photo, onPhoto: Bool = false) {
+    /// - Parameter showLicense: Include the copyright licence (shown on expanded images, omitted on thumbnails).
+    public init(_ photo: Photo, onPhoto: Bool = false, showLicense: Bool = false) {
         self.photo = photo
         self.onPhoto = onPhoto
+        self.showLicense = showLicense
     }
 
     public var body: some View {
@@ -33,7 +36,9 @@ public struct PhotoCredit: View {
     }
 
     private var text: String? {
-        let parts = [photo.attribution, photo.license].compactMap { $0 }.filter { !$0.isEmpty }
+        let parts: [String] = showLicense
+            ? [photo.attribution, photo.license].compactMap { $0 }.filter { !$0.isEmpty }
+            : [photo.attribution].compactMap { $0 }.filter { !$0.isEmpty }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
