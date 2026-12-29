@@ -10,7 +10,7 @@ public enum SheetDetent: CaseIterable, Sendable {
     /// How much of the sheet still shows above the tab bar when it is pushed down:
     /// the grabber (36) and the list's two-line header (about 46), with room
     /// under it so it doesn't sit on the tab bar.
-    public static let peekHeight: CGFloat = 108
+    public static let peekHeight: CGFloat = 96
     /// Where it rests by default, as a fraction of its own height.
     static let halfFraction: CGFloat = 0.46
     /// Past this, a flick beats where the thumb let go (the web's 0.4 px/ms).

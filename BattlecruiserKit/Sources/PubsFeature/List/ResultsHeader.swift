@@ -32,11 +32,6 @@ struct ResultsHeader: View {
         HStack(alignment: .center, spacing: Metrics.s) {
             lines
             Spacer(minLength: Metrics.s)
-            if let onTurnOffEverywhere {
-                Button("🌍 Everywhere ✕", action: onTurnOffEverywhere)
-                    .buttonStyle(ChipStyle(isSelected: true))
-                    .accessibilityLabel("Stop searching everywhere")
-            }
             Menu {
                 ForEach(sortOptions, id: \.label) { option in
                     Button {
@@ -61,6 +56,7 @@ struct ResultsHeader: View {
                 }
                 .foregroundStyle(Palette.ink)
                 .padding(.vertical, 6)
+                .fixedSize()
             }
             .accessibilityLabel("Sort by \(currentSortLabel)")
 
@@ -118,7 +114,9 @@ struct ResultsHeader: View {
             Text(scope)
                 .font(Typography.secondary)
                 .foregroundStyle(Palette.inkMuted)
+                .lineLimit(1)
         }
+        .lineLimit(1)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }

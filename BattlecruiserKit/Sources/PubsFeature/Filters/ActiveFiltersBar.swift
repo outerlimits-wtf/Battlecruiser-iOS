@@ -27,10 +27,19 @@ struct ActiveFiltersBar: View {
     ]
 
     var body: some View {
-        if query.activeFilterCount > 0 {
+        if query.activeFilterCount > 0 || query.everywhere {
             VStack(alignment: .leading, spacing: Metrics.s) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Metrics.s) {
+                        if query.everywhere {
+                            pill(
+                                "Everywhere",
+                                leading: { Image(systemName: "globe.europe.africa").font(.system(size: 11, weight: .semibold)) },
+                                selected: false,
+                                onTap: { query.everywhere = false },
+                                onClear: { query.everywhere = false }
+                            )
+                        }
                         if let label = timeLabel {
                             pill(
                                 label,

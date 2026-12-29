@@ -118,7 +118,16 @@ public struct PubCard: View {
             }
 
             HStack(spacing: Metrics.s) {
-                openLine
+                if !pub.status.serving {
+                    Text(PubCardLines.status(pub.status))
+                        .font(Typography.secondary)
+                        .foregroundStyle(Palette.inkFaint)
+                        .lineLimit(1)
+                } else {
+                    HoursPill(pub.open)
+                        .font(Typography.secondary)
+                        .lineLimit(1)
+                }
                 if let rating = pub.rating {
                     RatingText.text(rating, label: pub.ratingLabel, reviewCount: pub.reviewCount)
                         .font(Typography.secondary)

@@ -16,8 +16,8 @@ import UserLocation
 private enum TabPill {
     static let buttonHeight: CGFloat = 38
     static let padding = Metrics.xs
-    static let edgeGap = Metrics.l
-    static let clearance = edgeGap + buttonHeight + 2 * padding + Metrics.m
+    static let edgeGap: CGFloat = 22
+    static let clearance = edgeGap + buttonHeight + 2 * padding + Metrics.s
 }
 
 /// The tab bar and what each tab shows.
