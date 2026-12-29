@@ -248,7 +248,7 @@ public struct PubDetailPanel: View {
                 )
             case .reviews:
                 if let detail = model.detail {
-                    ReviewsTab(pubID: detail.id, reviews: detail.reviews, context: context, focusID: focusReview, onChanged: changed, requireSignIn: requireSignIn)
+                    ReviewsTab(pubID: detail.id, reviews: detail.reviews, context: context, focusID: focusReview, onChanged: { changed($0, marksVisited: true) }, requireSignIn: requireSignIn)
                         .id(detail.id)
                 }
             case .about:

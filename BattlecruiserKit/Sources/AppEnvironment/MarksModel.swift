@@ -46,6 +46,10 @@ public final class MarksModel {
         do {
             _ = try await source.setMark(pubID, on: list, !wasOn)
         } catch {
+            // If removing a mark the server already doesn't have (404), keep it off.
+            if wasOn, case .server(status: 404, _) = PubDBError.wrapping(error) {
+                return
+            }
             set(pubID, on: list, to: wasOn)
         }
     }

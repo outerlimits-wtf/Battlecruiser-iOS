@@ -16,8 +16,8 @@ struct ResultsList: View {
     let onGoToLondon: () -> Void
     let onAddPub: () -> Void
     let onSelect: (PubSummary) -> Void
-    /// Nil when already searching everywhere.
-    let onSearchEverywhere: (() -> Void)?
+    let onSearchLondon: (() -> Void)?
+    let onSearchBrighton: (() -> Void)?
     /// Nil when bars are already included.
     let onIncludeBars: (() -> Void)?
     /// Nil when no filters are set.
@@ -59,7 +59,8 @@ struct ResultsList: View {
                         isCut: pubs.isCut,
                         onIncludeBars: onIncludeBars,
                         onClearFilters: onClearFilters,
-                        onSearchEverywhere: onSearchEverywhere
+                        onSearchLondon: onSearchLondon,
+                        onSearchBrighton: onSearchBrighton
                     )
                     // Reaching the end retries a page that failed.
                     .onAppear { pubs.loadMore() }
@@ -105,8 +106,12 @@ struct ResultsList: View {
                 if let onClearFilters {
                     Button("Clear all filters", action: onClearFilters).buttonStyle(ChipStyle())
                 }
-                if let onSearchEverywhere {
-                    Button("🌍 Search everywhere", action: onSearchEverywhere)
+                if let onSearchLondon {
+                    Button("Search London", action: onSearchLondon)
+                        .buttonStyle(ChipStyle())
+                }
+                if let onSearchBrighton {
+                    Button("Search Brighton", action: onSearchBrighton)
                         .buttonStyle(ChipStyle())
                 }
             }

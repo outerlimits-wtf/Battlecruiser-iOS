@@ -40,6 +40,15 @@ struct ActiveFiltersBar: View {
                                 onClear: { query.everywhere = false }
                             )
                         }
+                        if query.openNow {
+                            pill(
+                                "Open now",
+                                leading: { Circle().fill(Palette.good).frame(width: 7, height: 7) },
+                                selected: false,
+                                onTap: onOpenAllFilters,
+                                onClear: { query.openNow = false }
+                            )
+                        }
                         if let label = timeLabel {
                             pill(
                                 label,

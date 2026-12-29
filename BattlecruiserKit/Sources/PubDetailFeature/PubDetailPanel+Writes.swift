@@ -51,6 +51,10 @@ extension PubDetailPanel {
     /// write's own response when it carries the pub (S12), else by fetching.
     /// A change held for an admin shows the server's message and changes nothing yet.
     func changed(_ result: WriteResult) {
+        changed(result, marksVisited: false)
+    }
+
+    func changed(_ result: WriteResult, marksVisited: Bool) {
         if result.queued {
             toast = ToastMessage(result.message ?? "Thanks — sent to an admin to check.")
             return
@@ -59,7 +63,7 @@ extension PubDetailPanel {
         let messageText = result.message ?? "Thanks — saved for the next drinker."
         toast = ToastMessage(messageText)
         Haptics.success()
-        if let id = model.selectedID { context.marks.noteVisited(id) }
+        if marksVisited, let id = model.selectedID { context.marks.noteVisited(id) }
         if let pub = result.pub { model.apply(pub) } else { model.refresh() }
         Task {
             await context.session.load()

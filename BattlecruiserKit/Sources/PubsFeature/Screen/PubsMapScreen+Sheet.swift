@@ -65,7 +65,8 @@ extension PubsMapScreen {
                         Keyboard.dismiss()
                         onSelectPub(pub)
                     },
-                    onSearchEverywhere: query.everywhere ? nil : { query.everywhere = true },
+                    onSearchLondon: searchLondon,
+                    onSearchBrighton: searchBrighton,
                     // Not with a type picked: kinds already cross pubs and bars.
                     onIncludeBars: query.amenity == "pub" && query.kinds.isEmpty ? { query.amenity = nil } : nil,
                     onClearFilters: query.activeFilterCount > 0 ? {

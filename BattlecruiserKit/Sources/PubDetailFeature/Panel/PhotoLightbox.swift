@@ -128,7 +128,7 @@ struct PhotoLightbox: View {
                         .font(Typography.body)
                         .foregroundStyle(.white)
                 }
-                PhotoCredit(photo, onPhoto: true)
+                PhotoCredit(photo, onPhoto: true, showLicense: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Metrics.l)

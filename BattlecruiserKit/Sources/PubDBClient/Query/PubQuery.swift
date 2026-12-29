@@ -14,6 +14,8 @@ public struct PubQuery: Hashable, Sendable {
     /// do. Kinds cross the pub and bar groups, so they replace `amenity`.
     /// Needs server ask S18; until then the server ignores it.
     public var kinds: Set<String> = []
+    /// Only currently open pubs (`openNow=1`), so you can sort open pubs by rating, price, etc.
+    public var openNow = false
     /// 0 = Monday.
     public var openOnDay: Int?
     /// "HH:MM": open by this time.
@@ -63,7 +65,7 @@ public struct PubQuery: Hashable, Sendable {
     public var activeFilterCount: Int {
         var count = 0
         if amenity != Self.defaultAmenity || !kinds.isEmpty { count += 1 }
-        if openOnDay != nil || opensBefore != nil || closesAfter != nil { count += 1 }
+        if openNow || openOnDay != nil || opensBefore != nil || closesAfter != nil { count += 1 }
         if maxGuinnessPence != nil { count += 1 }
         if minRating != nil { count += 1 }
         if !features.isEmpty || hasPhoto || listed || quizTonight || karaokeTonight { count += 1 }
@@ -102,6 +104,7 @@ public struct PubQuery: Hashable, Sendable {
         add("q", trimmedSearch.isEmpty ? nil : trimmedSearch)
         add("amenity", kinds.isEmpty ? amenity : nil)
         add("kinds", kinds.isEmpty ? nil : kinds.sorted().joined(separator: ","))
+        add("openNow", openNow ? "1" : nil)
         add("openOnDay", (openOnDay ?? (closesAfter == nil ? nil : Self.sessionDay(at: now))).map(String.init))
         add("opensBefore", opensBefore)
         add("closesAfter", closesAfter)

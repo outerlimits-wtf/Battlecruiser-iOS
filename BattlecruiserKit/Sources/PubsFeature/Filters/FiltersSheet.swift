@@ -136,6 +136,24 @@ struct FiltersSheet: View {
                     }
                 }
 
+                Toggle(isOn: Binding(
+                    get: { draft.openNow },
+                    set: {
+                        Haptics.select()
+                        draft.openNow = $0
+                    }
+                )) {
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(Palette.good)
+                            .frame(width: 7, height: 7)
+                        Text("Open now only")
+                            .font(Typography.body.weight(.medium))
+                            .foregroundStyle(Palette.ink)
+                    }
+                }
+                .tint(Palette.beer)
+
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Still open at")
                         .font(Typography.micro.weight(.semibold))
